@@ -470,6 +470,18 @@ describe("round", () => {
     assert.strictEqual(N.round(9007199254740990, 2), 9007199254740990)
     assert.strictEqual(N.round(1e308, 2), 1e308)
   })
+
+  it("preserves finite fractions when positive precision overflows the scale", () => {
+    for (const value of [2.5, -2.5, 0.125, -0.125]) {
+      for (const precision of [307, 308, 309]) {
+        assert.strictEqual(N.round(value, precision), value)
+        assert.strictEqual(pipe(value, N.round(precision)), value)
+      }
+    }
+    assert.strictEqual(N.round(1.234e-308, 309), 1.2e-308)
+    assert.strictEqual(N.round(-1.234e-308, 309), -1.2e-308)
+    assert.ok(Object.is(N.round(-Number.MIN_VALUE, 309), -0))
+  })
 })
 
 describe("ReducerSum", () => {
