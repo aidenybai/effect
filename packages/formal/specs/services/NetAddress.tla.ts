@@ -1,4 +1,4 @@
-// @mutant net/NetAddress.ts :: const makeIpv6 = (w0: number, w1: number, w2: number, w3: number): Ipv6Address => { => const makeIpv6 = (w0: number, w1: number, w3: number, w2: number): Ipv6Address => {
+// @mutant net/NetAddress.ts :: self.w2 = w2 >>> 0 => self.w2 = w3 >>> 0
 import * as NetAddress from "effect/net/NetAddress"
 import * as Option from "effect/Option"
 import * as Result from "effect/Result"
