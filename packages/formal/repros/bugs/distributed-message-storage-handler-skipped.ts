@@ -76,7 +76,9 @@ let isBroken = false
 for (const isInterrupted of [false, true]) {
   const seen = await Effect.runPromise(scenario(isInterrupted).pipe(Effect.provide(layer)))
   console.log(
-    `${seen === 1 ? "ok " : "BUG"} first caller ${isInterrupted ? "interrupted" : "waits"}: second saw ${seen} of 1 chunks`
+    `${seen === 1 ? "ok " : "BUG"} first caller ${
+      isInterrupted ? "interrupted" : "waits"
+    }: second saw ${seen} of 1 chunks`
   )
   if (seen !== 1) isBroken = true
 }

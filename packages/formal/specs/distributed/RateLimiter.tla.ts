@@ -20,10 +20,13 @@ const window = 4
 const refill = window / limit
 const world = new World()
 const limiter = Context.get(
-  build(world, Layer.buildWithScope(
-    RateLimiter.layer.pipe(Layer.provide(RateLimiter.layerStoreMemory)),
-    Scope.makeUnsafe()
-  )),
+  build(
+    world,
+    Layer.buildWithScope(
+      RateLimiter.layer.pipe(Layer.provide(RateLimiter.layerStoreMemory)),
+      Scope.makeUnsafe()
+    )
+  ),
   RateLimiter.RateLimiter
 )
 // The store removes expired entries once a minute, long after the times of this model, and would do so for ever.
@@ -96,8 +99,7 @@ export const timer = () => {
   if (scenario === "delay") world.runTimer()
 }
 
-const countSince = (from: number, length: number) =>
-  grants.filter((at) => at >= from && at < from + length).length
+const countSince = (from: number, length: number) => grants.filter((at) => at >= from && at < from + length).length
 
 /** A window opens at its first grant, so no window starts at a grant and has more than `limit` unless an earlier one overlaps it. */
 export const windowHolds = () =>
@@ -108,7 +110,8 @@ export const windowHolds = () =>
 
 /** The bound that TokenBucketProofs.tla proves for every interval. */
 export const bucketHolds = () =>
-  scenario !== "bucket" || grants.every((from) =>
+  scenario !== "bucket" ||
+  grants.every((from) =>
     grants.every((to) => to < from || countSince(from, to - from + 1) * refill < limit * refill + (to - from) + refill)
   )
 

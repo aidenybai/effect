@@ -3,6 +3,8 @@
 // checked program instead. It passes when the constant has another name.
 import * as Effect from "effect/Effect"
 let holder = 0
-export const take = () => { holder = Effect.runSync(Effect.succeed(1)) }
+export const take = () => {
+  holder = Effect.runSync(Effect.succeed(1))
+}
 /** @refines ./distributed_CapturedConstant.tla */
 export const refinesIt = () => ({ holder })

@@ -21,10 +21,13 @@ const address = EntityAddress.make({
   entityType: EntityType.make("Counter"),
   entityId: EntityId.make("1")
 })
-const storage = build(world, MessageStorage.make({
-  saveReply: (reply: unknown) => Effect.succeed(reply),
-  withTransaction: (effect: unknown) => effect
-} as any))
+const storage = build(
+  world,
+  MessageStorage.make({
+    saveReply: (reply: unknown) => Effect.succeed(reply),
+    withTransaction: (effect: unknown) => effect
+  } as any)
+)
 
 interface Caller {
   readonly from: number
@@ -118,7 +121,8 @@ export const waitsForExit = () =>
   })
 
 /** @eventually */
-export const ends = () => callers.length === 2 && callers.every(({ fiber }) => fiber.pollUnsafe() !== undefined) || isMoved
+export const ends = () =>
+  callers.length === 2 && callers.every(({ fiber }) => fiber.pollUnsafe() !== undefined) || isMoved
 
 /** No caller waits on a runner that lost the shard. */
 export const wakesAfterMove = () =>

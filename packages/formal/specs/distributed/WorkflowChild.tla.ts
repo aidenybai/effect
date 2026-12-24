@@ -34,29 +34,32 @@ const Parent = Workflow.make("Parent", {
   idempotencyKey: (payload) => payload.id,
   success: Schema.Number
 })
-const services = build(world, Layer.buildWithScope(
-  Layer.mergeAll(
-    Child.toLayer(() =>
-      Effect.gen(function*() {
-        const value = yield* DurableDeferred.await(Go)
-        childRuns++
-        childDone = true
-        return value
-      })
-    ),
-    Parent.toLayer(() =>
-      Effect.gen(function*() {
-        const engine = yield* WorkflowEngine.WorkflowEngine
-        const value = yield* engine.execute(Child, { executionId: "child", payload: { id: "child" } }).pipe(
-          Effect.ensuring(Effect.yieldNow)
-        )
-        parentResults++
-        return value
-      })
-    )
-  ).pipe(Layer.provideMerge(WorkflowEngine.layerMemory)),
-  Scope.makeUnsafe()
-))
+const services = build(
+  world,
+  Layer.buildWithScope(
+    Layer.mergeAll(
+      Child.toLayer(() =>
+        Effect.gen(function*() {
+          const value = yield* DurableDeferred.await(Go)
+          childRuns++
+          childDone = true
+          return value
+        })
+      ),
+      Parent.toLayer(() =>
+        Effect.gen(function*() {
+          const engine = yield* WorkflowEngine.WorkflowEngine
+          const value = yield* engine.execute(Child, { executionId: "child", payload: { id: "child" } }).pipe(
+            Effect.ensuring(Effect.yieldNow)
+          )
+          parentResults++
+          return value
+        })
+      )
+    ).pipe(Layer.provideMerge(WorkflowEngine.layerMemory)),
+    Scope.makeUnsafe()
+  )
+)
 const engine = Context.get(services, WorkflowEngine.WorkflowEngine)
 
 const callers: Array<Fiber.Fiber<number, unknown>> = []

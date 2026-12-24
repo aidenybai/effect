@@ -76,14 +76,16 @@ const canStart = (count: number, limit: number, isOk: boolean) => {
 export const write = (isOk: boolean) => {
   if (!canStart(writes, limits.writes, isOk)) return
   writes++
-  world.fork(lock(journal.write({
-    event: "Set",
-    primaryKey: "a",
-    payload: new Uint8Array(),
-    effect: (entry) => Effect.as(settle(isOk), entry)
-  })).pipe(Effect.map((entry) => {
-    committed = [...committed, entry]
-  })))
+  world.fork(
+    lock(journal.write({
+      event: "Set",
+      primaryKey: "a",
+      payload: new Uint8Array(),
+      effect: (entry) => Effect.as(settle(isOk), entry)
+    })).pipe(Effect.map((entry) => {
+      committed = [...committed, entry]
+    }))
+  )
 }
 
 /** The server A sends its entries from the sequence that the device asks for, or some of them again. */
@@ -151,6 +153,13 @@ export const read = () => {
     committed.every((entry) => uploaded.includes(entry) || missing.includes(entry)),
     "an entry waits for B until it is uploaded"
   )
-  world.sync(journal.withRemoteUncommited(A, (entries) =>
-    Effect.sync(() => check(entries.every((entry) => !isRemote(entry)), "A doesn't get its own entries back"))))
+  world.sync(
+    journal.withRemoteUncommited(A, (entries) =>
+      Effect.sync(() =>
+        check(
+          entries.every((entry) => !isRemote(entry)),
+          "A doesn't get its own entries back"
+        )
+      ))
+  )
 }

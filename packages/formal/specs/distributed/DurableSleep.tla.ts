@@ -54,8 +54,7 @@ const services = build(
           return yield* DurableQueue.process(Jobs, { id: "job" })
         })
       ),
-      DurableQueue.worker(Jobs, () =>
-        Effect.map(Effect.yieldNow, () => ++jobs))
+      DurableQueue.worker(Jobs, () => Effect.map(Effect.yieldNow, () => ++jobs))
     ).pipe(
       Layer.provideMerge(WorkflowEngine.layerMemory),
       Layer.provideMerge(PersistedQueue.layer),

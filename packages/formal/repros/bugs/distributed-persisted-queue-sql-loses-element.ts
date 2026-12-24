@@ -52,7 +52,9 @@ const attempt = (steps: number) =>
     // Three times the lock expiration.
     const again = yield* queue.take(Effect.succeed).pipe(Effect.timeoutOption("3 seconds"))
     if (Option.isSome(again)) return "redelivered"
-    return JSON.stringify((yield* sql`SELECT state, attempts, acquired_at, CURRENT_TIMESTAMP AS now FROM effect_queue`)[0])
+    return JSON.stringify(
+      (yield* sql`SELECT state, attempts, acquired_at, CURRENT_TIMESTAMP AS now FROM effect_queue`)[0]
+    )
   }).pipe(Effect.provide(layer))
 
 for (let steps = 1990; steps < 2050; steps++) {

@@ -44,18 +44,21 @@ const Order = Workflow.make("Order", {
   success: Schema.Number,
   error: Schema.String
 })
-const services = build(world, Layer.buildWithScope(
-  Order.toLayer(() =>
-    Effect.gen(function*() {
-      yield* step("a")
-      // A run that suspends still has to clean up, and the completion can arrive meanwhile.
-      const value = yield* DurableDeferred.await(Go).pipe(Effect.ensuring(Effect.yieldNow))
-      yield* step("b")
-      return isFailing ? yield* Effect.fail("no") : value
-    })
-  ).pipe(Layer.provideMerge(WorkflowEngine.layerMemory)),
-  Scope.makeUnsafe()
-))
+const services = build(
+  world,
+  Layer.buildWithScope(
+    Order.toLayer(() =>
+      Effect.gen(function*() {
+        yield* step("a")
+        // A run that suspends still has to clean up, and the completion can arrive meanwhile.
+        const value = yield* DurableDeferred.await(Go).pipe(Effect.ensuring(Effect.yieldNow))
+        yield* step("b")
+        return isFailing ? yield* Effect.fail("no") : value
+      })
+    ).pipe(Layer.provideMerge(WorkflowEngine.layerMemory)),
+    Scope.makeUnsafe()
+  )
+)
 const engine = Context.get(services, WorkflowEngine.WorkflowEngine)
 
 const callers: Array<Fiber.Fiber<number, unknown>> = []
@@ -115,11 +118,11 @@ export const eachActivityOnce = () => new Set(executed).size === executed.length
 export const waitsForDeferred = () => !executed.includes("b") || signals > 0
 
 /** Compensations run in the reverse order of the activities, and each at most once. */
-export const compensatesInReverse = () =>
-  undone.every((name, index) => name === executed[executed.length - 1 - index])
+export const compensatesInReverse = () => undone.every((name, index) => name === executed[executed.length - 1 - index])
 
 const exits = () => callers.map((caller) => caller.pollUnsafe())
-const isDone = () => scenario !== "none" && callers.length === callerCount && exits().every((exit) => exit !== undefined)
+const isDone = () =>
+  scenario !== "none" && callers.length === callerCount && exits().every((exit) => exit !== undefined)
 
 /** Every caller gets the one result of the execution, and a run that fails is compensated. */
 export const oneResult = () =>
