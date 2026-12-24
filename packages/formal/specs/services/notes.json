@@ -291,6 +291,15 @@
       "shown": "Messages that come before the receive loop starts are kept, and arrive once and in order through stops and restarts of the loop",
       "notShown": "A handler that waits: `withRun` replays the whole buffer again when the first loop is interrupted during the replay, and `withRunClient` lets a new message overtake the buffered ones. Its only user has no messages at that point."
     },
+    "socket/DatagramSocket": {
+      "specs": [
+        "DatagramQueue",
+        "DatagramQueueTwo",
+        "DatagramSocketRead"
+      ],
+      "shown": "Proved: the receive buffer accounts for every packet, keeps their order, and loses the oldest or the newest ones as its strategy says; a waiting pull gets the next packet. Checked on the real reader with both strategies, cancelled pulls, errors and the end of the scope",
+      "notShown": "Fibers that interrupt each other when the socket fails: services-datagram-cleanup-cut. Writes and multicast."
+    },
     "sql/Migrator": {
       "specs": [
         "Migrator",
@@ -357,6 +366,13 @@
       ],
       "shown": "SqlIdentifier proves without bounds that a database reads a quoted identifier back as the same names, and that no text leaves the quotes: a doubled quote stays inside and only a dot starts another name. The laws check that on the source, that placeholder n is always for parameter n in every combination of three helpers (in, insert, update, and, or, csv, returning, nested statements), that a piece compiles to the same text wherever it is, and that an empty list never gives `IN ()`.",
       "notShown": "The spans and streams of a statement. `sql.unsafe` with its own numbered placeholders inside another statement isn't renumbered. `sql.insert` takes the columns of the first row only (a bug, see SqlModel)."
+    },
+    "workers/Worker": {
+      "specs": [
+        "WorkerSession"
+      ],
+      "shown": "Proved: every message is posted, waits or was dropped with a run that ended, and a ready worker has everything. Checked on the real platform wrapper through two runs, on every schedule: order, and nothing goes to a closed port",
+      "notShown": "A `send` while a long buffer is posted, which takes more than one turn of the scheduler: services-worker-buffer-overtaken. The workers of the platforms."
     }
   },
   "blocked": {
@@ -382,7 +398,12 @@
     "rpc/RpcMiddleware": "Services and types only; the server applies them",
     "rpc/RpcTest": "Connects the client and the server that RpcSession checks",
     "rpc/RpcWorker": "Sends one value that a schema encodes; the rest is in RpcClient",
-    "sql/MigratorFileSystem": "It reads migrations from a directory with a dynamic import, and gives them to Migrator, which is covered"
+    "socket/SocketServer": "Types, error classes or a service tag without behaviour of its own",
+    "socket/index": "Types, error classes or a service tag without behaviour of its own",
+    "sql/MigratorFileSystem": "It reads migrations from a directory with a dynamic import, and gives them to Migrator, which is covered",
+    "workers/WorkerError": "Types, error classes or a service tag without behaviour of its own",
+    "workers/WorkerRunner": "Types, error classes or a service tag without behaviour of its own",
+    "workers/index": "Types, error classes or a service tag without behaviour of its own"
   },
   "bugs": [
     {
@@ -469,6 +490,11 @@
       "title": "HEAD doesn't fall back to the GET route when a catch-all route for every method exists",
       "module": "http/HttpRouter",
       "repro": "repros/bugs/services-router-head-catch-all.ts"
+    },
+    {
+      "title": "When a datagram socket fails, a waiting fiber that another one interrupts is resumed in the middle of its cleanup, so its finalizer is cut off",
+      "module": "socket/DatagramSocket",
+      "repro": "repros/bugs/services-datagram-cleanup-cut.ts"
     }
   ],
   "gaps": [
@@ -496,6 +522,13 @@
       "title": "An action that changes the state through a method and has a `return false` is taken for a check, and its changes are dropped without a word",
       "repro": "repros/gaps/services-return-false.tla.ts",
       "workaround": "Call the method without a `return false`, or assign a variable of the module in the action."
+    }
+  ],
+  "undecided": [
+    {
+      "title": "Messages sent while a worker posts its buffer overtake the buffered ones",
+      "module": "workers/Worker",
+      "repro": "repros/undecided/services-worker-buffer-overtaken.ts"
     }
   ]
 }
