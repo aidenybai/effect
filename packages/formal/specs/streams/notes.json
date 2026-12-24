@@ -1,0 +1,59 @@
+{
+  "modules": {
+    "Stream": {
+      "specs": [
+        "Merge",
+        "Fold",
+        "Chunks",
+        "Slicing",
+        "Transforming",
+        "Grouping",
+        "Combining",
+        "Failing"
+      ],
+      "shown": "merge: no element lost, repeated or reordered within a side, at most one element ahead of the consumer, both sides closed before the end, for every halt strategy and with an interrupt; 60 pure operators: the result never depends on the chunks; monad laws",
+      "notShown": ""
+    },
+    "Channel": {
+      "specs": [
+        "Merge"
+      ],
+      "shown": "",
+      "notShown": ""
+    },
+    "Sink": {
+      "specs": [
+        "Sinks",
+        "Fold",
+        "Chunks"
+      ],
+      "shown": "The result comes from a prefix of the input, and exactly the elements behind it are left, for every chunking and end",
+      "notShown": ""
+    }
+  },
+  "blocked": {},
+  "bugs": [
+    {
+      "title": "`Stream.interruptWhen` and `Stream.merge` keep pulling a source and throw its elements away after the merge has ended, while the consumer is busy",
+      "repro": "repros/bugs/streams-interrupt-when-keeps-pulling.ts",
+      "module": "Stream"
+    },
+    {
+      "title": "`Stream.mapEffect` with `unordered: true` and `Stream.flatMap` with `concurrency` start every remaining element after one failed, while the consumer is busy",
+      "repro": "repros/bugs/streams-failed-element-keeps-pulling.ts",
+      "module": "Stream"
+    },
+    {
+      "title": "`Stream.catch` and `catchCause` can't recover from `Stream.race` of an empty and a failing stream",
+      "repro": "repros/bugs/streams-race-error-not-caught.ts",
+      "module": "Stream"
+    }
+  ],
+  "gaps": [
+    {
+      "title": "`@refines` rejects a cfg with `Limit <- Value`, although the refined module defines `Value`",
+      "repro": "repros/gaps/streams-refines-substitution.tla.ts",
+      "workaround": "Use plain values in the cfg and defined operators in the module"
+    }
+  ]
+}
