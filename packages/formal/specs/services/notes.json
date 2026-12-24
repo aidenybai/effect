@@ -8,12 +8,44 @@
       "shown": "Proved: calls take turns, each is asked with the whole history before it and adds its turn right after, and nothing in the history moves. Checked on the real chat with two `generateText` and one `streamText`, failures and an interrupt, on every schedule: every answer follows its question",
       "notShown": "A `streamText` that is interrupted while it waits: services-chat-stream-interrupt-waits. Tool rounds, `generateObject` and persistence."
     },
+    "ai/IdGenerator": {
+      "specs": [
+        "AiPrompts"
+      ],
+      "shown": "An ID has the asked prefix, separator, size and letters, and a separator from the alphabet is an error.",
+      "notShown": "That random IDs differ."
+    },
+    "ai/Prompt": {
+      "specs": [
+        "AiPrompts",
+        "PromptTruncation",
+        "PromptTruncationThree"
+      ],
+      "shown": "For every short sequence of response parts: results follow their call, results of earlier calls come first, preliminary results are left out, text of a cut stream stays and its reasoning goes. `concat` is associative and keeps the messages themselves, and `setSystem` keeps one system message.",
+      "notShown": "The schemas of the parts, their options, and files, sources and approvals. Laws hold for up to three parts or messages."
+    },
     "ai/ResponseIdTracker": {
       "specs": [
         "ChatHistory"
       ],
       "shown": "In one conversation the response ID and the shorter prompt together say exactly what the full prompt says, also after failures and interrupts",
       "notShown": "Two conversations that share messages: services-response-id-other-branch"
+    },
+    "ai/Tokenizer": {
+      "specs": [
+        "AiPrompts",
+        "PromptTruncation",
+        "PromptTruncationThree"
+      ],
+      "shown": "`truncate` keeps the longest end of the prompt that fits. Proved for any number of messages and any cost that doesn't shrink when a message is added, and that it ends; checked on the source for up to three messages.",
+      "notShown": "Tokenizers of the providers. A tokenizer whose count can shrink with a longer prompt is outside the proof."
+    },
+    "ai/Toolkit": {
+      "specs": [
+        "AiPrompts"
+      ],
+      "shown": "A handler gives its preliminary results in order and then exactly one final result. Unknown tools (also `constructor`) and bad parameters are errors, and `failureMode: \"return\"` makes a failure a result.",
+      "notShown": "Handlers that run at once, `merge`, and the types."
     },
     "http/Cookies": {
       "specs": [
