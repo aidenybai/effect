@@ -35,15 +35,14 @@ const Counter = Entity.make("Counter", [
 const layer = Counter.toLayer(Effect.sync(() => {
   instances++
   return {
-    Add: () =>
-      Effect.gen(function*() {
-        yield* Effect.yieldNow
-        if (defects === 1) {
-          defects++
-          return yield* Effect.die("no")
-        }
-        return ++runs
-      })
+    Add: Effect.fnUntraced(function*() {
+      yield* Effect.yieldNow
+      if (defects === 1) {
+        defects++
+        return yield* Effect.die("no")
+      }
+      return ++runs
+    })
   }
 })).pipe(
   Layer.provideMerge(Sharding.layer),
@@ -103,7 +102,7 @@ const exits = () => callers.map((caller) => caller.pollUnsafe())
 
 /** Every caller gets the one reply. */
 export const sameReply = () =>
-  exits().every((exit, index) =>
+  exits().every((exit) =>
     exit === undefined || (exit._tag === "Success" ? exit.value === 1 && runs === 1 : interrupted)
   )
 

@@ -21,7 +21,7 @@ import * as SqlRunnerStorage from "effect/cluster/SqlRunnerStorage"
 import * as Effect from "effect/Effect"
 import * as Layer from "effect/Layer"
 import * as Option from "effect/Option"
-import * as SqlClient from "effect/sql/SqlClient"
+// @ts-expect-error the path leads to another project, which only matters when TypeScript emits
 import * as SqliteClient from "../../../sql/sqlite-node/src/SqliteClient.ts"
 
 const expiration = 6_000
@@ -76,13 +76,16 @@ const runner = (name: string, port: number, delay: number) => {
         resetShards: (shards) => Effect.delay(storage.resetShards(shards), delay)
       }))
   ).pipe(Layer.provide(MessageStorage.layerMemory))
-  return Layer.mergeAll(...Array.from({ length: 10 }, (_, index) => singleton(name, `singleton ${index}`)) as [any])
+  return Layer.mergeAll(
+    singleton(name, "singleton 0"),
+    ...Array.from({ length: 9 }, (_, index) => singleton(name, `singleton ${index + 1}`))
+  )
     .pipe(
       Layer.provide(Sharding.layer),
       Layer.provide([storage, RunnerHealth.layerNoop, Runners.layerNoop]),
       Layer.provide([messages, Snowflake.layerGenerator]),
       Layer.provide(config)
-    ) as Layer.Layer<never, never, SqlClient.SqlClient>
+    )
 }
 
 await Effect.runPromise(

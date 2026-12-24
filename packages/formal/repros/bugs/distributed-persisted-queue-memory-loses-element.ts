@@ -16,24 +16,23 @@ import * as Schema from "effect/Schema"
 
 const layer = PersistedQueue.layer.pipe(Layer.provide(PersistedQueue.layerStoreMemory))
 
-const attempt = (steps: number) =>
-  Effect.gen(function*() {
-    const queue = yield* PersistedQueue.make({ name: "jobs", schema: Schema.String })
-    yield* queue.offer("job")
-    let handled = false
-    const taker = yield* Effect.forkChild(Effect.gen(function*() {
-      for (let i = 0; i < steps; i++) yield* Effect.sync(() => i)
-      yield* queue.take(() =>
-        Effect.sync(() => {
-          handled = true
-        })
-      )
-    }))
-    yield* Fiber.await(yield* Effect.forkChild(Fiber.interrupt(taker)))
-    if (handled) return "handled"
-    const again = yield* queue.take(Effect.succeed).pipe(Effect.timeoutOption("50 millis"))
-    return Option.isSome(again) ? "redelivered" : "lost"
-  }).pipe(Effect.provide(layer))
+const attempt = Effect.fnUntraced(function*(steps: number) {
+  const queue = yield* PersistedQueue.make({ name: "jobs", schema: Schema.String })
+  yield* queue.offer("job")
+  let handled = false
+  const taker = yield* Effect.forkChild(Effect.gen(function*() {
+    for (let i = 0; i < steps; i++) yield* Effect.sync(() => i)
+    yield* queue.take(() =>
+      Effect.sync(() => {
+        handled = true
+      })
+    )
+  }))
+  yield* Fiber.await(yield* Effect.forkChild(Fiber.interrupt(taker)))
+  if (handled) return "handled"
+  const again = yield* queue.take(Effect.succeed).pipe(Effect.timeoutOption("50 millis"))
+  return Option.isSome(again) ? "redelivered" : "lost"
+}, Effect.provide(layer))
 
 const lost: Array<number> = []
 for (let steps = 1900; steps < 2060; steps++) {

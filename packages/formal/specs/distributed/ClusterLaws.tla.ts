@@ -11,9 +11,12 @@ import * as DateTime from "effect/DateTime"
 import * as Duration from "effect/Duration"
 import * as Equal from "effect/Equal"
 import * as Hash from "effect/Hash"
-import { hashString } from "../../node_modules/effect/src/cluster/internal/hash.ts"
-import { effectiveInterval } from "../../node_modules/effect/src/cluster/internal/shardLock.ts"
-import { advanceSequence, nextSequenceAfter } from "../../node_modules/effect/src/eventlog/EventJournal.ts"
+// @ts-expect-error the path leads to another project, which only matters when TypeScript emits
+import { hashString } from "../../../effect/src/cluster/internal/hash.ts"
+// @ts-expect-error the path leads to another project, which only matters when TypeScript emits
+import { effectiveInterval } from "../../../effect/src/cluster/internal/shardLock.ts"
+// @ts-expect-error the path leads to another project, which only matters when TypeScript emits
+import { advanceSequence, nextSequenceAfter } from "../../../effect/src/eventlog/EventJournal.ts"
 import { check } from "../../src/World.ts"
 
 type Time = 0 | 1 | 1_000_000_000

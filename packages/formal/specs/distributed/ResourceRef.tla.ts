@@ -5,7 +5,8 @@ import * as Effect from "effect/Effect"
 import * as Exit from "effect/Exit"
 import type * as Fiber from "effect/Fiber"
 import * as Scope from "effect/Scope"
-import { ResourceRef } from "../../node_modules/effect/src/cluster/internal/resourceRef.ts"
+// @ts-expect-error the path leads to another project, which only matters when TypeScript emits
+import { ResourceRef } from "../../../effect/src/cluster/internal/resourceRef.ts"
 import { World } from "../../src/World.ts"
 import { build } from "./build.ts"
 

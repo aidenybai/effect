@@ -25,48 +25,47 @@ import * as Schema from "effect/Schema"
 
 const rpc = Rpc.make("Numbers", { payload: {}, success: Schema.Number, stream: true })
 
-const scenario = (isInterrupted: boolean) =>
-  Effect.gen(function*() {
-    const storage = yield* MessageStorage.MessageStorage
-    const snowflake = yield* Snowflake.Generator
-    const requestId = snowflake.nextUnsafe()
-    const address = EntityAddress.make({
-      shardId: ShardId.make("default", 1),
-      entityType: EntityType.make("Counter"),
-      entityId: EntityId.make("1")
-    })
-    const makeRequest = (respond: Effect.Effect<void>) =>
-      new Message.OutgoingRequest<any>({
-        envelope: Envelope.makeRequest<any>({ requestId, address, tag: rpc._tag, payload: {}, headers: Headers.empty }),
-        annotations: rpc.annotations,
-        context: Context.empty() as any,
-        rpc: rpc as any,
-        lastReceivedReply: Option.none(),
-        respond: () => respond
-      })
-    let seen = 0
-    const slow = makeRequest(Effect.sleep(20))
-    const second = makeRequest(Effect.sync(() => {
-      seen++
-    }))
-    yield* storage.saveRequest(slow)
-    const first = yield* Effect.forkChild(storage.registerReplyHandler(slow), { startImmediately: true })
-    yield* Effect.forkChild(storage.registerReplyHandler(second), { startImmediately: true })
-
-    const save = yield* Effect.forkChild(
-      storage.saveReply(
-        new Reply.ReplyWithContext<any>({
-          reply: new Reply.Chunk<any>({ id: snowflake.nextUnsafe(), requestId, sequence: 0, values: [1] }),
-          context: Context.empty() as any,
-          rpc: rpc as any
-        })
-      ),
-      { startImmediately: true }
-    )
-    if (isInterrupted) yield* Fiber.interrupt(first)
-    yield* Fiber.join(save)
-    return seen
+const scenario = Effect.fnUntraced(function*(isInterrupted: boolean) {
+  const storage = yield* MessageStorage.MessageStorage
+  const snowflake = yield* Snowflake.Generator
+  const requestId = snowflake.nextUnsafe()
+  const address = EntityAddress.make({
+    shardId: ShardId.make("default", 1),
+    entityType: EntityType.make("Counter"),
+    entityId: EntityId.make("1")
   })
+  const makeRequest = (respond: Effect.Effect<void>) =>
+    new Message.OutgoingRequest<any>({
+      envelope: Envelope.makeRequest<any>({ requestId, address, tag: rpc._tag, payload: {}, headers: Headers.empty }),
+      annotations: rpc.annotations,
+      context: Context.empty() as any,
+      rpc: rpc as any,
+      lastReceivedReply: Option.none(),
+      respond: () => respond
+    })
+  let seen = 0
+  const slow = makeRequest(Effect.sleep(20))
+  const second = makeRequest(Effect.sync(() => {
+    seen++
+  }))
+  yield* storage.saveRequest(slow)
+  const first = yield* Effect.forkChild(storage.registerReplyHandler(slow), { startImmediately: true })
+  yield* Effect.forkChild(storage.registerReplyHandler(second), { startImmediately: true })
+
+  const save = yield* Effect.forkChild(
+    storage.saveReply(
+      new Reply.ReplyWithContext<any>({
+        reply: new Reply.Chunk<any>({ id: snowflake.nextUnsafe(), requestId, sequence: 0, values: [1] as any }),
+        context: Context.empty() as any,
+        rpc: rpc as any
+      })
+    ),
+    { startImmediately: true }
+  )
+  if (isInterrupted) yield* Fiber.interrupt(first)
+  yield* Fiber.join(save)
+  return seen
+})
 
 const layer = MessageStorage.layerMemory.pipe(
   Layer.provideMerge(Snowflake.layerGenerator),

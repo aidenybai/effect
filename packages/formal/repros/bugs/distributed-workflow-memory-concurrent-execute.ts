@@ -22,17 +22,16 @@ const Answer = Workflow.make("Answer", {
 })
 const layer = Answer.toLayer(() => Effect.succeed(42)).pipe(Layer.provideMerge(WorkflowEngine.layerMemory))
 
-const attempt = (steps: number) =>
-  Effect.gen(function*() {
-    const engine = yield* WorkflowEngine.WorkflowEngine
-    const execute = engine.execute(Answer, { executionId: "one", payload: { id: "one" } })
-    const first = yield* Effect.forkChild(Effect.gen(function*() {
-      for (let i = 0; i < steps; i++) yield* Effect.sync(() => i)
-      return yield* execute
-    }))
-    const second = yield* Effect.forkChild(execute)
-    return [yield* Fiber.await(first), yield* Fiber.await(second)] as const
-  }).pipe(Effect.provide(layer))
+const attempt = Effect.fnUntraced(function*(steps: number) {
+  const engine = yield* WorkflowEngine.WorkflowEngine
+  const execute = engine.execute(Answer, { executionId: "one", payload: { id: "one" } })
+  const first = yield* Effect.forkChild(Effect.gen(function*() {
+    for (let i = 0; i < steps; i++) yield* Effect.sync(() => i)
+    return yield* execute
+  }))
+  const second = yield* Effect.forkChild(execute)
+  return [yield* Fiber.await(first), yield* Fiber.await(second)] as const
+}, Effect.provide(layer))
 
 for (let steps = 0; steps < 2100; steps++) {
   const [first, second] = await Effect.runPromise(attempt(steps))

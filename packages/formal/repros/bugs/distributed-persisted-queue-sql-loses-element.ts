@@ -16,6 +16,7 @@ import * as Option from "effect/Option"
 import * as PersistedQueue from "effect/persistence/PersistedQueue"
 import * as Schema from "effect/Schema"
 import * as SqlClient from "effect/sql/SqlClient"
+// @ts-expect-error the path leads to another project, which only matters when TypeScript emits
 import * as SqliteClient from "../../../sql/sqlite-node/src/SqliteClient.ts"
 
 const store = PersistedQueue.makeStoreSql({
@@ -28,34 +29,33 @@ const layer = PersistedQueue.layer.pipe(
   Layer.provideMerge(SqliteClient.layer({ filename: ":memory:" }))
 )
 
-const attempt = (steps: number) =>
-  Effect.gen(function*() {
-    const sql = yield* SqlClient.SqlClient
-    const queue = yield* PersistedQueue.make({ name: "jobs", schema: Schema.String })
-    let handled = false
-    const handler = () =>
-      Effect.sync(() => {
-        handled = true
-      })
-    const a = yield* Effect.forkChild(queue.take(handler))
-    yield* Effect.sleep(1)
-    yield* queue.offer("job")
-    yield* Effect.yieldNow
-    const b = yield* Effect.forkChild(Effect.gen(function*() {
-      for (let i = 0; i < steps; i++) yield* Effect.sync(() => i)
-      yield* queue.take(handler)
-    }))
-    a.interruptUnsafe()
-    yield* Effect.yieldNow
-    yield* Fiber.interrupt(b)
-    if (handled) return "handled"
-    // Three times the lock expiration.
-    const again = yield* queue.take(Effect.succeed).pipe(Effect.timeoutOption("3 seconds"))
-    if (Option.isSome(again)) return "redelivered"
-    return JSON.stringify(
-      (yield* sql`SELECT state, attempts, acquired_at, CURRENT_TIMESTAMP AS now FROM effect_queue`)[0]
-    )
-  }).pipe(Effect.provide(layer))
+const attempt = Effect.fnUntraced(function*(steps: number) {
+  const sql = yield* SqlClient.SqlClient
+  const queue = yield* PersistedQueue.make({ name: "jobs", schema: Schema.String })
+  let handled = false
+  const handler = () =>
+    Effect.sync(() => {
+      handled = true
+    })
+  const a = yield* Effect.forkChild(queue.take(handler))
+  yield* Effect.sleep(1)
+  yield* queue.offer("job")
+  yield* Effect.yieldNow
+  const b = yield* Effect.forkChild(Effect.gen(function*() {
+    for (let i = 0; i < steps; i++) yield* Effect.sync(() => i)
+    yield* queue.take(handler)
+  }))
+  a.interruptUnsafe()
+  yield* Effect.yieldNow
+  yield* Fiber.interrupt(b)
+  if (handled) return "handled"
+  // Three times the lock expiration.
+  const again = yield* queue.take(Effect.succeed).pipe(Effect.timeoutOption("3 seconds"))
+  if (Option.isSome(again)) return "redelivered"
+  return JSON.stringify(
+    (yield* sql`SELECT state, attempts, acquired_at, CURRENT_TIMESTAMP AS now FROM effect_queue`)[0]
+  )
+}, Effect.provide(layer))
 
 for (let steps = 1990; steps < 2050; steps++) {
   const result = await Effect.runPromise(attempt(steps))

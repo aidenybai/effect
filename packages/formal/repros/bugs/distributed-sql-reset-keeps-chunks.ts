@@ -26,57 +26,58 @@ import * as Layer from "effect/Layer"
 import * as Option from "effect/Option"
 import * as Rpc from "effect/rpc/Rpc"
 import * as Schema from "effect/Schema"
+// @ts-expect-error the path leads to another project, which only matters when TypeScript emits
 import * as SqliteClient from "../../../sql/sqlite-node/src/SqliteClient.ts"
 
 const rpc = Rpc.make("Numbers", { payload: {}, success: Schema.Number, stream: true })
 const shardId = ShardId.make("default", 1)
 
-const scenario = (acknowledge: boolean) =>
-  Effect.gen(function*() {
-    const storage = yield* MessageStorage.MessageStorage
-    const snowflake = yield* Snowflake.Generator
-    const address = EntityAddress.make({
-      shardId,
-      entityType: EntityType.make("Counter"),
-      entityId: EntityId.make("1")
-    })
-    const requestId = snowflake.nextUnsafe()
-    const request = new Message.OutgoingRequest<any>({
-      envelope: Envelope.makeRequest<any>({ requestId, address, tag: rpc._tag, payload: {}, headers: Headers.empty }),
-      annotations: rpc.annotations,
-      context: Context.empty() as any,
-      rpc: rpc as any,
-      lastReceivedReply: Option.none(),
-      respond: () => Effect.void
-    })
-    const saveReply = (reply: Reply.Reply<any>) =>
-      storage.saveReply(new Reply.ReplyWithContext<any>({ reply, context: Context.empty() as any, rpc: rpc as any }))
-    const makeChunk = () => new Reply.Chunk<any>({ id: snowflake.nextUnsafe(), requestId, sequence: 0, values: [1] })
-
-    yield* storage.saveRequest(request)
-    const chunk = makeChunk()
-    yield* saveReply(chunk)
-    if (acknowledge) {
-      yield* storage.saveEnvelope(
-        new Message.OutgoingEnvelope({
-          envelope: new Envelope.AckChunk({ id: snowflake.nextUnsafe(), address, requestId, replyId: chunk.id }),
-          rpc: rpc as any
-        })
-      )
-    }
-    yield* saveReply(new Reply.WithExit<any>({ id: snowflake.nextUnsafe(), requestId, exit: Exit.void as any }))
-
-    yield* storage.clearReplies(requestId)
-
-    const replies = yield* storage.repliesForUnfiltered([requestId])
-    const delivered = yield* storage.unprocessedMessages([shardId])
-    const rerun = yield* Effect.exit(saveReply(makeChunk()))
-    return {
-      repliesLeft: replies.length,
-      isDeliveredAgain: delivered.some((message) => message.envelope._tag === "Request"),
-      canReplyAgain: Exit.isSuccess(rerun)
-    }
+const scenario = Effect.fnUntraced(function*(acknowledge: boolean) {
+  const storage = yield* MessageStorage.MessageStorage
+  const snowflake = yield* Snowflake.Generator
+  const address = EntityAddress.make({
+    shardId,
+    entityType: EntityType.make("Counter"),
+    entityId: EntityId.make("1")
   })
+  const requestId = snowflake.nextUnsafe()
+  const request = new Message.OutgoingRequest<any>({
+    envelope: Envelope.makeRequest<any>({ requestId, address, tag: rpc._tag, payload: {}, headers: Headers.empty }),
+    annotations: rpc.annotations,
+    context: Context.empty() as any,
+    rpc: rpc as any,
+    lastReceivedReply: Option.none(),
+    respond: () => Effect.void
+  })
+  const saveReply = (reply: Reply.Reply<any>) =>
+    storage.saveReply(new Reply.ReplyWithContext<any>({ reply, context: Context.empty() as any, rpc: rpc as any }))
+  const makeChunk = () =>
+    new Reply.Chunk<any>({ id: snowflake.nextUnsafe(), requestId, sequence: 0, values: [1] as any })
+
+  yield* storage.saveRequest(request)
+  const chunk = makeChunk()
+  yield* saveReply(chunk)
+  if (acknowledge) {
+    yield* storage.saveEnvelope(
+      new Message.OutgoingEnvelope({
+        envelope: new Envelope.AckChunk({ id: snowflake.nextUnsafe(), address, requestId, replyId: chunk.id }),
+        rpc: rpc as any
+      })
+    )
+  }
+  yield* saveReply(new Reply.WithExit<any>({ id: snowflake.nextUnsafe(), requestId, exit: Exit.void as any }))
+
+  yield* storage.clearReplies(requestId)
+
+  const replies = yield* storage.repliesForUnfiltered([requestId])
+  const delivered = yield* storage.unprocessedMessages([shardId])
+  const rerun = yield* Effect.exit(saveReply(makeChunk()))
+  return {
+    repliesLeft: replies.length,
+    isDeliveredAgain: delivered.some((message) => message.envelope._tag === "Request"),
+    canReplyAgain: Exit.isSuccess(rerun)
+  }
+})
 
 const sql = SqlMessageStorage.layer.pipe(
   Layer.provideMerge(Snowflake.layerGenerator),

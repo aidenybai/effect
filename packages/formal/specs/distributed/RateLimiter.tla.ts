@@ -119,6 +119,7 @@ export const bucketHolds = () =>
 export const delaysHold = () =>
   scenario !== "delay" || grants.every((at, index) => index === 0 || at - grants[index - 1] >= window)
 
+// @ts-expect-error only the tag below uses it
 const isDone = () => fibers.length === 3 && fibers.every((fiber) => fiber.pollUnsafe() !== undefined)
 
 /** @leadsTo isDone */
