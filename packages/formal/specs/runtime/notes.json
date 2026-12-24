@@ -1,0 +1,191 @@
+{
+  "modules": {
+    "Effect": {
+      "specs": [
+        "Fiber",
+        "ForkTree",
+        "Bracket",
+        "Scoped",
+        "ForkIn",
+        "Pool",
+        "Race",
+        "Callback",
+        "Cached",
+        "Timeout",
+        "FiberAll",
+        "AwaitChildren",
+        "Yielding",
+        "Combinators"
+      ],
+      "shown": "Forks, joins and interrupts: children end before their parent does, detached fibers live on. Resources: each one is released once, in reverse order, before the exit is visible, under any interrupt. `forkIn` and scopes: a close interrupts and awaits every fiber. Bounded `forEach`: each item runs once within the limit, for any number of items (proved). `raceAll` and `raceAllFirst`: the winner decides and the losers are cleaned up first. `callback` resumes once. `cached`, its TTL and its invalidation share one run. `timeout` waits for the cleanup and leaves no timer. `awaitAllChildren` leaves older children alone. `partition`, `validate`, `retry`, `repeat`, `eventually` and `zip` on small inputs",
+      "notShown": "Liveness is proved for Fiber, Bracket and Callback, and only checked at small sizes elsewhere. The Pool spec leaves out items that complete or fail one another in their first step, where `forEach` has three bugs. An observer that throws stops the later observers and drops the rest of the batch: the docs don't say whether an observer may throw (Effect-TS/effect#12226 asks). `raceAll([])` never settles, and the docs don't say so. The cleanup of `callback` also runs after a resume with an interrupt. A second `Scope.close` returns while the first one still runs. Schedules other than `recurs`, and the data-only combinators"
+    },
+    "Fiber": {
+      "specs": [
+        "Fiber",
+        "FiberAll",
+        "ForkTree"
+      ],
+      "shown": "A fiber has one exit that never changes, every waiter gets it, an interrupt waits for the finalizers, and an interrupted fiber ends (proved). `awaitAll`, `joinAll` and `interruptAll` wait for the right fibers",
+      "notShown": "Observers that throw. `runIn` and the current fiber"
+    },
+    "Scheduler": {
+      "specs": [
+        "Scheduler",
+        "Yielding"
+      ],
+      "shown": "Each task runs once, by priority and then in the order of scheduling, for any number of tasks (proved). At most one host callback is armed. A fiber yields after its operation budget, so an endless fiber can't starve another one (checked with one budget)",
+      "notShown": "The host's `setImmediate`, which the model replaces. `PreventSchedulerYield`"
+    },
+    "Supervisor": {
+      "specs": [
+        "Supervisor"
+      ],
+      "shown": "Start, block, unblock and end come in order for each of three fibers, `onEnd` before the observers, and each member of a combination gets every event",
+      "notShown": "Supervisors that throw, more than three fibers, and any proof without bounds"
+    },
+    "Runtime": {
+      "specs": [
+        "Runtime"
+      ],
+      "shown": "The exit code of `defaultTeardown` for successes, failures, defects, interrupts and mixes of two reasons",
+      "notShown": "`makeRunMain`: it needs `setInterval`, which the checker doesn't have. Causes of more than two reasons"
+    },
+    "Clock": {
+      "specs": [
+        "TestClock",
+        "Timeout"
+      ],
+      "shown": "What `sleep` and the current time do on the test clock and on the clock of the model",
+      "notShown": "The live clock: it needs `setTimeout` and `process.hrtime`, which the checker doesn't have"
+    },
+    "testing/TestClock": {
+      "specs": [
+        "TestClock"
+      ],
+      "shown": "Sleepers wake in the order of their time and never early, and the time only grows, for any number of sleepers (proved). `adjust` wakes everybody who is due before it returns",
+      "notShown": "`setTime`, and an `adjust` during another one. The monotonic time only holds for whole milliseconds at small timestamps, because of the bug below. The warning about a sleep that nobody adjusts. `withLive`"
+    },
+    "FiberHandle": {
+      "specs": [
+        "FiberCollection",
+        "FiberHandle"
+      ],
+      "shown": "At most one fiber is held, a new one replaces and interrupts the old one, and a close interrupts and awaits it (safety proved without bounds)",
+      "notShown": "`onlyIfMissing`. `awaitEmpty` returns while the handle holds a newer fiber, unlike in FiberMap and FiberSet, and the docs don't settle which is meant. `run` on a closed handle interrupts its caller, where FiberMap and FiberSet return an interrupted fiber"
+    },
+    "FiberMap": {
+      "specs": [
+        "FiberCollection",
+        "FiberMap"
+      ],
+      "shown": "One fiber per key, replacement interrupts the old one, a close interrupts and awaits every fiber, and `join` fails with the first failure (safety proved without bounds)",
+      "notShown": "`onlyIfMissing`. `awaitEmpty` and `size` leave out a replaced fiber that still cleans up. More than two keys in the check of the code"
+    },
+    "FiberSet": {
+      "specs": [
+        "FiberCollection",
+        "FiberSet"
+      ],
+      "shown": "A fiber leaves the set when it ends, a close interrupts and awaits every fiber, and `join` fails with the first failure (safety proved without bounds)",
+      "notShown": "`runtime` and `runtimePromise`. More than three fibers in the check of the code"
+    },
+    "References": {
+      "specs": [
+        "Services"
+      ],
+      "shown": "A reference that is provided holds for its effect and the children that it forks, not for the rest of the fiber or for other fibers",
+      "notShown": "What each single reference does, except `MaxOpsBeforeYield` in Yielding"
+    },
+    "Effectable": {
+      "specs": [
+        "Effectable"
+      ],
+      "shown": "`Class`, `Mixin` and `Prototype` values have the exit of the effect that they stand for, alone, mapped and yielded",
+      "notShown": "Effects that suspend, and mixins of classes with their own iterator"
+    },
+    "Tracer": {
+      "specs": [
+        "Tracer"
+      ],
+      "shown": "A span ends once with the exit of its effect, inner spans end first, and children of the fiber keep the parent span, under any interrupt",
+      "notShown": "Sampling, links, attributes, propagation and the ids of `NativeSpan`"
+    },
+    "Console": {
+      "specs": [
+        "Services"
+      ],
+      "shown": "`withGroup` and `withTime` end their group and timer after success, failure and interruption, and `log` uses the provided console",
+      "notShown": "No mutant covers the group and timer. The one-line methods aren't listed one by one"
+    },
+    "Random": {
+      "specs": [
+        "Random"
+      ],
+      "shown": "`nextIntBetween` and `choice` stay in range and a shuffle permutes, for all integers and lengths over exact arithmetic (proved), and for chosen draws on the real source",
+      "notShown": "`withSeed` and its generator, the distribution, and floating point outside the chosen draws. `nextIntBetween` with no integer between the bounds"
+    },
+    "ErrorReporter": {
+      "specs": [
+        "ErrorReporter"
+      ],
+      "shown": "Every reporter gets each error once with its severity and attributes, and never an interrupt or an ignored error, for causes of two reasons",
+      "notShown": "The stack that a report gets, and reporters that throw"
+    }
+  },
+  "blocked": {},
+  "bugs": [
+    {
+      "title": "Bounded `forEach` runs an item twice and exceeds its concurrency when an item completes another one in its first step",
+      "module": "Effect",
+      "repro": "repros/bugs/runtime-foreach-runs-item-twice.ts"
+    },
+    {
+      "title": "A failed `forEach` or `all` goes on and leaks a fiber when an item fails another one in its first step and then succeeds",
+      "module": "Effect",
+      "repro": "repros/bugs/runtime-foreach-leaks-sibling.ts"
+    },
+    {
+      "title": "A failed `forEach` or `all` returns before the finalizers of an item that fails another one in its first step",
+      "module": "Effect",
+      "repro": "repros/bugs/runtime-foreach-fails-before-cleanup.ts"
+    },
+    {
+      "title": "`runSync` dies with an AsyncFiberError when a concurrent child uses up its operation budget",
+      "module": "Effect",
+      "repro": "repros/bugs/runtime-run-sync-concurrent.ts"
+    },
+    {
+      "title": "`forkIn` with `startImmediately` interrupts a fiber that closes its own scope",
+      "module": "Effect",
+      "repro": "repros/bugs/runtime-fork-in-self-close.ts"
+    },
+    {
+      "title": "`nextInt` returns only odd integers",
+      "module": "Random",
+      "repro": "repros/bugs/runtime-next-int-is-odd.ts"
+    },
+    {
+      "title": "The monotonic time of `TestClock` goes back at a present-day timestamp",
+      "module": "testing/TestClock",
+      "repro": "repros/bugs/runtime-test-clock-goes-back.ts"
+    }
+  ],
+  "gaps": [
+    {
+      "title": "A constant named `None` in a refined module breaks the values of the program",
+      "repro": "repros/gaps/runtime-constant-none/Refined.tla.ts",
+      "workaround": "Use another name for the constant"
+    },
+    {
+      "title": "An exported action with the name of a variable of the refined module fails with \"Wrong number of arguments\"",
+      "repro": "repros/gaps/runtime-action-named-as-variable/Counter.tla.ts",
+      "workaround": "Rename the action or the variable"
+    },
+    {
+      "title": "A call that throws takes far longer to report than the same call takes to pass, about 30 s instead of 2 s",
+      "repro": "repros/gaps/runtime-slow-failure.tla.ts",
+      "workaround": "Keep the work of a law that a mutant breaks small"
+    }
+  ]
+}

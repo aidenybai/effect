@@ -1,0 +1,412 @@
+{
+  "modules": {
+    "cluster/Sharding": {
+      "specs": [
+        "ShardLease",
+        "Sharding",
+        "ShardHandover",
+        "EntityLifecycle"
+      ],
+      "shown": "Proved for any number of runners: one runner uses a shard when `Setup + 2 * Interval <= Expiration`, with crashes, slow storage and lost answers. Checked on the source: two sends of one primary key run once and get the same reply, a request survives a defect of its entity and an interrupted caller, and of two runners only the holder of the lock runs a request, the next one answers it after the first lost its storage",
+      "notShown": "With the defaults the precondition doesn't hold (bug: a slow runner shares its shard). `ShardHandover` runs tasks in one order. Entity capacity, assignment groups, rebalancing by weight and volatile messages between runners aren't checked. Edge case: `interruptShard` in the entity manager spins until the operation budget is used up when two calls wait for the same closing entity. Edge case: a release that timed out on the client can drop a lock that the runner took again"
+    },
+    "cluster/RunnerStorage": {
+      "specs": [
+        "ShardLease"
+      ],
+      "shown": "The table of locks is the ground of the proof in `ShardLease`: a runner takes a free or expired row, renews only its own, and learns when it lost one",
+      "notShown": "Covered by the protocol only: the SQL isn't run by a check, and advisory locks of Postgres and MySQL are left out. The memory driver grants every lock, as it is for one runner"
+    },
+    "cluster/SqlRunnerStorage": {
+      "specs": [
+        "ShardLease"
+      ],
+      "shown": "The table of locks is the ground of the proof in `ShardLease`: a runner takes a free or expired row, renews only its own, and learns when it lost one",
+      "notShown": "Covered by the protocol only: the SQL isn't run by a check, and advisory locks of Postgres and MySQL are left out. The memory driver grants every lock, as it is for one runner"
+    },
+    "cluster/MessageStorage": {
+      "specs": [
+        "MessageStorage",
+        "ReplyHandlers"
+      ],
+      "shown": "Proved and checked on the memory driver: the first request of a key wins, a request is claimed by one read at a time, one chunk waits for its ack, no chunk is skipped, the exit is the last reply, a reset gives the request back. Every registered caller sees every later reply",
+      "notShown": "The property about callers excludes an interrupted caller next to a slow one (bug: a reply handler is skipped). No `@refines`. Edge cases: `saveReply` takes a second exit with another id, and when one handler fails the later ones aren't called. No schedule has a fiber that yields on a used-up operation budget"
+    },
+    "cluster/SqlMessageStorage": {
+      "specs": [
+        "MessageStorage"
+      ],
+      "shown": "Proved: the same protocol as the memory driver, where `clearReplies` clears the chunks too",
+      "notShown": "The SQL isn't run by a check. `clearReplies` keeps the chunks (bug)"
+    },
+    "cluster/ClusterWorkflowEngine": {
+      "specs": [
+        "ClusterResume",
+        "Workflow"
+      ],
+      "shown": "Proved for any number of wakes and crashes: a resume that comes while the run suspends isn't lost, a reset clears only the reply it expects, a final result stays",
+      "notShown": "The source isn't run by a check. That every workflow completes is model checked, not proved. Interrupts and the reply of a parent aren't in the model"
+    },
+    "cluster/ClusterCron": {
+      "specs": [
+        "CronSchedule"
+      ],
+      "shown": "Proved: with `calculateNextRunFromPrevious` the chain of runs never stops, runs are in order and none is early",
+      "notShown": "The source isn't run by a check. By default the next run comes from the current time; that chains which split meet again is argued, not checked. The parser of cron texts belongs to `Cron`"
+    },
+    "cluster/DeliverAt": {
+      "specs": [
+        "ClusterLaws"
+      ],
+      "shown": "Laws on the source: a delivery time is read from any message that has one; the text of a shard id gives the same id back, for every group name with or without a colon",
+      "notShown": "A finite set of texts and times. Edge case: `ShardId.fromString(\"a:\")` gives the id 0"
+    },
+    "cluster/ShardId": {
+      "specs": [
+        "ClusterLaws"
+      ],
+      "shown": "Laws on the source: a delivery time is read from any message that has one; the text of a shard id gives the same id back, for every group name with or without a colon",
+      "notShown": "A finite set of texts and times. Edge case: `ShardId.fromString(\"a:\")` gives the id 0"
+    },
+    "cluster/Snowflake": {
+      "specs": [
+        "MCSnowflake",
+        "Snowflake",
+        "ClusterLaws"
+      ],
+      "shown": "Proved without bounds: ids of one machine are strictly increasing, also when the clock goes back, and ids of two machines differ. Laws on the source: the parts come back from an id and ids are ordered by time",
+      "notShown": "Uniqueness needs different machine ids, which the storage gives out. A clock that goes back over a restart of the process breaks it, and that is outside the model"
+    },
+    "cluster/MachineId": {
+      "specs": [
+        "MCSnowflake",
+        "Snowflake",
+        "ClusterLaws"
+      ],
+      "shown": "Proved without bounds: ids of one machine are strictly increasing, also when the clock goes back, and ids of two machines differ. Laws on the source: the parts come back from an id and ids are ordered by time",
+      "notShown": "Uniqueness needs different machine ids, which the storage gives out. A clock that goes back over a restart of the process breaks it, and that is outside the model"
+    },
+    "cluster/Entity": {
+      "specs": [
+        "Sharding",
+        "EntityLifecycle",
+        "ResourceMap",
+        "ResourceRef"
+      ],
+      "shown": "Proved: a request runs only in a live instance, the reaper never takes an instance from a request, no request is lost. Checked on the internal maps: one instance per entity, a failed one is built again, one generation at a time, closing releases everything",
+      "notShown": "That every request gets an answer is model checked, not proved. Streams, `Entity.keepAlive` and the mailbox capacity aren't checked. `ResourceMap.remove` without a condition while the lookup runs has no caller that can do so"
+    },
+    "cluster/Runners": {
+      "specs": [
+        "ReplyHandlers",
+        "ShardHandover"
+      ],
+      "shown": "The replies that a caller gets come from the message storage in the order they were saved, and one runner takes over the requests of another",
+      "notShown": "The RPC handlers and their codecs aren't run by a check. The caller of a finished request hangs when the runner is at its entity capacity (bug)"
+    },
+    "cluster/RunnerServer": {
+      "specs": [
+        "ReplyHandlers",
+        "ShardHandover"
+      ],
+      "shown": "The replies that a caller gets come from the message storage in the order they were saved, and one runner takes over the requests of another",
+      "notShown": "The RPC handlers and their codecs aren't run by a check. The caller of a finished request hangs when the runner is at its entity capacity (bug)"
+    },
+    "cluster/ShardingConfig": {
+      "specs": [
+        "ClusterLaws",
+        "ShardLease"
+      ],
+      "shown": "Law on the source: the refresh interval is at most the configured one and a third of the lease",
+      "notShown": "Reading the options from the environment"
+    },
+    "cluster/SingleRunner": {
+      "specs": [
+        "ShardLease",
+        "Sharding"
+      ],
+      "shown": "A singleton runs under the lock of its shard, so the proof of `ShardLease` holds for it. `Sharding` checks one runner with the memory drivers",
+      "notShown": "No check registers a singleton on the source. A slow runner lets a singleton run twice (bug)"
+    },
+    "cluster/Singleton": {
+      "specs": [
+        "ShardLease",
+        "Sharding"
+      ],
+      "shown": "A singleton runs under the lock of its shard, so the proof of `ShardLease` holds for it. `Sharding` checks one runner with the memory drivers",
+      "notShown": "No check registers a singleton on the source. A slow runner lets a singleton run twice (bug)"
+    },
+    "workflow/Workflow": {
+      "specs": [
+        "Workflow",
+        "WorkflowChild",
+        "DurableSleep"
+      ],
+      "shown": "Proved: an activity that finished isn't run again, a run that waits is woken, a final result stays, and every run that is woken goes on. Checked on the memory engine with a resume at any time: compensations run in reverse, a wake during the suspending run isn't lost, all callers get one result",
+      "notShown": "The property about callers excludes a second `execute` while the first one sets up (bug). No `@refines`. `captureDefects`, `suspendOnFailure` and `poll` aren't checked. No schedule has a fiber that yields on a used-up operation budget"
+    },
+    "workflow/WorkflowEngine": {
+      "specs": [
+        "Workflow",
+        "WorkflowChild",
+        "DurableSleep"
+      ],
+      "shown": "Proved: an activity that finished isn't run again, a run that waits is woken, a final result stays, and every run that is woken goes on. Checked on the memory engine with a resume at any time: compensations run in reverse, a wake during the suspending run isn't lost, all callers get one result",
+      "notShown": "The property about callers excludes a second `execute` while the first one sets up (bug). No `@refines`. `captureDefects`, `suspendOnFailure` and `poll` aren't checked. No schedule has a fiber that yields on a used-up operation budget"
+    },
+    "workflow/Activity": {
+      "specs": [
+        "Workflow",
+        "WorkflowChild"
+      ],
+      "shown": "The result of an activity is stored once and replays read it; a deferred keeps its first exit, and completing it wakes the workflow",
+      "notShown": "`Activity.retry`, `raceAll` and tokens. An activity that was cut off runs again, as documented"
+    },
+    "workflow/DurableDeferred": {
+      "specs": [
+        "Workflow",
+        "WorkflowChild"
+      ],
+      "shown": "The result of an activity is stored once and replays read it; a deferred keeps its first exit, and completing it wakes the workflow",
+      "notShown": "`Activity.retry`, `raceAll` and tokens. An activity that was cut off runs again, as documented"
+    },
+    "workflow/DurableClock": {
+      "specs": [
+        "DurableSleep"
+      ],
+      "shown": "A workflow sleeps once and offers its job once, however often it is resumed",
+      "notShown": "Short sleeps that stay in memory, failed jobs, and more than one job"
+    },
+    "workflow/DurableQueue": {
+      "specs": [
+        "DurableSleep"
+      ],
+      "shown": "A workflow sleeps once and offers its job once, however often it is resumed",
+      "notShown": "Short sleeps that stay in memory, failed jobs, and more than one job"
+    },
+    "persistence/CircuitBreaker": {
+      "specs": [
+        "CircuitBreaker"
+      ],
+      "shown": "Proved without bounds and refined by the source: an open breaker rejects, one probe at a time while half open, only a probe closes it, calls of an earlier generation don't count",
+      "notShown": "The policy with a failure rate, and custom predicates for failures. No schedule has a fiber that yields on a used-up operation budget"
+    },
+    "persistence/RateLimiter": {
+      "specs": [
+        "FixedWindow",
+        "TokenBucket",
+        "RateLimiter"
+      ],
+      "shown": "Proved without bounds: a window never has more grants than its limit, and a token bucket never grants more than its limit plus the refill in any interval. The source is checked for both, for delays and with an interrupt",
+      "notShown": "The Redis scripts are covered by the proofs only. Edge case that the tests document: with `onExceeded: \"delay\"` a window that is partly used ends early. No `@refines`"
+    },
+    "persistence/PersistedQueue": {
+      "specs": [
+        "PersistedQueue",
+        "QueueClaims"
+      ],
+      "shown": "Proved without bounds: one worker holds an element, it is never lost, it can be taken again after a failure or an expired claim, a late worker can't end the claim of another. The source of the memory store refines it",
+      "notShown": "Excludes an interrupt between the take and its finalizer (two bugs, one in the memory store, one in the SQL store). The SQL store and the Redis scripts are covered by the proofs only"
+    },
+    "persistence/PersistedCache": {
+      "specs": [
+        "PersistedCache"
+      ],
+      "shown": "One lookup runs while a result lives, failures are kept too, an expired or invalidated result is looked up again, also after a restart",
+      "notShown": "Edge case: `invalidate` while a lookup runs may let the older value be stored; the docs don't say. No schedule has a fiber that yields on a used-up operation budget"
+    },
+    "persistence/Persistence": {
+      "specs": [
+        "PersistedCache"
+      ],
+      "shown": "An entry isn't returned after its time to live, on the memory backing",
+      "notShown": "The Redis, SQL and KeyValueStore backings"
+    },
+    "persistence/KeyValueStore": {
+      "specs": [
+        "KeyValueStore"
+      ],
+      "shown": "The memory store and its prefix view act like a plain map, for every three operations",
+      "notShown": "The file system, SQL and web storage stores, and the schema view. Documented: a store of strings only reads a text that looks like base64 as bytes"
+    },
+    "persistence/UserDirectories": {
+      "specs": [
+        "CodecLaws"
+      ],
+      "shown": "On every platform the directory is absolute, relative XDG variables are ignored, and it fails only without a home",
+      "notShown": "`APPDATA` and `LOCALAPPDATA`"
+    },
+    "eventlog/EventJournal": {
+      "specs": [
+        "EventJournal",
+        "EventSync",
+        "ClusterLaws"
+      ],
+      "shown": "Proved without bounds: no entry twice, no hole below the cursor, nothing lost, devices converge. The memory journal is checked with writes, imports and uploads at once, conflicts and failed handlers",
+      "notShown": "No `@refines`. Two servers that deliver the same entry at once have to share the lock of the store, as `EventLog` does. The IndexedDB journal"
+    },
+    "eventlog/SqlEventJournal": {
+      "specs": [
+        "EventSync"
+      ],
+      "shown": "Proved for the protocol: a device resumes at its cursor after a lost connection, uploads again until the server has acknowledged, and ends up with every entry once",
+      "notShown": "The source isn't run by a check. Compaction, encryption and the handlers of the events aren't in the model"
+    },
+    "eventlog/EventLog": {
+      "specs": [
+        "EventSync"
+      ],
+      "shown": "Proved for the protocol: a device resumes at its cursor after a lost connection, uploads again until the server has acknowledged, and ends up with every entry once",
+      "notShown": "The source isn't run by a check. Compaction, encryption and the handlers of the events aren't in the model"
+    },
+    "eventlog/EventLogRemote": {
+      "specs": [
+        "EventSync"
+      ],
+      "shown": "Proved for the protocol: a device resumes at its cursor after a lost connection, uploads again until the server has acknowledged, and ends up with every entry once",
+      "notShown": "The source isn't run by a check. Compaction, encryption and the handlers of the events aren't in the model"
+    },
+    "eventlog/EventLogServerUnencrypted": {
+      "specs": [
+        "EventSync",
+        "EventLogServer"
+      ],
+      "shown": "A reader gets each entry once and in order, whether it was written before or after it subscribed, on the real memory storage",
+      "notShown": "Compactors, authorization, and writes of the server itself"
+    },
+    "eventlog/EventLogServer": {
+      "specs": [
+        "EventSync"
+      ],
+      "shown": "Proved for the protocol: the server gives each entry one number, without holes, and stores an entry that is sent twice once",
+      "notShown": "The source isn't run by a check. Compaction stages, pruning, `ConnectionWrites` and the SQL are read, not checked"
+    },
+    "eventlog/EventLogServerEncrypted": {
+      "specs": [
+        "EventSync"
+      ],
+      "shown": "Proved for the protocol: the server gives each entry one number, without holes, and stores an entry that is sent twice once",
+      "notShown": "The source isn't run by a check. Compaction stages, pruning, `ConnectionWrites` and the SQL are read, not checked"
+    },
+    "eventlog/SqlEventLogServerEncrypted": {
+      "specs": [
+        "EventSync"
+      ],
+      "shown": "Proved for the protocol: the server gives each entry one number, without holes, and stores an entry that is sent twice once",
+      "notShown": "The source isn't run by a check. Compaction stages, pruning, `ConnectionWrites` and the SQL are read, not checked"
+    },
+    "eventlog/SqlEventLogServerUnencrypted": {
+      "specs": [
+        "EventSync"
+      ],
+      "shown": "Proved for the protocol: the server gives each entry one number, without holes, and stores an entry that is sent twice once",
+      "notShown": "The source isn't run by a check. Compaction stages, pruning, `ConnectionWrites` and the SQL are read, not checked"
+    },
+    "eventlog/EventLogMessage": {
+      "specs": [
+        "CodecLaws"
+      ],
+      "shown": "Laws on the source: the chunks of a message join in any order and twice; a signed payload is read back as it was written, and one that is longer or shorter is rejected",
+      "notShown": "Signatures are the platform's Ed25519. The order of the authentication steps isn't checked"
+    },
+    "eventlog/EventLogSessionAuth": {
+      "specs": [
+        "CodecLaws"
+      ],
+      "shown": "Laws on the source: the chunks of a message join in any order and twice; a signed payload is read back as it was written, and one that is longer or shorter is rejected",
+      "notShown": "Signatures are the platform's Ed25519. The order of the authentication steps isn't checked"
+    }
+  },
+  "blocked": {
+    "cluster/ClusterError": "Has no behaviour of its own: schemas and value types",
+    "cluster/ClusterSchema": "Has no behaviour of its own: schemas and value types",
+    "cluster/EntityAddress": "Has no behaviour of its own: schemas and value types",
+    "cluster/EntityId": "Has no behaviour of its own: schemas and value types",
+    "cluster/EntityType": "Has no behaviour of its own: schemas and value types",
+    "cluster/Envelope": "Has no behaviour of its own: schemas and value types",
+    "cluster/K8sTypes": "Has no behaviour of its own: schemas and value types",
+    "cluster/Message": "Has no behaviour of its own: schemas and value types",
+    "cluster/Reply": "Has no behaviour of its own: schemas and value types",
+    "cluster/Runner": "Has no behaviour of its own: schemas and value types",
+    "cluster/RunnerAddress": "Has no behaviour of its own: schemas and value types",
+    "cluster/ShardingRegistrationEvent": "Has no behaviour of its own: schemas and value types",
+    "cluster/SingletonAddress": "Has no behaviour of its own: schemas and value types",
+    "eventlog/Event": "Has no behaviour of its own: definitions that other modules read",
+    "eventlog/EventGroup": "Has no behaviour of its own: definitions that other modules read",
+    "eventlog/EventRow": "Has no behaviour of its own: definitions that other modules read",
+    "persistence/Persistable": "Has no behaviour of its own: definitions that other modules read",
+    "cluster/ClusterMetrics": "Has no behaviour of its own: definitions of gauges",
+    "cluster/HttpRunner": "Has no behaviour of its own: layers that connect `Sharding` and `RunnerServer` to a transport",
+    "cluster/SocketRunner": "Has no behaviour of its own: layers that connect `Sharding` and `RunnerServer` to a transport",
+    "cluster/TestRunner": "Has no behaviour of its own: layers that connect `Sharding` and `RunnerServer` to a transport",
+    "cluster/EntityProxy": "Has no behaviour of its own: maps an entity or a workflow to an RPC group or an HTTP API",
+    "cluster/EntityProxyServer": "Has no behaviour of its own: maps an entity or a workflow to an RPC group or an HTTP API",
+    "workflow/WorkflowProxy": "Has no behaviour of its own: maps an entity or a workflow to an RPC group or an HTTP API",
+    "workflow/WorkflowProxyServer": "Has no behaviour of its own: maps an entity or a workflow to an RPC group or an HTTP API",
+    "cluster/EntityResource": "Read, not checked. Reading it gave a bug, which has a repro",
+    "cluster/MessageRetention": "A singleton that calls `MessageStorage.deleteProcessed` at an interval; `MessageStorage.tla.ts` checks that call on the memory driver",
+    "cluster/RunnerHealth": "Not modelled: a ping with a timeout, or a request to Kubernetes. `ShardLease` and `ShardHandover` take any answer about health as given",
+    "cluster/K8sHttpClient": "A client of an external HTTP API",
+    "persistence/Redis": "Runs scripts on a Redis server. The scripts of the queue and the rate limiter are proved as protocols in `QueueClaims`, `FixedWindow` and `TokenBucket`",
+    "eventlog/EventLogEncryption": "Encryption by the platform, which the specs take as an opaque function"
+  },
+  "bugs": [
+    {
+      "title": "A runner with slow storage goes on using a shard after its lease ended, so a singleton runs on two runners",
+      "module": "cluster/Sharding",
+      "repro": "repros/bugs/distributed-slow-runner-shares-shard.ts"
+    },
+    {
+      "title": "The caller of a request that has already finished hangs when the runner is at its entity capacity",
+      "module": "cluster/Sharding",
+      "repro": "repros/bugs/distributed-late-request-hangs-at-capacity.ts"
+    },
+    {
+      "title": "`saveReply` skips a caller when another caller of the same request is interrupted",
+      "module": "cluster/MessageStorage",
+      "repro": "repros/bugs/distributed-message-storage-handler-skipped.ts"
+    },
+    {
+      "title": "`clearReplies` of the SQL storage keeps the chunks of a streaming request",
+      "module": "cluster/SqlMessageStorage",
+      "repro": "repros/bugs/distributed-sql-reset-keeps-chunks.ts"
+    },
+    {
+      "title": "An `EntityResource` keeps its entity for ever when the only `get` is interrupted while it sets the entity to stay",
+      "module": "cluster/EntityResource",
+      "repro": "repros/bugs/distributed-entity-resource-keeps-entity.ts"
+    },
+    {
+      "title": "A second `execute` of the same execution dies when the first one yields while it sets up",
+      "module": "workflow/WorkflowEngine",
+      "repro": "repros/bugs/distributed-workflow-memory-concurrent-execute.ts"
+    },
+    {
+      "title": "The memory store loses an element when `take` is interrupted right after it got one",
+      "module": "persistence/PersistedQueue",
+      "repro": "repros/bugs/distributed-persisted-queue-memory-loses-element.ts"
+    },
+    {
+      "title": "The SQL store keeps an element claimed for ever when `take` is interrupted right after it got one",
+      "module": "persistence/PersistedQueue",
+      "repro": "repros/bugs/distributed-persisted-queue-sql-loses-element.ts"
+    }
+  ],
+  "gaps": [
+    {
+      "title": "A string in a constant of a refined module isn't equal to the same string of the program",
+      "repro": "repros/gaps/distributed-string-constant.tla.ts",
+      "workaround": "Use integer constants"
+    },
+    {
+      "title": "A constant of a refined module called `None` reads a value of the checked program",
+      "repro": "repros/gaps/distributed-captured-constant.tla.ts",
+      "workaround": "Give the constant another name"
+    },
+    {
+      "title": "The `TextDecoder` of the host can't be used, while `TextEncoder` can",
+      "repro": "repros/gaps/distributed-text-decoder.tla.ts",
+      "workaround": "Import a decoder in TypeScript before Effect, such as `ascii.ts`"
+    }
+  ]
+}
