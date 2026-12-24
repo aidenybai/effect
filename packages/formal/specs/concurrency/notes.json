@@ -21,6 +21,23 @@
       ],
       "shown": "For any capacity and strategy: every message is in exactly one place (taken, buffered, pending, or given up), is taken in the order it was offered, and only an interrupted producer, a refusal, a sliding or dropping queue, or a shutdown gives one up; no producer waits beside a free slot; a consumer beside a message has a wake-up coming. The source refines this with every order of offers, takes, batches, end, shutdown, one interruption and one scheduler yield",
       "notShown": "Fibers that a take resumes and that then offer, interrupt or shut down in the same step (three bugs come from there). `peek`: a waiting `peek` counts as a consumer of a zero-capacity queue, which then buffers one message. That every message is taken in the end is shown for wake-ups, not proved per message. `fail` with an error, `into`, `toPull` and `collect` aren't run"
+    },
+    "PubSub": {
+      "specs": [
+        "PubSub",
+        "PubSubOne",
+        "PubSubThree",
+        "PubSubDropping",
+        "PubSubSliding",
+        "PubSubUnbounded",
+        "PubSubEnd",
+        "PubSubFibers",
+        "PubSubReplay",
+        "PubSubReplayOne",
+        "PubSubReplayDropping"
+      ],
+      "shown": "For any capacity, strategy and set of subscribers: what was accepted since a subscriber joined is exactly what it received, can still take, or (sliding only) missed; it receives in publish order; no publisher waits beside a free slot. For any replay size: a new subscriber gets the last messages first, then every newer one without a gap, also while a sliding PubSub evicts. The source refines this for all four rings, with every order of publishes, takes, joining, leaving, end, shutdown and one interruption. With two scheduler yields every message and the final one still arrive",
+      "notShown": "Interrupting a subscriber at a yield, ending from a fiber that `publish` resumes, shutdown with a suspended publisher, and an oversized batch on a sliding PubSub with a waiting subscriber: a bug each. Order between publishers: a publisher that a take resumes can overtake an older suspended one, and the docs promise no order there. `takeBetween` with a minimum of two or more, which holds messages while it waits. Suspended publishers together with replay. A source check has at most 4 messages and 2 subscribers"
     }
   },
   "blocked": {},

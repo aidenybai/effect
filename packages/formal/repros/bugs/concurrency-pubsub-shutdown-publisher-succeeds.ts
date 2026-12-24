@@ -9,14 +9,14 @@ import * as Exit from "effect/Exit"
 import * as Fiber from "effect/Fiber"
 import * as PubSub from "effect/PubSub"
 
-const exits = await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+const [published, taken] = await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
   const pubsub = yield* PubSub.bounded<number>(1)
   const subscription = yield* PubSub.subscribe(pubsub)
   yield* PubSub.publish(pubsub, 1)
   const publisher = yield* Effect.forkChild(PubSub.publish(pubsub, 2), { startImmediately: true })
   yield* PubSub.shutdown(pubsub)
-  return [yield* Fiber.await(publisher), yield* Effect.exit(PubSub.take(subscription))]
+  return [yield* Fiber.await(publisher), yield* Effect.exit(PubSub.take(subscription))] as const
 })))
 
-console.log("suspended publisher:", String(exits[0]), "take after shutdown:", String(exits[1]))
-process.exitCode = Exit.isFailure(exits[0]) ? 0 : 1
+console.log("suspended publisher:", String(published), "take after shutdown:", String(taken))
+process.exitCode = Exit.isFailure(published) ? 0 : 1
