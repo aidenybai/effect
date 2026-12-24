@@ -1,6 +1,7 @@
 /** Small schemas of every shape, with inputs for them, for the laws on schemas. */
 import * as Effect from "effect/Effect"
 import * as Schema from "effect/Schema"
+import * as SchemaIssue from "effect/SchemaIssue"
 
 export type Leaf = "string" | "literals" | "undefined" | "min2" | "fromString" | "struct" | "pair" | "unknown" | "enum"
 
@@ -174,11 +175,15 @@ export const show = (value: unknown): string => {
   return `${kind}{${Object.keys(value).map((key) => `${key}:${show((value as any)[key])}`).join(",")}}`
 }
 
+const format = SchemaIssue.makeFormatterDefault()
+
 /** The value of a call, or the message it throws. */
 export const attempt = (run: () => unknown): string => {
   try {
     return show(run())
   } catch (error) {
-    return `throws ${(error as Error).message}`
+    // The constructor keeps the issue as the cause of a plain error.
+    const { cause, message } = error as Error
+    return `throws ${SchemaIssue.isIssue(cause) ? format(cause) : message}`
   }
 }
