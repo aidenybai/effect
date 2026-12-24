@@ -313,6 +313,11 @@
       "title": "`tla tlapm` proves a true PTL step under `NEW v \\in S` that tlapm fails",
       "repro": "repros/gaps/services-ptl/NewConstant.tla",
       "workaround": "`NEW v, v \\in S`"
+    },
+    {
+      "title": "An action that changes the state through a method and has a `return false` is taken for a check, and its changes are dropped without a word",
+      "repro": "repros/gaps/services-return-false.tla.ts",
+      "workaround": "Call the method without a `return false`, or assign a variable of the module in the action."
     }
   ]
 }
