@@ -1,22 +1,22 @@
 ------------------------- MODULE LexicographicProofs -------------------------
 EXTENDS Lexicographic, NaturalsInduction, SequenceTheorems, TLAPS
 
-Words == Seq(Int)
+AllWords == Seq(Int)
 
-THEOREM Irreflexive == \A a \in Words : ~Less(a, a)
-BY DEF Words, Less, LessAt
+THEOREM Irreflexive == \A a \in AllWords : ~Less(a, a)
+BY DEF AllWords, Less, LessAt
 
 THEOREM Transitive ==
-  ASSUME NEW a \in Words, NEW b \in Words, NEW c \in Words, Less(a, b), Less(b, c)
+  ASSUME NEW a \in AllWords, NEW b \in AllWords, NEW c \in AllWords, Less(a, b), Less(b, c)
   PROVE  Less(a, c)
 <1>1. PICK m \in Nat \ {0} : LessAt(a, b, m)
   BY DEF Less
 <1>2. PICK n \in Nat \ {0} : LessAt(b, c, n)
   BY DEF Less
 <1>3. Len(a) \in Nat /\ Len(b) \in Nat /\ Len(c) \in Nat
-  BY DEF Words
+  BY DEF AllWords
 <1>4. (\A i \in 1..Len(a) : a[i] \in Int) /\ (\A i \in 1..Len(b) : b[i] \in Int) /\ (\A i \in 1..Len(c) : c[i] \in Int)
-  BY DEF Words
+  BY DEF AllWords
 <1>5. CASE m < n
   <2>1. m <= Len(c) /\ m <= Len(a) + 1
     BY <1>1, <1>2, <1>3, <1>5 DEF LessAt
@@ -52,11 +52,11 @@ THEOREM Transitive ==
 <1> QED BY <1>5, <1>6, <1>7
 
 THEOREM Total ==
-  ASSUME NEW a \in Words, NEW b \in Words
+  ASSUME NEW a \in AllWords, NEW b \in AllWords
   PROVE  a = b \/ Less(a, b) \/ Less(b, a)
 <1> DEFINE Differ(n) == n \in Nat \ {0} /\ (n <= Len(a) \/ n <= Len(b)) /\ ~(n <= Len(a) /\ n <= Len(b) /\ a[n] = b[n])
 <1>1. Len(a) \in Nat /\ Len(b) \in Nat
-  BY DEF Words
+  BY DEF AllWords
 <1>2. CASE \A n \in Nat : ~Differ(n)
   <2>1. Len(a) = Len(b)
     <3>1. CASE Len(a) < Len(b)
@@ -66,7 +66,7 @@ THEOREM Total ==
     <3> QED BY <1>1, <3>1, <3>2
   <2>2. \A i \in 1..Len(a) : a[i] = b[i]
     BY <1>1, <1>2, <2>1
-  <2> QED BY <2>1, <2>2, SeqEqual DEF Words
+  <2> QED BY <2>1, <2>2, SeqEqual DEF AllWords
 <1>3. CASE \E n \in Nat : Differ(n)
   <2>1. PICK n \in Nat : Differ(n) /\ \A k \in 0..(n - 1) : ~Differ(k)
     <3> HIDE DEF Differ
@@ -91,7 +91,7 @@ THEOREM Total ==
     <3> QED BY <3>1, <3>2
   <2>6. CASE n <= Len(a) /\ n <= Len(b)
     <3>1. a[n] \in Int /\ b[n] \in Int /\ a[n] # b[n]
-      BY <1>1, <2>1, <2>2, <2>6 DEF Words
+      BY <1>1, <2>1, <2>2, <2>6 DEF AllWords
     <3>2. a[n] < b[n] \/ b[n] < a[n]
       BY <3>1
     <3>3. LessAt(a, b, n) \/ LessAt(b, a, n)
@@ -108,33 +108,33 @@ THEOREM Total ==
   <2> QED BY <2>6, <2>7, <2>8
 <1> QED BY <1>2, <1>3
 
-THEOREM Asymmetric == \A a, b \in Words : Less(a, b) => ~Less(b, a)
+THEOREM Asymmetric == \A a, b \in AllWords : Less(a, b) => ~Less(b, a)
 BY Irreflexive, Transitive
 
 THEOREM PrefixIsLess ==
-  ASSUME NEW p \in Words, NEW w \in Words, IsPrefix(p, w), p # w
+  ASSUME NEW p \in AllWords, NEW w \in AllWords, IsPrefix(p, w), p # w
   PROVE  Less(p, w)
 <1>1. Len(p) \in Nat /\ Len(w) \in Nat
-  BY DEF Words
+  BY DEF AllWords
 <1>2. Len(p) # Len(w)
-  BY SeqEqual DEF IsPrefix, Words
+  BY SeqEqual DEF IsPrefix, AllWords
 <1>3. LessAt(p, w, Len(p) + 1)
   BY <1>1, <1>2 DEF IsPrefix, LessAt, SameBefore
 <1> QED BY <1>1, <1>3 DEF Less
 
 (* Two prefixes of one word with one length are the same word. *)
 THEOREM PrefixByLength ==
-  ASSUME NEW p \in Words, NEW q \in Words, NEW w \in Words, IsPrefix(p, w), IsPrefix(q, w), Len(p) = Len(q)
+  ASSUME NEW p \in AllWords, NEW q \in AllWords, NEW w \in AllWords, IsPrefix(p, w), IsPrefix(q, w), Len(p) = Len(q)
   PROVE  p = q
-BY SeqEqual DEF IsPrefix, Words
+BY SeqEqual DEF IsPrefix, AllWords
 
 (* Among the prefixes of a word that a set holds, one is the longest. *)
 THEOREM LongestPrefix ==
-  ASSUME NEW held \in SUBSET Words, NEW w \in Words, \E p \in held : IsPrefix(p, w)
+  ASSUME NEW held \in SUBSET AllWords, NEW w \in AllWords, \E p \in held : IsPrefix(p, w)
   PROVE  \E p \in held : IsPrefix(p, w) /\ \A q \in held \ {p} : IsPrefix(q, w) => Len(q) < Len(p)
 <1> DEFINE Short(n) == \E p \in held : IsPrefix(p, w) /\ Len(p) = Len(w) - n
 <1>1. Len(w) \in Nat /\ \A p \in held : Len(p) \in Nat
-  BY DEF Words
+  BY DEF AllWords
 <1>2. \E n \in Nat : Short(n)
   <2>1. PICK p \in held : IsPrefix(p, w)
     OBVIOUS
