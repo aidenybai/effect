@@ -111,7 +111,6 @@ const checkModel = async (file: string, command: "tla" | "java"): Promise<Partia
       module,
       "-config",
       config,
-      "-noGenerateSpecTE",
       "-metadir",
       metadata
     ], directory)
