@@ -37,7 +37,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-    # The planted bugs and the reference tools take about four times as long as the checks.
+    # The planted bugs take about three times as long as the checks.
     timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && 180 || 45 }}
     strategy:
       fail-fast: false
@@ -51,9 +51,11 @@ jobs:
         uses: ./.github/actions/setup
       - name: Check
         working-directory: packages/formal
+        # `reference` runs `prove` and `model` too. It isn't optional: `tla tlapm` accepts a false theorem,
+        # see packages/formal/repros/gaps/concurrency-ptl-unsound.
         env:
           AREA: ${{ matrix.area }}
-          MODES: ${{ github.event_name == 'workflow_dispatch' && 'prove model code mutants reference' || 'prove model code' }}
+          MODES: ${{ github.event_name == 'workflow_dispatch' && 'prove model code mutants reference' || 'code reference' }}
         run: |
           environment="$(bash scripts/setup.sh)"
           eval "$environment"

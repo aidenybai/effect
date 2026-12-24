@@ -172,11 +172,6 @@
       "repro": "repros/bugs/concurrency-pubsub-sliding-drops-with-room.ts"
     },
     {
-      "title": "A Semaphore waiter that fits in the free permits stays asleep after a larger waiter yields and loses its permits",
-      "module": "Semaphore",
-      "repro": "repros/bugs/concurrency-semaphore-waiter-sleeps-beside-permit.ts"
-    },
-    {
       "title": "PartitionedSemaphore.withPermits loses its permits when the fiber yields right after it acquired them and is interrupted",
       "module": "PartitionedSemaphore",
       "repro": "repros/bugs/concurrency-partitioned-semaphore-leaks-permits.ts"
@@ -212,6 +207,11 @@
       "title": "A waiting `peek` lets an offer succeed on a zero-capacity queue, which then holds the message",
       "module": "Queue",
       "repro": "repros/undecided/concurrency-queue-peek-fills-zero-capacity.ts"
+    },
+    {
+      "title": "A Semaphore waiter that fits in the free permits stays asleep after a larger waiter yields and loses its permits",
+      "module": "Semaphore",
+      "repro": "repros/undecided/concurrency-semaphore-waiter-sleeps-beside-permit.ts"
     }
   ],
   "gaps": [

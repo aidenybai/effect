@@ -61,6 +61,7 @@ node src/coverage.ts                # write COVERAGE.md
 - Never weaken a property, narrow a type or add a constraint to make a run pass. A property that fails is a bug in Effect, in the spec or in tla-ts. Find out which.
 - Every `*.tla.ts` has a mutant, so a check that can't fail doesn't count.
 - A proof has no `OMITTED`, no `PROOF OMITTED` and no `ASSUME` or `AXIOM` beyond the types of the constants.
+- A proof counts when `reference` passes too. `tla tlapm` accepts a false temporal theorem, see [concurrency-ptl-unsound](repros/gaps/concurrency-ptl-unsound/PtlUnsound.tla).
 - Add `@fair` only to what the runtime guarantees: that a scheduled task runs and that a timer fires.
 - A bug counts when a file in `repros/bugs` shows it with plain `node` and the default scheduler. It exits with 1 while the bug is there.
 - Surprising behaviour that no doc, type or test rules out isn't a bug. Its repro goes to `repros/undecided`.

@@ -232,7 +232,7 @@ const compare = async (
   theirs: Promise<Partial<Result> & { ok: boolean }>
 ): Promise<Partial<Result> & { ok: boolean }> => {
   const [mine, reference] = [await ours, await theirs]
-  const isSame = mine.ok === reference.ok && mine.states === reference.states &&
+  const isSame = mine.ok && reference.ok && mine.states === reference.states &&
     mine.generated === reference.generated &&
     mine.proved === reference.proved
   return {
