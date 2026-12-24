@@ -24,14 +24,38 @@ THEOREM Inductive == Spec => []Inv
     <3>3. \A s \in Sides : Waiting(s)' = {} /\ Shown(s)' = {} /\ Cardinality(Waiting(s)') = 0
       BY <2>1, <3>2, FS_EmptySet DEF Start, Waiting, Shown
     <3>4. TypeOK' /\ NotStarted' /\ ClosedInv' /\ DoneInv'
-      BY <2>1, <3>3 DEF Start, TypeOK, NotStarted, ClosedInv, DoneInv, Sides
+      <4>1. sides' = f /\ UNCHANGED <<pulled, out, closed, done>>
+            /\ sides = [x \in 1..Elements |-> 0]
+        BY <2>1 DEF Start
+      <4>2. TypeOK'
+        BY <4>1 DEF TypeOK, Sides
+      <4>3. ~closed /\ ~done
+        BY <4>1 DEF NotStarted
+      <4> QED BY <3>2, <4>1, <4>2, <4>3 DEF NotStarted, ClosedInv, DoneInv
     <3>5. RightSide' /\ Ordered' /\ NoGap' /\ Backpressure'
-      BY <2>1, <3>2, <3>3 DEF Start, RightSide, Ordered, NoGap, Backpressure
+      <4>1. out' = out
+        BY <2>1 DEF Start
+      <4>2. RightSide' /\ Ordered'
+        BY <3>2, <4>1 DEF RightSide, Ordered
+      <4>3. NoGap'
+        BY <3>3 DEF NoGap
+      <4>4. Backpressure'
+        BY <3>3 DEF Backpressure
+      <4> QED BY <4>2, <4>3, <4>4
     <3> QED BY <3>4, <3>5
   <2>2. ASSUME Work PROVE Inv'
+    <3>0. /\ sides /= [x \in 1..Elements |-> 0] /\ sides' = sides
+          /\ Produce
+          /\ out' = [s \in Sides |-> out'[s]]
+          /\ \A s \in Sides : \/ out'[s] = out[s]
+                             \/ \E x \in 1..pulled' : Consume(s, x) /\ out'[s] = Append(out[s], x)
+          /\ closed' \in {closed, TRUE} /\ (closed' => pulled' = Elements)
+          /\ done' \in BOOLEAN
+          /\ done' => closed' /\ \A s \in Sides : Waiting(s)' = {}
+      BY <2>2 DEF Work
     <3>1. /\ pulled \in 0..Elements /\ pulled' \in 0..Elements /\ pulled <= pulled'
           /\ sides' = sides
-      BY <2>2 DEF Work, Produce, TypeOK
+      BY <3>0 DEF Produce, TypeOK
     <3>2. ASSUME NEW s \in Sides
           PROVE  /\ out'[s] \in Seq(1..Elements)
                  /\ Shown(s) \subseteq Shown(s)'
@@ -76,13 +100,13 @@ THEOREM Inductive == Spec => []Inv
         <5>6. \A z \in Shown(s)' : \A y \in 1..(z - 1) : sides[y] = s => y \in Shown(s)'
           BY <4>1, <4>3, <5>2
         <5> QED BY <5>1, <5>2, <5>4, <5>5, <5>6
-      <4> QED BY <2>2, <4>2, <4>3 DEF Work, Consume
+      <4> QED BY <3>0, <4>2, <4>3 DEF Consume
     <3>3. TypeOK'
-      BY <2>2, <3>1, <3>2 DEF Work, TypeOK
+      BY <3>0, <3>1, <3>2 DEF TypeOK
     <3>4. RightSide' /\ Ordered' /\ NoGap'
       BY <3>1, <3>2 DEF RightSide, Ordered, NoGap
     <3>5. NotStarted'
-      BY <2>2, <3>1 DEF Work, NotStarted, TypeOK
+      BY <3>0, <3>1 DEF NotStarted, TypeOK
     <3>6. Backpressure'
       <4> SUFFICES ASSUME NEW s \in Sides PROVE Cardinality(Waiting(s)') <= Capacity + Chunk
         BY DEF Backpressure
@@ -124,9 +148,9 @@ THEOREM Inductive == Spec => []Inv
           <6> QED BY <4>1, <5>2, Finite
         <5> HIDE DEF new
         <5> QED BY <4>3, <5>2, <5>3, <5>4, <5>5
-      <4> QED BY <2>2, <4>2, <4>3 DEF Work, Produce
+      <4> QED BY <3>0, <4>2, <4>3 DEF Produce
     <3>7. ClosedInv' /\ DoneInv'
-      BY <2>2, <3>1 DEF Work, ClosedInv, DoneInv
+      BY <3>0, <3>1 DEF ClosedInv, DoneInv
     <3> QED BY <3>3, <3>4, <3>5, <3>6, <3>7
   <2>3. CASE UNCHANGED vars
     BY <2>3 DEF vars, TypeOK, NotStarted, RightSide, Ordered, NoGap, Backpressure, ClosedInv,

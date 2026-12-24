@@ -45,23 +45,20 @@ Produce ==
      /\ pulled' <= Elements
      /\ \A s \in Sides : Cardinality(Waiting(s)) <= Capacity
 
-(* Consumer s sees nothing, or its next element.                           *)
-Consume(s) ==
-  \/ out'[s] = out[s]
-  \/ \E x \in 1..pulled' :
-       /\ sides[x] = s
-       /\ x \notin Shown(s)
-       /\ \A y \in 1..(x - 1) : sides[y] = s => y \in Shown(s)
-       /\ out'[s] = Append(out[s], x)
+(* The next element of side s, or 0 when its consumer sees nothing.        *)
+Consume(s, x) == x /= 0 =>
+  /\ sides[x] = s
+  /\ x \notin Shown(s)
+  /\ \A y \in 1..(x - 1) : sides[y] = s => y \in Shown(s)
 
 Work ==
   /\ sides /= [x \in 1..Elements |-> 0]
   /\ ~done
   /\ UNCHANGED sides
   /\ Produce
-  /\ out' \in [Sides -> {out[1], out[2]} \cup
-       {Append(out[s], x) : s \in Sides, x \in 1..pulled'}]
-  /\ \A s \in Sides : Consume(s)
+  /\ \E next \in [Sides -> 0..pulled'] :
+       /\ \A s \in Sides : Consume(s, next[s])
+       /\ out' = [s \in Sides |-> IF next[s] = 0 THEN out[s] ELSE Append(out[s], next[s])]
   /\ closed' \in {closed, TRUE}
   /\ closed' => pulled' = Elements
   /\ done' \in BOOLEAN
