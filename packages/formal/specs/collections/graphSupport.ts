@@ -1,3 +1,4 @@
+// @effect-diagnostics apiStabilityLeak:off
 import * as Graph from "effect/Graph"
 import { check } from "../../src/World.ts"
 

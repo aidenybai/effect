@@ -253,7 +253,7 @@ export const changes = () => {
       const graph = build(model)
       Graph.isAcyclic(graph)
       const apply = (change: (mutable: Graph.MutableGraph<number, number, any>) => void, expected: Partial<Model>) =>
-        checkStructure(Graph.mutate(graph, change), { ...model, ...expected })
+        checkStructure(Graph.mutate(graph, change as () => undefined), { ...model, ...expected })
       const isKept = (cost: number) => cost !== 1
       const kept = model.edges.filter((edge) => isKept(edge.cost))
       apply((mutable) => Graph.filterEdges(mutable, isKept), { edges: kept })

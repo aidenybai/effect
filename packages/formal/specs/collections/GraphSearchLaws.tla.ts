@@ -197,11 +197,13 @@ export const decomposes = () => {
 export const searchesKeepTheirGraph = () => {
   for (const kind of ["directed", "undirected"] as const) {
     for (const model of graphs(kind, [0, 1, 2], [null, 1], false)) {
-      const walkers = [
+      const walkers: Array<(graph: AnyGraph) => Graph.NodeWalker<number>> = [
         (graph: AnyGraph) => Graph.dfs(graph, { start: [0] }),
         (graph: AnyGraph) => Graph.bfs(graph, { start: [0] }),
         (graph: AnyGraph) => Graph.dfsPostOrder(graph, { start: [0] }),
-        ...(kind === "directed" && isAcyclic(model) ? [(graph: any) => Graph.topo(graph)] : [])
+        ...(kind === "directed" && isAcyclic(model)
+          ? [(graph: AnyGraph) => Graph.topo(graph as Graph.DirectedGraph<number, number>)]
+          : [])
       ]
       for (const walker of walkers) {
         const expected = Array.from(Graph.indices(walker(build(model))))

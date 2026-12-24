@@ -45,7 +45,7 @@ export const addEdge = (source: NodeIndex, target: NodeIndex) => {
   isRead = false
 }
 
-const without = (node: NodeIndex): Model => ({
+const without = (node: NodeIndex) => ({
   kind,
   nodes: nodes.filter((other) => other !== node),
   edges: edges.filter((edge) => edge.source !== node && edge.target !== node)
@@ -53,7 +53,7 @@ const without = (node: NodeIndex): Model => ({
 
 export const removeNode = (node: NodeIndex) => {
   Graph.removeNode(graph, node)
-  ;({ edges, nodes } = without(node) as { nodes: Array<number>; edges: Array<Edge> })
+  ;({ edges, nodes } = without(node))
   isRead = false
 }
 
