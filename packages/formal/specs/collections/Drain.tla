@@ -1,24 +1,38 @@
 -------------------------------- MODULE Drain --------------------------------
 (***************************************************************************)
 (* The loop `while (!isEmpty(self)) remove(self, first(self))`.  It ends   *)
-(* when each removal takes one entry away, and an entry that iteration     *)
-(* shows and removal doesn't find keeps it running forever.                *)
+(* when each removal takes one entry away.  An entry that iteration shows  *)
+(* and removal doesn't find would keep it running forever.                 *)
 (***************************************************************************)
 EXTENDS FiniteSets
 
 CONSTANT Entries
 
-VARIABLE left
+ASSUME EntriesFinite == IsFiniteSet(Entries)
 
-Init == left \in {rest \in SUBSET Entries : IsFiniteSet(rest)}
+VARIABLES left, running
 
-Next == \E entry \in left : left' = left \ {entry}
+vars == <<left, running>>
 
-Spec == Init /\ [][Next]_left /\ WF_left(Next)
+Init == left = {} /\ running = FALSE
 
-TypeOK == left \subseteq Entries /\ IsFiniteSet(left)
+Start ==
+  /\ ~running
+  /\ left' \in SUBSET Entries
+  /\ running' = TRUE
 
-Ends == <>(left = {})
+RemoveFirst ==
+  /\ \E entry \in left : left' = left \ {entry}
+  /\ UNCHANGED running
 
-Shrinks == left' \subseteq left
+Next == Start \/ RemoveFirst
+
+Spec == Init /\ [][Next]_vars /\ WF_vars(RemoveFirst)
+
+TypeOK ==
+  /\ left \subseteq Entries
+  /\ running \in BOOLEAN
+  /\ ~running => left = {}
+
+Drains == running ~> left = {}
 =============================================================================
