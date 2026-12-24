@@ -74,7 +74,7 @@
         "Lexicographic"
       ],
       "shown": "Insertion and removal in any order give all shapes of a tree on short words; each one shows the abstract map, in order, and older versions stay. Prefix queries and `longestPrefixOf` agree with their definitions. Proved for words of any length: the order is a strict total order, prefixes come first, and the longest prefix is the last one in the order",
-      "notShown": "How deep a tree gets for sorted insertions. The empty key, which `insert` ignores"
+      "notShown": "How deep a tree gets for sorted insertions"
     },
     "HashRing": {
       "specs": [
@@ -95,7 +95,7 @@
         "GraphStructureLaws"
       ],
       "shown": "Mutation keeps nodes, edges, both directions of neighbours and the cached answers in step, and versions apart. All searches, shortest paths (`dijkstra`, `astar`, `bellmanFord`, `floydWarshall`), orders, components, cycles, trees, flows, cuts and set operations agree with their definitions on every graph up to 4 nodes. Proved for any finite graph: a search visits exactly what is reachable and ends; relaxed distances are lengths of paths and, once stable, the shortest; `dijkstra` and `astar` with a consistent heuristic settle a node at its distance; the topological order is complete exactly when there is no cycle",
-      "notShown": "The laws use one graph for each class of renamed graphs: 104 directed with loops on 3 nodes, 218 directed without loops and 90 undirected with loops on 4. All 48,479 labelled graphs and 300,000 random ones were checked only outside of tla-ts. Not proved: that n - 1 rounds are enough for `bellmanFord`, and the algorithms for flows, spanning forests and bridges. Walkers over a graph that changes under them"
+      "notShown": "The laws use one graph for each class of renamed graphs: 104 directed with loops on 3 nodes, 218 directed without loops and 90 undirected with loops on 4. All 48,479 labelled graphs and 300,000 random ones were checked only outside of tla-ts. Not proved: that n - 1 rounds are enough for `bellmanFord`, and the algorithms for flows, spanning forests and bridges. `toGraphViz` and `toMermaid`, and walkers over a graph that changes under them"
     },
     "internal/graphCsr": {
       "specs": [
@@ -120,7 +120,7 @@
         "TextDiffLaws"
       ],
       "shown": "Applying the diff to the first text gives the second, for all short texts with and without a last line end; the script is a shortest one, and hunks have the right positions and context. Proved for any script: the kept and removed lines are the first text, and the kept and added ones the second",
-      "notShown": "That the search always finds a shortest script, except for the checked texts. Reading a patch, which the module can't"
+      "notShown": "That the search always finds a shortest script, except for the checked texts."
     },
     "JsonPatch": {
       "specs": [

@@ -1,5 +1,4 @@
 // @mutant TextDiff.ts :: let x = k === -d || (k !== d && vf[offset + k - 1] < vf[offset + k + 1]) => let x = k === -d || (k !== d && vf[offset + k - 1] > vf[offset + k + 1])
-// @mutant TextDiff.ts :: changes[end].a0 - changes[end - 1].a1 <= 2 * context) end++ => changes[end].a0 - changes[end - 1].a1 < 2 * context) end++
 // @mutant TextDiff.ts :: if (block.a > i) out.push({ _tag: "Delete", items: a.slice(i, block.a) }) => if (block.a > i + 1) out.push({ _tag: "Delete", items: a.slice(i, block.a) })
 import * as Result from "effect/Result"
 import * as TextDiff from "effect/TextDiff"

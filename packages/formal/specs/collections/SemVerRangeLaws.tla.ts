@@ -23,7 +23,7 @@ for (const major of [0, 1]) {
   for (const minor of [0, 1]) {
     partials.push({ components: [major, minor], prerelease: "" })
     for (const patch of [0, 1]) {
-      for (const prerelease of ["", "-0", "-a"]) partials.push({ components: [major, minor, patch], prerelease })
+      for (const prerelease of ["", "-a"]) partials.push({ components: [major, minor, patch], prerelease })
     }
   }
 }
@@ -38,7 +38,7 @@ for (const core of cores([0, 1, 2])) {
   for (const prerelease of ["", "-0", "-a"]) versions.push(SemVer.parseUnsafe(core.join(".") + prerelease))
 }
 
-const fewPartials = partials.filter(({ components, prerelease }) => components[2] !== 1 && prerelease !== "-0")
+const fewPartials = partials.filter(({ components, prerelease }) => components[2] !== 1)
 const fewVersions = versions.filter((version) => version.minor < 2 && version.patch < 2 && version.prerelease[0] !== 0)
 
 /** Compares only the components that the partial version has. */

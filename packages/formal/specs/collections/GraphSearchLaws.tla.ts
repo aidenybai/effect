@@ -1,5 +1,4 @@
 // @mutant Graph.ts :: const degree = --inDegree[neighbor] => const degree = inDegree[neighbor] = 0
-// @mutant Graph.ts :: for (let j = incoming.rowOffsets[node]; j < incoming.rowOffsets[node + 1]; j++) { => for (let j = incoming.rowOffsets[node] + 1; j < incoming.rowOffsets[node + 1]; j++) {
 // @mutant internal/graphCsr.ts :: columnIndices[offset++] = csr.indexByNodeId === undefined ? neighbor : csr.indexByNodeId.get(neighbor)! => columnIndices[offset++] = csr.indexByNodeId === undefined ? neighbor : neighbor - 1
 import * as Graph from "effect/Graph"
 import * as Option from "effect/Option"

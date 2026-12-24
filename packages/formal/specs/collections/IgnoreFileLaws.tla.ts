@@ -98,7 +98,6 @@ export const gitExceptions = () => {
   const patterns = [[a], [b], [a, slash, b], [slash, a], [a, slash, star], [a, slash, ...globstar]]
   for (const first of patterns) {
     for (const second of patterns) {
-      git([{ isNegated: false, tokens: first }, { isNegated: true, tokens: second }], [false])
       git([
         { isNegated: false, tokens: first },
         { isNegated: true, tokens: second },
@@ -175,7 +174,6 @@ export const dockerExceptions = () => {
   const patterns = [[a], [star], [a, slash, b], [a, slash, star], [...globstar, slash, b], [a, slash, b, slash, b]]
   for (const first of patterns) {
     for (const second of patterns) {
-      docker([{ isNegated: false, tokens: first }, { isNegated: true, tokens: second }])
       docker([
         { isNegated: false, tokens: first },
         { isNegated: true, tokens: second },

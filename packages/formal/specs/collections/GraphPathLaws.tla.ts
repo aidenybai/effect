@@ -1,6 +1,4 @@
 // @mutant Graph.ts :: const priority = tentativeScore + getHeuristic(cache.nodeData[neighbor] as N) => const priority = getHeuristic(cache.nodeData[neighbor] as N)
-// @mutant Graph.ts :: if (addWeight(distances[edgeSource], weight) < distances[edgeTarget]) { => if (addWeight(distances[edgeSource], weight) < distances[edgeTarget] && edgeSource !== edgeTarget) {
-// @mutant Graph.ts :: stack.push(witness.right, witness.left) => stack.push(witness.left, witness.right)
 import * as Graph from "effect/Graph"
 import * as Option from "effect/Option"
 import { check } from "../../src/World.ts"

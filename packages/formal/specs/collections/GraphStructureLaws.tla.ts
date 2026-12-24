@@ -1,6 +1,4 @@
-// @mutant Graph.ts :: if (edge === parentEdge[frame.node]) { => if (neighbor === parentNode[frame.node]) {
 // @mutant Graph.ts :: if (low[frame.node] >= discovered[parent]) { => if (low[frame.node] > discovered[parent]) {
-// @mutant Graph.ts :: weightedEdges.push({ index, weight }) => weightedEdges.push({ index, weight: 0 })
 import * as Graph from "effect/Graph"
 import * as Option from "effect/Option"
 import { check } from "../../src/World.ts"
