@@ -15,6 +15,14 @@
       "shown": "An ID has the asked prefix, separator, size and letters, and a separator from the alphabet is an error.",
       "notShown": "That random IDs differ."
     },
+    "ai/McpServer": {
+      "specs": [
+        "McpSession",
+        "McpSessions"
+      ],
+      "shown": "Over HTTP with room for one session, a new session never takes the place of one whose request is still answered, and takes that of an idle one. A call to a session that is gone gets a 404, a DELETE stops its calls without a result, and every request gets one answer, also when a client goes away. Proved for any number of sessions: a request keeps its session unless a client ends it, a session that is gone stays gone, and the sessions never outnumber the limit or the requests that run at once.",
+      "notShown": "The server isn't checked as a refinement, because its sessions are internal. Which idle session goes first, stdio, notifications, subscriptions, requests from the server to a client, resources, prompts, skills, and the schemas."
+    },
     "ai/Prompt": {
       "specs": [
         "AiPrompts",
