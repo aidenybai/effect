@@ -3,13 +3,21 @@
 // @mutant Option.ts :: isNone(self) ? map(that(), result.succeed) : map(self, result.fail) => isNone(self) ? map(that(), result.fail) : map(self, result.succeed)
 // @mutant Option.ts :: [none(), some(e.failure)] : [some(e.success), none()] => [some(e.failure), none()] : [none(), some(e.success)]
 // @mutant internal/effect.ts :: self._tag === "Success" ? Result.succeed(self.value) : Result.fail(self as any) => self._tag === "Success" ? Result.succeed(self.value) : Result.fail((self as any).cause)
+import * as BigDecimal from "effect/BigDecimal"
 import * as Cause from "effect/Cause"
+import * as Combiner from "effect/Combiner"
 import * as Equal from "effect/Equal"
+import * as Equivalence from "effect/Equivalence"
 import * as Exit from "effect/Exit"
 import * as Filter from "effect/Filter"
+import * as Function from "effect/Function"
 import * as Number from "effect/Number"
 import * as Option from "effect/Option"
+import * as Order from "effect/Order"
+import * as Rational from "effect/Rational"
 import * as Result from "effect/Result"
+import * as Struct from "effect/Struct"
+import * as Tuple from "effect/Tuple"
 import { check } from "../../src/World.ts"
 
 const same = (self: unknown, that: unknown, message: string) => check(Equal.equals(self, that), message)
@@ -227,6 +235,80 @@ const pretty = () => {
   same(Cause.prettyErrors(Cause.interrupt(1)).map((error) => error.name), ["InterruptError"], "one for interrupts")
 }
 
+const constants = () => {
+  check(
+    Function.constTrue() && !Function.constFalse() && Function.constNull() === null,
+    "constTrue, constFalse, constNull"
+  )
+  check(Function.constUndefined() === undefined && Function.constVoid() === undefined, "constUndefined and constVoid")
+  check(Function.compose((n: number) => n + 1, (n) => n * 2)(3) === 8, "compose runs the first function first")
+  check(Function.cast(5) === 5 && Function.satisfies<number>()(5) === 5, "cast and satisfies give their argument")
+  check(throws(() => Function.absurd(5 as never)) instanceof Error, "absurd throws")
+  check(throws(() => Function.hole()) instanceof Error, "hole throws")
+}
+
+const transposed = () => {
+  const positive = (n: number) => n > 0 ? Result.succeed(n * 2) : Result.fail("low")
+  same(Result.transposeMapOption(Option.none<number>(), positive), Result.succeedNone, "transposeMapOption of none")
+  same(Result.transposeMapOption(Option.some(2), positive), Result.succeedSome(4), "transposeMapOption of a success")
+  same(Result.transposeMapOption(Option.some(0), positive), Result.fail("low"), "transposeMapOption of a failure")
+  same(Result.failVoid, Result.fail(undefined), "failVoid")
+}
+
+/** The instances of structs and tuples look at each part with the instance of that part. */
+const parts = () => {
+  const modulo = Equivalence.make<number>((self, that) => self % 2 === that % 2)
+  const sum = Combiner.make<number>((self, that) => self + that)
+  const last = Combiner.last<number>()
+  const all = [0, 1, 2].flatMap((a) => [0, 1, 2].map((b) => ({ a, b })))
+  for (const x of all) {
+    for (const y of all) {
+      const isSame = modulo(x.a, y.a) && x.b === y.b
+      const order = Number.Order(x.a, y.a) || -Number.Order(x.b, y.b)
+      const [self, that] = [[x.a, x.b] as const, [y.a, y.b] as const]
+      check(Struct.makeEquivalence({ a: modulo, b: Number.Equivalence })(x, y) === isSame, "Struct.makeEquivalence")
+      check(Tuple.makeEquivalence([modulo, Number.Equivalence])(self, that) === isSame, "Tuple.makeEquivalence")
+      check(Struct.makeOrder({ a: Number.Order, b: Order.flip(Number.Order) })(x, y) === order, "Struct.makeOrder")
+      check(Tuple.makeOrder([Number.Order, Order.flip(Number.Order)])(self, that) === order, "Tuple.makeOrder")
+      const struct = Struct.makeCombiner<{ readonly a: number; readonly b: number }>({ a: sum, b: last })
+      same(struct.combine(x, y), { a: x.a + y.a, b: y.b }, "Struct.makeCombiner")
+      const tuple = Tuple.makeCombiner<readonly [number, number]>([sum, last])
+      same(tuple.combine(self, that), [x.a + y.a, y.b], "Tuple.makeCombiner")
+    }
+  }
+}
+
+/** What an unsafe function gives, or none when it throws. */
+const attempt = <A>(f: () => A): Option.Option<A> => {
+  try {
+    return Option.some(f())
+  } catch {
+    return Option.none()
+  }
+}
+
+const unsafe = () => {
+  for (const n of [0, 0.1, -2.5, 1e-300, 1e300, NaN, Infinity]) {
+    same(attempt(() => BigDecimal.fromNumberUnsafe(n)), BigDecimal.fromNumber(n), "BigDecimal.fromNumberUnsafe")
+  }
+  const rationals = [[0, 1], [-1, 2], [4, 9], [3, 1]].map(([n, d]) => Rational.makeUnsafe(BigInt(n), BigInt(d)))
+  for (const self of rationals) {
+    check(Rational.isNegative(self) === self.numerator < BigInt(0), "Rational.isNegative")
+    check(Rational.isPositive(self) === self.numerator > BigInt(0), "Rational.isPositive")
+    check(Rational.isInteger(self) === (self.denominator === BigInt(1)), "Rational.isInteger")
+    for (const that of rationals) {
+      same(attempt(() => Rational.divideUnsafe(self, that)), Rational.divide(self, that), "Rational.divideUnsafe")
+    }
+    for (const n of [-2, 0, 1, 2, 3]) {
+      same(attempt(() => Rational.powUnsafe(self, n)), Rational.pow(self, n), "Rational.powUnsafe")
+      if (n > 0) {
+        same(attempt(() => Rational.nthRootUnsafe(self, n)), Rational.nthRoot(self, n), "Rational.nthRootUnsafe")
+      }
+    }
+  }
+  same(BigDecimal.fromBigInt(BigInt(-12)), BigDecimal.make(BigInt(-12), 0), "BigDecimal.fromBigInt")
+}
+
 const numbers = values.map(Option.some)
 const cases: ReadonlyArray<() => void> = [
   ...[Option.none<number>(), ...numbers].map((self) => () => options(self)),
@@ -243,7 +325,11 @@ const cases: ReadonlyArray<() => void> = [
     Exit.failCause(Cause.combine(Cause.die("b"), Cause.fail("a")))
   ].map((self) => () => exits(self)),
   errors,
-  pretty
+  pretty,
+  constants,
+  transposed,
+  parts,
+  unsafe
 ]
 
 let step = 0

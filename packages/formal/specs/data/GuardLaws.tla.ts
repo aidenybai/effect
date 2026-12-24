@@ -20,6 +20,9 @@ import { forgetLastMatch } from "./Caches.ts"
 forgetLastMatch()
 
 const noop = () => {}
+/** An object, or a function, with the methods of a promise. */
+const thenable = (then: unknown, others: object = {}, self: object = {}): object =>
+  Object.assign(self, Object.fromEntries(["then"].map((name) => [name, then])), others)
 class Failure extends Error {}
 
 /** One value of each kind, and the guards that take it, besides `isTruthy`. */
@@ -48,13 +51,13 @@ const kinds: ReadonlyArray<readonly [name: string, value: unknown, guards: strin
   ["other bytes", new Int8Array(1), "isObject isIterable"],
   ["error", new Error("a"), "isObject isError"],
   ["class of an error", new Failure("a"), "isObject isError"],
-  ["promise", { then: noop, catch: noop }, "isObject isPromise isPromiseLike"],
-  ["promise like", { then: noop }, "isObject isPromiseLike"],
-  ["promise like with a value", { then: noop, catch: 1 }, "isObject isPromiseLike"],
-  ["not a promise", { then: 1, catch: noop }, "isObject"],
+  ["promise", thenable(noop, { catch: noop }), "isObject isPromise isPromiseLike"],
+  ["promise like", thenable(noop), "isObject isPromiseLike"],
+  ["promise like with a value", thenable(noop, { catch: 1 }), "isObject isPromiseLike"],
+  ["not a promise", thenable(1, { catch: noop }), "isObject"],
   [
     "function that is a promise",
-    Object.assign(() => {}, { then: noop, catch: noop }),
+    thenable(noop, { catch: noop }, () => {}),
     "isFunction isObjectKeyword isPromise isPromiseLike"
   ],
   ["iterable", { [Symbol.iterator]: noop }, "isObject isIterable"],
@@ -97,6 +100,8 @@ const guards = [
   "isUnknown"
 ] as const
 
+const forPredicates = { ...Predicate }
+
 const taken = (list: string): ReadonlySet<string> => {
   const names = new Set([...list.split(" "), "isUnknown"])
   if (names.has("isObject")) names.add("isReadonlyObject").add("isObjectOrArray").add("isObjectKeyword")
@@ -106,7 +111,7 @@ const taken = (list: string): ReadonlySet<string> => {
 
 const guardsAre = ([name, value, list]: typeof kinds[number]) => () => {
   const names = taken(list)
-  for (const guard of guards) check(Predicate[guard](value) === names.has(guard), `${guard} of ${name}`)
+  for (const guard of guards) check(forPredicates[guard](value) === names.has(guard), `${guard} of ${name}`)
   check(Predicate.isTruthy(value) === Boolean(value), `isTruthy of ${name}`)
   check(BigDecimal.isBigDecimal(value) === (name === "BigDecimal"), `isBigDecimal of ${name}`)
   check(Rational.isRational(value) === (name === "Rational"), `isRational of ${name}`)
