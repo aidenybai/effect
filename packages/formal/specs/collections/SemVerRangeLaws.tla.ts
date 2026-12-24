@@ -38,7 +38,7 @@ for (const core of cores([0, 1, 2])) {
   for (const prerelease of ["", "-0", "-a"]) versions.push(SemVer.parseUnsafe(core.join(".") + prerelease))
 }
 
-const fewPartials = partials.filter(({ components, prerelease }) => components[2] !== 1)
+const fewPartials = partials.filter(({ components }) => components[2] !== 1)
 const fewVersions = versions.filter((version) => version.minor < 2 && version.patch < 2 && version.prerelease[0] !== 0)
 
 /** Compares only the components that the partial version has. */
