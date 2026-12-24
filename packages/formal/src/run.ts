@@ -91,12 +91,10 @@ const countStates = (text: string) => {
   return { generated: parse(counts?.[1]), states: parse(counts?.[2]) }
 }
 
-// The error comes first, and a long trace would push it out of the last lines.
+/** The last lines, after the errors above them: a long trace would hide which property is violated. */
 const getError = (text: string): string => {
   const lines = text.split("\n").filter((line) => !/^(Parsing|Semantic|Linting|Progress)/.test(line))
-  const error = lines.findIndex((line) => line.startsWith("Error:"))
-  const start = Math.max(0, lines.length - 60)
-  return [...(error >= 0 && error < start ? lines.slice(error, error + 5) : []), ...lines.slice(start)].join("\n")
+  return [...lines.slice(0, -60).filter((line) => line.startsWith("Error:")), ...lines.slice(-60)].join("\n")
 }
 
 const scratch = () => fs.mkdtempSync(path.join(os.tmpdir(), "formal-"))
@@ -116,7 +114,6 @@ const checkModel = async (file: string, command: "tla" | "java"): Promise<Partia
       module,
       "-config",
       config,
-      "-noGenerateSpecTE",
       "-metadir",
       metadata
     ], directory)
@@ -205,19 +202,22 @@ const copySource = (target: string) => {
 const checkMutant = async (file: string, mutant: string): Promise<Partial<Result> & { ok: boolean }> => {
   const parts = mutant.match(/^(\S+) :: (.+?) => (.*)$/)
   if (parts === null) return { ok: false, detail: `Can't read the mutant ${mutant}` }
-  const target = scratch()
+  const directory = scratch()
+  const target = path.join(directory, "formal")
   copySource(target)
+  // A spec reaches an internal module by the path that TypeScript resolves too, `../../../effect/src/...`.
+  fs.symlinkSync(path.join(target, "node_modules/effect"), path.join(directory, "effect"))
   const source = path.join(target, "node_modules/effect/src", parts[1])
   const text = fs.readFileSync(source, "utf8")
   if (text.split(parts[2]).length !== 2) {
-    fs.rmSync(target, { recursive: true, force: true })
+    fs.rmSync(directory, { recursive: true, force: true })
     return { ok: false, detail: `${parts[1]} has ${text.split(parts[2]).length - 1} places with ${parts[2]}` }
   }
   fs.writeFileSync(source, text.replace(parts[2], () => parts[3]))
   const result = await checkCode(file, target)
-  fs.rmSync(target, { recursive: true, force: true })
+  fs.rmSync(directory, { recursive: true, force: true })
   // Only a violated property counts. A mutant that doesn't compile proves nothing.
-  const isKilled = !result.ok && /is violated|was violated|Assert evaluated to FALSE|Deadlock reached/.test(
+  const isKilled = !result.ok && /(is|was|were) violated|Assert evaluated to FALSE|Deadlock reached/.test(
     result.detail ?? ""
   )
   return {

@@ -1,0 +1,240 @@
+{
+  "modules": {
+    "Array": {
+      "specs": [
+        "ArrayLaws",
+        "Chop",
+        "Chunk"
+      ],
+      "shown": "Cuts, chunks, windows, `split`, `rotate`, `pad`, reads and writes by index, searches, `partition`, groups, `dedupe`, sorts (stable), folds, zips and set operations do what their definitions say on all arrays up to length 3 to 5, with indexes and counts from -7 to 7, fractions, infinities and `NaN`. Proved for any length: cutting a list into parts ends, all parts but the last are full, `split` gives at most n parts, and rotating back undoes `rotate`",
+      "notShown": "`bind`, `let`, `Do` and the functions that only wrap `Option`, `Result` or a method of the host. `union` with repeated elements in an input, which the docs leave open"
+    },
+    "NonEmptyIterable": {
+      "specs": [
+        "IterableLaws"
+      ],
+      "shown": "`unprepend` gives the first element and an iterator over the rest, on all lists of 1 to 3 elements",
+      "notShown": "Iterables that call `return()`"
+    },
+    "Iterable": {
+      "specs": [
+        "IterableLaws"
+      ],
+      "shown": "Each lazy operation gives the elements of its twin in Array, a second read gives them again, nothing reads an iterator after its end, and operations on an endless iterable read no more than they need",
+      "notShown": "Whether an operation forwards `return()` to the iterator it reads. Only `map` does, and the docs promise nothing"
+    },
+    "Chunk": {
+      "specs": [
+        "Chunk",
+        "ChunkLaws"
+      ],
+      "shown": "All reachable trees of concatenations, windows and arrays up to 4 elements show the sequence they stand for, and no operation or read of the hidden array changes another version. All operations agree with Array. Proved for any length: the equations that `appendAll`, `take`, `drop` and `reverse` use",
+      "notShown": "The balance of a tree, and with it the cost of an operation"
+    },
+    "HashMap": {
+      "specs": [
+        "HashMap",
+        "HashMapCollapse",
+        "HashMapLaws",
+        "EditOwnership",
+        "Drain"
+      ],
+      "shown": "A map with keys that collide fully, in a prefix or not at all refines an abstract map, for three versions at once and transient changes in any order. A transient change never shows in another version. Nodes collapse to the form that a new map with the same entries has. Equality and hash don't depend on the order of insertion. Proved for any set of keys: versions stay isolated, edit numbers keep an owned node in one map, and a loop that removes the first entry ends",
+      "notShown": "Changing an open transient after its hash was read, which the docs of Hash and Equal forbid. Maps with more than about 40 entries were checked only at random"
+    },
+    "HashSet": {
+      "specs": [
+        "HashSet",
+        "HashSetLaws"
+      ],
+      "shown": "Union, intersection, difference and subset agree with sets for colliding elements, and versions stay isolated, also proved for any set of elements",
+      "notShown": "Sets with more than a few elements, beyond what HashMap covers"
+    },
+    "MutableHashMap": {
+      "specs": [
+        "MutableHashMap"
+      ],
+      "shown": "The map refines an abstract map with keys that are the same reference, equal by value, or only have the same hash. Proved for any set of keys: the backing map and the buckets always hold the same entries",
+      "notShown": "Keys that change after they were added"
+    },
+    "MutableHashSet": {
+      "specs": [
+        "MutableHashSet",
+        "MutableHashMap"
+      ],
+      "shown": "Refines an abstract set, with the proof of MutableHashMap",
+      "notShown": "Elements that change after they were added"
+    },
+    "Trie": {
+      "specs": [
+        "Trie",
+        "TrieWords",
+        "TrieShapes",
+        "TrieLaws",
+        "Lexicographic"
+      ],
+      "shown": "Insertion and removal in any order give all shapes of a tree on short words; each one shows the abstract map, in order, and older versions stay. Prefix queries and `longestPrefixOf` agree with their definitions. Proved for words of any length: the order is a strict total order, prefixes come first, and the longest prefix is the last one in the order",
+      "notShown": "How deep a tree gets for sorted insertions"
+    },
+    "HashRing": {
+      "specs": [
+        "HashRing"
+      ],
+      "shown": "An input goes to the closest point of the ring, whatever the order of changes was, also when all points of two nodes have the same hash. An input moves only to a node that grows or from one that shrinks, and shards are balanced. Proved for any number of nodes: an input has exactly one owner, and only the inputs of a changed node move",
+      "notShown": "How evenly random inputs spread, since the docs give no number. Nodes whose weight rounds to no points, see the bug"
+    },
+    "Graph": {
+      "specs": [
+        "Graph",
+        "Search",
+        "ShortestPaths",
+        "BestFirst",
+        "Kahn",
+        "GraphSearchLaws",
+        "GraphPathLaws",
+        "GraphStructureLaws"
+      ],
+      "shown": "Mutation keeps nodes, edges, both directions of neighbours and the cached answers in step, and versions apart. All searches, shortest paths (`dijkstra`, `astar`, `bellmanFord`, `floydWarshall`), orders, components, cycles, trees, flows, cuts and set operations agree with their definitions on every graph up to 4 nodes. Proved for any finite graph: a search visits exactly what is reachable and ends; relaxed distances are lengths of paths and, once stable, the shortest; `dijkstra` and `astar` with a consistent heuristic settle a node at its distance; the topological order is complete exactly when there is no cycle",
+      "notShown": "The laws use one graph for each class of renamed graphs: 104 directed with loops on 3 nodes, 218 directed without loops and 90 undirected with loops on 4. All 48,479 labelled graphs and 300,000 random ones were checked only outside of tla-ts. Not proved: that n - 1 rounds are enough for `bellmanFord`, and the algorithms for flows, spanning forests and bridges. `toGraphViz` and `toMermaid`, and walkers over a graph that changes under them"
+    },
+    "internal/graphCsr": {
+      "specs": [
+        "Graph",
+        "GraphSearchLaws",
+        "GraphPathLaws",
+        "GraphStructureLaws"
+      ],
+      "shown": "The arrays of a snapshot hold the edges of the graph in both directions, after any change of it",
+      "notShown": "More than 4 nodes, except at random outside of tla-ts"
+    },
+    "Record": {
+      "specs": [
+        "RecordLaws"
+      ],
+      "shown": "All operations agree with a Map on all records over the keys `a`, `b`, `__proto__` and `constructor`, keep the prototype and leave their input alone",
+      "notShown": "Symbol keys, and the functions that only wrap another one"
+    },
+    "TextDiff": {
+      "specs": [
+        "EditScript",
+        "TextDiffLaws"
+      ],
+      "shown": "Applying the diff to the first text gives the second, for all short texts with and without a last line end; the script is a shortest one, and hunks have the right positions and context. Proved for any script: the kept and removed lines are the first text, and the kept and added ones the second",
+      "notShown": "That the search always finds a shortest script, except for the checked texts."
+    },
+    "JsonPatch": {
+      "specs": [
+        "ArrayPatch",
+        "JsonPatchLaws"
+      ],
+      "shown": "`apply(get(a, b), a)` is `b` for all pairs of small documents with nested arrays and objects, `__proto__` and keys to escape, and the inputs stay. Each operation does what RFC 6902 says. Proved for arrays of any length: replacing, then adding or removing at the end, gives the target",
+      "notShown": "Documents with values that JSON doesn't have"
+    },
+    "JsonPointer": {
+      "specs": [
+        "Escape",
+        "JsonPointerLaws"
+      ],
+      "shown": "Unescaping undoes escaping, and an escaped token has no `/`, on all short texts and, proved, on texts of any length",
+      "notShown": "Text that is no valid escape, such as `~2`"
+    },
+    "SemVer": {
+      "specs": [
+        "SemVer",
+        "Dictionary",
+        "SemVerLaws"
+      ],
+      "shown": "The order of versions is a total order by the rules of semver.org, reading and writing are inverse, exactly the grammar is accepted, and a bump gives the least later release of its kind. Proved for any numbers and identifiers: precedence is a strict total order",
+      "notShown": "`bump` to a prerelease with a lower identifier gives a lower version, as documented. Numbers above the safe integers"
+    },
+    "SemVerRange": {
+      "specs": [
+        "SemVer",
+        "SemVerRangeLaws"
+      ],
+      "shown": "Comparators, `^`, `~`, partial versions, hyphens, sets and alternatives hold the versions that the docs define, and `select` takes the highest one. Proved: the bounds of `^`, `~` and partial versions hold exactly the versions with the fixed parts",
+      "notShown": "`0 - 0.0.0-a` and `||` with `*` differ from node-semver for prereleases; the docs say so for the second"
+    },
+    "Glob": {
+      "specs": [
+        "GlobLaws",
+        "Wildcard"
+      ],
+      "shown": "Patterns with stars, classes, escapes, dots, `**` and braces match the paths that a definition from the docs gives, in the matcher for up to 32 nodes and in the one for more. Proved for names and segments of any length: going back only to the last star finds a match whenever there is one, and ends",
+      "notShown": "Patterns as they are, such as an unclosed `[`. Class names. 14 million random cases agree outside of tla-ts"
+    },
+    "PathFilter": {
+      "specs": [
+        "PathFilterLaws"
+      ],
+      "shown": "The deciding rule is the one that the docs define, for all pairs and many triples of rules of each kind and subtree, with scopes, directories, restrictions and joined filters",
+      "notShown": "The hints that `FileSystem.glob` uses to skip directories were found sound only by random checks outside of tla-ts. Links"
+    },
+    "IgnoreFile": {
+      "specs": [
+        "IgnoreFileLaws"
+      ],
+      "shown": "Lines of a `.gitignore` and a `.dockerignore` keep and ignore the paths that a definition from the docs gives, with exceptions, comments, spaces, scopes and errors",
+      "notShown": "Outside of tla-ts, random files agree with Git and with moby/patternmatcher v0.6.1, except for the bug. `***/`, and `**` next to other characters of a segment, differ from Git, as the docs say"
+    },
+    "Path": {
+      "specs": [
+        "PathLaws"
+      ],
+      "shown": "`normalize`, `resolve`, `join`, `relative`, `resolveWithin` and the parts of a path do what their definitions say on all paths over `/`, `.` and a letter up to length 5, or 3 for pairs",
+      "notShown": "`toFileUrl` and `fromFileUrl`, since tla-ts has no `URL`. Outside of it, they agree with Node, except for the bug. Windows paths, which live in another package"
+    }
+  },
+  "blocked": {},
+  "bugs": [
+    {
+      "title": "`toFileUrl` leaves `|` as it is, so `/c|/x` becomes `file:///c:/x` and reads back as `/c:/x`",
+      "module": "Path",
+      "repro": "repros/bugs/collections-path-to-file-url.ts"
+    },
+    {
+      "title": "`dockerignore` reads `|` and `{2}` in a pattern with a wildcard literally, where Docker reads a regular expression and the docs promise a `ParseError`",
+      "module": "IgnoreFile",
+      "repro": "repros/bugs/collections-dockerignore-alternation.ts"
+    }
+  ],
+  "undecided": [
+    {
+      "title": "A node whose weight times the base weight rounds to 0 is in the ring but never owns an input or a shard",
+      "module": "HashRing",
+      "repro": "repros/undecided/collections-hashring-weight.ts"
+    }
+  ],
+  "gaps": [
+    {
+      "title": "A constant of a spec with the name of one in the runtime, such as `Absent`, replaces that one",
+      "repro": "repros/gaps/collections-runtime-constant.tla.ts",
+      "workaround": "Use another name"
+    },
+    {
+      "title": "A refinement function named `r` stops with \"r_1 is not defined\"",
+      "repro": "repros/gaps/collections-refines-name.tla.ts",
+      "workaround": "Use another name"
+    },
+    {
+      "title": "A failing action with a parameter takes ten times as long to report as one without",
+      "repro": "repros/gaps/collections-slow-failure.tla.ts",
+      "workaround": "Put a law without parameters that fails too in front"
+    },
+    {
+      "title": "A function over a product of sets can't be read in a refined spec",
+      "repro": "repros/gaps/collections-product-domain.tla.ts",
+      "workaround": "Name the value with `\\E x \\in {Op(y)}`"
+    },
+    {
+      "title": "`Limit <- Two` in a `.cfg` is undefined under `@refines`",
+      "repro": "repros/gaps/collections-refines-substitution.tla.ts",
+      "workaround": "A module around the spec with a named `INSTANCE`"
+    },
+    {
+      "title": "The runtime has no `URL`",
+      "repro": "repros/gaps/collections-host-url.tla.ts",
+      "workaround": "None; the URL conversions of Path were compared with Node only"
+    }
+  ]
+}
