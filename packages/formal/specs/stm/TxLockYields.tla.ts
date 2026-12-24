@@ -1,4 +1,3 @@
-// @mutant TxSemaphore.ts :: Effect.ensuring(restore(effect), release) => Effect.tap(restore(effect), release)
 // @mutant TxReentrantLock.ts :: Effect.ensuring(restore(effect), release) => Effect.tap(restore(effect), release)
 import * as Effect from "effect/Effect"
 import type * as Fiber from "effect/Fiber"

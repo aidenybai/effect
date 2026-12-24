@@ -31,8 +31,9 @@ type Body = keyof typeof bodies
 
 const started: Array<{ readonly body: Body; readonly fiber: Fiber.Fiber<void> } | undefined> = [undefined, undefined]
 
-/** @fair */
+/** The fibers choose from the same bodies, so the second starts second. @fair */
 export const fork = (id: Id, body: Body) => {
+  if (id === 1 && started[0] === undefined) return
   if (started[id] === undefined) started[id] = { body, fiber: world.fork(bodies[body]) }
 }
 

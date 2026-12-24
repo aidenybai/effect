@@ -161,8 +161,11 @@ export const derives = (_: 0) => {
   derive("compact", TxHashMap.compact(options), HashMap.filter(plain, isEven))
 }
 
-/** Transactions here run alone, so ids of fibers and versions of refs don't matter. @view */
-export const contents = () => ({ plain: show(plain), tx: show(tx.ref.value) })
+/**
+ * Transactions here run alone, so ids of fibers and versions of refs don't matter. Nor does the order in which the keys
+ * came: `isHashMap` compares it after every operation. @view
+ */
+export const contents = () => HashMap.toEntries(tx.ref.value).map(([key, value]) => key.name + value).sort()
 
 /** The keys a, b and c are 1, 2 and 3 there. @refines ./TxHashMap.tla */
 export const refinesTxHashMap = () => {

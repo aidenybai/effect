@@ -25,8 +25,9 @@ const forget = () => {
 const results: Array<boolean | undefined> = [undefined, undefined]
 const isInterrupted = [false, false]
 
-/** @fair */
+/** The waiters do the same, so the second starts second. @fair */
 export const wait = (id: Id) => {
+  if (id === 1 && waiters[0] === undefined) return
   if (waiters[id] === undefined) {
     waiters[id] = world.fork(Effect.andThen(Effect.yieldNow, TxDeferred.await(deferred)))
   }

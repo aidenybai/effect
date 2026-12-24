@@ -23,7 +23,7 @@ const keep = (value: number) => {
 }
 const bodies = {
   subscribe: Effect.scoped(Effect.flatMap(TxPubSub.subscribe(pubsub), TxQueue.take)),
-  changes: Effect.scoped(Effect.flatMap(TxSubscriptionRef.changes(ref), TxQueue.take)),
+  /** It runs `TxSubscriptionRef.changes`, so that one is interrupted at each of its operations too. */
   changesStream: Effect.map(Stream.runHead(TxSubscriptionRef.changesStream(ref)), Option.getOrThrow)
 }
 
