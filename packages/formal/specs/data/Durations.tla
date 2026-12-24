@@ -115,13 +115,15 @@ HrTime(n) ==
 Signed(S) == S \cup {-n : n \in S}
 Finite == {Millis(n) : n \in Signed({m \in Amounts : m < 1000})} \cup {Nanos(n) : n \in Signed(Amounts)}
 Operands == Finite \cup Infinite
+(* Over a second, for the calls that split a duration *)
+Long == {Millis(2001), Nanos(-2000000001)}
 
 Calls ==
   [op : {"sum", "subtract", "order", "equals"}, self : Operands, that : Operands]
     \cup [op : {"negate", "abs"}, self : Operands]
     \cup [op : {"times"}, self : Operands, factor : Signed(Factors)]
     \cup [op : {"eighths"}, self : Finite, factor : Signed(Divisors)]
-    \cup [op : {"parts", "hrtime"}, self : Finite]
+    \cup [op : {"parts", "hrtime"}, self : Finite \cup Long]
 
 Answer(c) ==
   CASE c.op = "sum" -> [duration |-> Sum(c.self, c.that)]

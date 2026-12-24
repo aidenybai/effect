@@ -20,6 +20,7 @@ const finite: ReadonlyArray<Operand> = [
     amount
   }))
 ]
+const long: ReadonlyArray<Operand> = [{ tag: "Millis", amount: 2001 }, { tag: "Nanos", amount: -2000000001 }]
 const operands: ReadonlyArray<Operand> = [
   ...finite,
   { tag: "Infinity", amount: 0 },
@@ -34,7 +35,7 @@ const calls: ReadonlyArray<Call> = [
   ...(["negate", "abs"] as const).flatMap((op) => operands.map((self): Call => ({ op, self }))),
   ...operands.flatMap((self) => [0, 1, -1, 2, -7].map((factor): Call => ({ op: "times", self, factor }))),
   ...finite.flatMap((self) => [1, -1, 3, 4, -4, 5, 11].map((factor): Call => ({ op: "eighths", self, factor }))),
-  ...(["parts", "hrtime"] as const).flatMap((op) => finite.map((self): Call => ({ op, self })))
+  ...(["parts", "hrtime"] as const).flatMap((op) => [...finite, ...long].map((self): Call => ({ op, self })))
 ]
 
 const make = ({ amount, tag }: Operand) => {
