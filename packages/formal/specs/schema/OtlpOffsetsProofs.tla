@@ -193,7 +193,7 @@ LEMMA SettleInv ==
       /\ flushes' \in [Flushes -> FlushState]
   BY DEF Notify, Return, TypeOK, FlushState
 <1>2. /\ start >= started /\ head' \in Nat /\ head <= head' /\ head' <= accepted
-      /\ requested' \in Nat /\ start = started \/ start = Max(started, requested)
+      /\ requested' \in Nat /\ (start = started \/ start = Max(started, requested))
   BY DEF TypeOK, Queue, Max
 <1>3. IsFiniteSet(rest) /\ Cardinality(rest) = Cardinality(flying) - 1 /\ Cardinality(flying) \in Nat
   BY FS_RemoveElement, FS_CardinalityType DEF TypeOK
