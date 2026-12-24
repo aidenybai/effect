@@ -1,0 +1,20 @@
+{
+  "modules": {
+    "Semaphore": {
+      "specs": [
+        "Semaphore"
+      ],
+      "shown": "Never more holders than permits, for any number of fibers; every permit comes back after success and interruption; no waiter starves",
+      "notShown": "`resize`, and takes of more than one permit"
+    }
+  },
+  "blocked": {},
+  "bugs": [],
+  "gaps": [
+    {
+      "title": "Each initial state of an uninitialised `let` runs the whole program again, about 0.4 s with Effect imported",
+      "repro": "repros/gaps/uninitialised-let.tla.ts",
+      "workaround": "Set the values in an action, or use a law with parameters"
+    }
+  ]
+}

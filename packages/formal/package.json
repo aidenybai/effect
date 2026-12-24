@@ -1,0 +1,19 @@
+{
+  "name": "@effect/formal",
+  "version": "0.0.0",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "description": "TLA+ proofs and exhaustive model checks of Effect, run with tla-ts",
+  "scripts": {
+    "formal": "node src/run.ts",
+    "coverage": "node src/coverage.ts"
+  },
+  "dependencies": {
+    "effect": "workspace:^",
+    "tla": "0.0.24-dev.ebb7c7751"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11"
+  }
+}

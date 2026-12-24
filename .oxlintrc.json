@@ -28,7 +28,7 @@
   ],
   "jsPlugins": ["@effect/oxc/oxlint"],
   "overrides": [{
-    "files": ["**/{test,typetest,examples,ai-docs,benchmark,bundle,scripts,scratchpad}/**"],
+    "files": ["**/{test,typetest,examples,ai-docs,benchmark,bundle,scripts,scratchpad}/**", "packages/formal/**"],
     "rules": {
       "effect/no-bigint-literals": "off",
       "eslint/no-console": "off",

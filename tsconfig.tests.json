@@ -12,7 +12,10 @@
     "./packages/**/test/**/*.ts",
     "./packages/**/test/**/*.json",
     "./packages/**/typetest/**/*.ts",
-    "./packages/**/benchmark/**/*.ts"
+    "./packages/**/benchmark/**/*.ts",
+    "./packages/formal/src/**/*.ts",
+    "./packages/formal/specs/**/*.ts",
+    "./packages/formal/repros/**/*.ts"
   ],
   "exclude": [
     "**/node_modules/**",
