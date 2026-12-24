@@ -48,7 +48,12 @@ const splitSegments = (tokens: ReadonlyArray<Plain>): Array<Array<Plain>> => {
 }
 
 /** Whether the tokens from `index` match the rest of the name, by every way to share it between them. */
-const matchesFrom = (tokens: ReadonlyArray<Plain>, index: number, name: string, start: number): boolean => {
+const matchesFrom = (
+  tokens: ReadonlyArray<Plain>,
+  index: number,
+  name: ReadonlyArray<string>,
+  start: number
+): boolean => {
   if (index === tokens.length) return start === name.length
   const token = tokens[index]
   if (!("accepts" in token)) {
@@ -61,11 +66,11 @@ const matchesFrom = (tokens: ReadonlyArray<Plain>, index: number, name: string, 
 const isMagic = (token: Plain) => !("accepts" in token) || token.isMagic
 
 const matchesSegment = (tokens: ReadonlyArray<Plain>, name: string, dot: boolean): boolean => {
-  if (!tokens.some(isMagic)) return matchesFrom(tokens, 0, name, 0)
+  if (!tokens.some(isMagic)) return matchesFrom(tokens, 0, Array.from(name), 0)
   if (name === "" || name === "." || name === "..") return false
   const [first] = tokens
   const startsWithDot = "accepts" in first && !first.isMagic && first.accepts(".")
-  return (dot || startsWithDot || name[0] !== ".") && matchesFrom(tokens, 0, name, 0)
+  return (dot || startsWithDot || name[0] !== ".") && matchesFrom(tokens, 0, Array.from(name), 0)
 }
 
 const matchesSegments = (
