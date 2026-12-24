@@ -1,0 +1,98 @@
+{
+  "modules": {
+    "http/MultipartParser/Search": {
+      "specs": [
+        "MultipartSearch"
+      ],
+      "shown": "Every match is found however the bytes are split, if the first byte of the needle is nowhere else in it (proved for any text and needle)",
+      "notShown": "Needles that repeat their first byte: see the bug. The port of the search for runtimes other than Node"
+    },
+    "reactivity/Atom": {
+      "specs": [
+        "AtomRegistry",
+        "AtomRegistryDiamond"
+      ],
+      "shown": "Derived atoms, writable atoms and `batch` through the registry",
+      "notShown": "Effects, streams, pagination and the other constructors"
+    },
+    "reactivity/AtomRegistry": {
+      "specs": [
+        "AtomRegistry",
+        "AtomRegistryDiamond"
+      ],
+      "shown": "Observed atoms hold the value of their inputs, an atom never runs without a change of a source, a batch runs each atom once and listeners hear only its result, unused nodes are removed",
+      "notShown": "Idle TTL. Outside of a batch, an atom that depends on a source in two ways can run twice for one write. Reads inside of a batch: see the bug"
+    },
+    "reactivity/Reactivity": {
+      "specs": [
+        "ReactivityQuery"
+      ],
+      "shown": "A query runs again after the last invalidation of one of its keys, one invalidation starts at most one run, results never go back, and a closed scope ends it (proved for any number of invalidations)",
+      "notShown": "A batch in a batch runs its handlers when the inner one ends; two registrations of one function are removed together"
+    },
+    "rpc/RpcClient": {
+      "specs": [
+        "RpcSession"
+      ],
+      "shown": "A call returns the answer to its own request, an interrupt always reaches the server, and a call that isn't interrupted ends (proved for any number of calls, checked on the real client and server for two)",
+      "notShown": "Streams, more than one client, a lost connection"
+    },
+    "rpc/RpcServer": {
+      "specs": [
+        "RpcSession"
+      ],
+      "shown": "Each request runs its handler once and gets an exit, also when it is interrupted while it waits for the concurrency limit; an interrupt stops the handler",
+      "notShown": "A late interrupt gets a second exit, which the client drops"
+    },
+    "sql/SqlClient": {
+      "specs": [
+        "SqlTransaction",
+        "SqlTransactionEnd"
+      ],
+      "shown": "All or nothing for any nesting depth (proved); on the real client: rollback of a nested transaction keeps the outer rows, siblings take turns, interruption at any point frees the connection, `afterCommit` runs exactly for what is committed, a statement of an ended transaction fails instead of joining the next one",
+      "notShown": "A statement of the parent that runs while a nested transaction is open is undone with it; failures of COMMIT and ROLLBACK"
+    },
+    "sql/SqlConnection": {
+      "specs": [
+        "SqlTransaction"
+      ],
+      "shown": "The connection of a transaction is used by nobody else",
+      "notShown": "Streams and raw results"
+    }
+  },
+  "blocked": {},
+  "bugs": [
+    {
+      "title": "Reading an atom two steps from the written one inside `Atom.batch` returns its old value",
+      "module": "reactivity/AtomRegistry",
+      "repro": "repros/bugs/services-atom-batch-stale-read.ts"
+    },
+    {
+      "title": "The multipart byte search loses a match that is split between two writes when the needle repeats its first byte",
+      "module": "http/MultipartParser/Search",
+      "repro": "repros/bugs/services-multipart-search-split.ts"
+    }
+  ],
+  "gaps": [
+    {
+      "title": "`@refines` can't resolve `CONSTANT X <- Defined` in the sibling cfg",
+      "repro": "repros/gaps/services-refines/cfg-substitution.tla.ts",
+      "workaround": "Define the constant in a module of its own and use a named INSTANCE"
+    },
+    {
+      "title": "`@refines` doesn't find a `Spec` that comes from an unnamed INSTANCE",
+      "repro": "repros/gaps/services-refines/unnamed-instance.tla.ts",
+      "workaround": "`M == INSTANCE Other` and `Spec == M!Spec`"
+    },
+    {
+      "title": "`@refines` stops with an internal error when a constant of the sibling cfg has strings",
+      "repro": "repros/gaps/services-refines/string-constant.tla.ts",
+      "workaround": "Use numbers in the cfg"
+    },
+    {
+      "title": "`tla tlapm` proves a true PTL step under `NEW v \\in S` that tlapm fails",
+      "repro": "repros/gaps/services-ptl/NewConstant.tla",
+      "workaround": "`NEW v, v \\in S`"
+    }
+  ]
+}
