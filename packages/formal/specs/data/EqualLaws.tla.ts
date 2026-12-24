@@ -31,7 +31,7 @@ class LastDigit implements Equal.Equal {
   [Hash.symbol]() {
     return Hash.number(this.n % 10)
   }
-  [Equal.symbol](that: Equal.Equal) {
+  [Equal.symbol](that: Equal.Equal): boolean {
     return that instanceof LastDigit && this.n % 10 === that.n % 10
   }
 }
