@@ -23,7 +23,7 @@ export const readsAgree = (
     words.every((word, index) => {
       const value = expected[index]
       const below = entries.filter(([other]) => other.startsWith(word))
-      const longest = entries.filter(([other]) => word.startsWith(other)).at(-1)
+      const longest = entries.findLast(([other]) => word.startsWith(other))
       return Option.getOrElse(Trie.get(trie, word), () => 0) === value &&
         Trie.has(trie, word) === (value !== 0) &&
         same(Trie.entriesWithPrefix(trie, word), below) &&

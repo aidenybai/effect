@@ -79,18 +79,18 @@ export const start = (kind: Kind, order: [0 | 1 | 2, 0 | 1 | 2, 0 | 1 | 2], coun
   isRunning = true
 }
 
+const isEmpty = () => left.length === 0
+
 /**
  * Nothing holds a running loop back.
  *
  * @fair
  */
 export const removeFirst = () => {
-  if (collection === undefined || left.length === 0) return
+  if (collection === undefined || isEmpty()) return
   collection.remove(left[0])
   left = collection.left()
 }
-
-const isEmpty = () => left.length === 0
 
 /** @leadsTo isEmpty */
 export const drains = () => isRunning

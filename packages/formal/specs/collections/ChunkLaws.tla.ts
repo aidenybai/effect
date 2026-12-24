@@ -170,6 +170,11 @@ export const agreesWithArray = (elements: Elements, backing: Backing) => {
       "replace"
     )
   }
+  if (elements.length > 0) {
+    const [start, rest] = Chunk.splitNonEmptyAt(self() as Chunk.NonEmptyChunk<number>, 0)
+    agrees(start, elements.slice(0, 1), "splitNonEmptyAt takes at least one element")
+    agrees(rest, elements.slice(1), "splitNonEmptyAt takes at least one element")
+  }
   for (let count = 1; count <= 4; count++) {
     const parts = Array.from(
       { length: Math.ceil(elements.length / count) },

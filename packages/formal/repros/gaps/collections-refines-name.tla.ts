@@ -11,4 +11,4 @@ export const reset = () => {
 }
 
 /** @refines ./collections_refines_name.tla */
-export const r = () => ({ m: 0 })
+export const r = () => ({ m: Option.isOption(last) ? 0 : 1 })
