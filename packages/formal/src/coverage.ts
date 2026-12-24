@@ -16,6 +16,8 @@ interface Notes {
   }>
   readonly blocked: Record<string, string>
   readonly bugs: ReadonlyArray<{ readonly title: string; readonly module: string; readonly repro: string }>
+  /** Surprising behaviour that no doc, type or test rules out. */
+  readonly undecided?: ReadonlyArray<{ readonly title: string; readonly module: string; readonly repro: string }>
   readonly gaps: ReadonlyArray<{ readonly title: string; readonly repro: string; readonly workaround: string }>
 }
 
@@ -105,6 +107,18 @@ const bugs = areas.flatMap((area) => area.notes.bugs)
 lines.push("## Bugs in Effect", "", "Each repro runs with plain `node`.", "")
 lines.push("| Module | Bug | Repro |", "| --- | --- | --- |")
 for (const bug of bugs) lines.push(`| \`${bug.module}\` | ${bug.title} | [${path.basename(bug.repro)}](${bug.repro}) |`)
+
+const undecided = areas.flatMap((area) => area.notes.undecided ?? [])
+lines.push(
+  "",
+  "## Undecided behaviour",
+  "",
+  "Each repro shows behaviour that is surprising, but that no doc, type or test rules out.",
+  "",
+  "| Module | Behaviour | Repro |",
+  "| --- | --- | --- |",
+  ...undecided.map((item) => `| \`${item.module}\` | ${item.title} | [${path.basename(item.repro)}](${item.repro}) |`)
+)
 
 const gaps = areas.flatMap((area) => area.notes.gaps)
 lines.push("", "## Gaps in tla-ts", "", "| Gap | Repro | Workaround |", "| --- | --- | --- |")
