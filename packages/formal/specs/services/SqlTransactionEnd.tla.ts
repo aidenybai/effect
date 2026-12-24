@@ -1,6 +1,7 @@
 // @heap 10000
 // @mutant sql/SqlClient.ts :: hasEnded(afterCommitBuffers.get(transaction)) || endedByDatabase(transaction[0]) => endedByDatabase(transaction[0])
 // @mutant sql/SqlClient.ts :: Effect.andThen(restore(semaphore.takeScoped(1)), available) => available
+import * as Cause from "effect/Cause"
 import * as Effect from "effect/Effect"
 import { World } from "../../src/World.ts"
 import { SqlDatabase } from "./SqlDatabase.ts"
@@ -53,6 +54,13 @@ export const answersTheLateInsert = () =>
 const isDone = () => fibers.every((fiber) => fiber.pollUnsafe() !== undefined)
 
 export const freesTheConnection = () => !world.idle || (database.saved.length === 0 && isDone())
+
+/** No statement meets a transaction that another fiber has opened. */
+export const failsOnlyWhenInterrupted = () =>
+  fibers.every((fiber) => {
+    const exit = fiber.pollUnsafe()
+    return exit === undefined || exit._tag === "Success" || (isInterrupted && Cause.hasInterruptsOnly(exit.cause))
+  })
 
 /** @eventually */
 export const ends = () => isDone()
