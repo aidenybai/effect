@@ -4,12 +4,11 @@
 // work that succeeds in sequence dies with an AsyncFiberError once it runs with concurrency.
 import * as Effect from "effect/Effect"
 
-const count = (end: number) =>
-  Effect.gen(function*() {
-    let total = 0
-    for (let index = 0; index < end; index++) total += yield* Effect.sync(() => 1)
-    return total
-  })
+const count = Effect.fnUntraced(function*(end: number) {
+  let total = 0
+  for (let index = 0; index < end; index++) total += yield* Effect.sync(() => 1)
+  return total
+})
 const run = (end: number, concurrency: number) => {
   const exit = Effect.runSyncExit(Effect.all([count(end), count(end)], { concurrency }))
   return exit._tag === "Success" ? exit.value.join(", ") : String(exit.cause)

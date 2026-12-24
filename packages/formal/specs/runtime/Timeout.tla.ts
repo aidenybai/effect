@@ -6,7 +6,7 @@ import { World } from "../../src/World.ts"
 
 const world = new World()
 const limit = 2
-let duration: 1 | 2 | 3
+let duration!: 1 | 2 | 3
 let cleanup: "none" | "running" | "done" = "none"
 let isEnded = false
 let isInterrupted = false

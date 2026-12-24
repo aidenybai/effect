@@ -11,7 +11,7 @@ type Outcome = "running" | "success" | "failure" | "interrupted"
 const world = new World()
 let race: Fiber.Fiber<number, string> | undefined
 /** Whether the race is `raceAllFirst`: tla-ts starts it at both values. */
-let firstWins: boolean
+let firstWins!: boolean
 let outcomes: Array<Outcome> = ["running", "running", "running"]
 let racers: Array<Fiber.Fiber<unknown, unknown> | undefined> = [undefined, undefined, undefined]
 let winner = 0

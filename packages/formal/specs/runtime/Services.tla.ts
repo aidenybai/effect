@@ -6,7 +6,7 @@ import * as References from "effect/References"
 import { World } from "../../src/World.ts"
 
 const world = new World()
-let isFailing: boolean
+let isFailing!: boolean
 let groups = 0
 let timers = 0
 let isOutside = false

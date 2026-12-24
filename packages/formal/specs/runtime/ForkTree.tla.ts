@@ -30,7 +30,7 @@ const child = program(
   Effect.gen(function*() {
     yield* Effect.yieldNow
     register(2, yield* (isDetached ? Effect.forkDetach(grandchild) : Effect.forkChild(grandchild)))
-    yield* Effect.never
+    return yield* Effect.never
   })
 )
 const root = program(

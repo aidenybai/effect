@@ -13,7 +13,7 @@ interface Recorded {
 }
 
 const world = new World()
-let isFailing: boolean
+let isFailing!: boolean
 let spans: ReadonlyArray<Recorded> = []
 let ends: ReadonlyArray<string> = []
 let exits: ReadonlyArray<Exit.Exit<unknown, unknown>> = []

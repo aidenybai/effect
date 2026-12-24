@@ -57,6 +57,8 @@ export const run = (index: 0 | 1) => {
   world.runTask(index)
 }
 
+const isOver = () => fiber?.pollUnsafe() !== undefined
+
 /** The fiber ends with the first value, or interrupted once the cleanup is done. */
 export const returnsFirst = () => {
   const exit = fiber?.pollUnsafe()
@@ -67,7 +69,8 @@ export const returnsFirst = () => {
 /** The signal aborts exactly when the cleanup runs. */
 export const abortsOnInterrupt = () => isAborted === (cleanup !== "none")
 
-const isOver = () => fiber?.pollUnsafe() !== undefined
+/** The fiber never ends before it has a reason to. */
+export const endsForReason = () => !isOver() || isSettled()
 
 /** @leadsTo isOver */
 export const isSettled = () => first !== 0 || hasInterrupt

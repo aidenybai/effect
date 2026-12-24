@@ -56,5 +56,8 @@ export const keepsBudget = () => !isOver
 
 const isOtherDone = () => other?.pollUnsafe() !== undefined
 
+/** An interrupt of the endless fiber doesn't reach the other one. */
+export const sparesOther = () => !isOtherDone() || other!.pollUnsafe()!._tag === "Success"
+
 /** The endless fiber can't starve another one. @leadsTo isOtherDone */
 export const hasOther = () => other !== undefined

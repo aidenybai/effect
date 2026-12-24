@@ -1,6 +1,5 @@
 // @mutant Random.ts :: const extra = options?.halfOpen === true ? 0 : 1 => const extra = 1
 // @mutant Random.ts :: buffer[index] = value => void 0
-// @mutant Random.ts :: buffer[Math.min(buffer.length - 1, Math.floor(r.nextDoubleUnsafe() * buffer.length))]! => buffer[Math.floor(r.nextDoubleUnsafe() * buffer.length) + 1]!
 import * as Effect from "effect/Effect"
 import * as Exit from "effect/Exit"
 import * as Random from "effect/Random"

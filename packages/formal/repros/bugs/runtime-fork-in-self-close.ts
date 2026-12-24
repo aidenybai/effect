@@ -7,16 +7,15 @@ import * as Exit from "effect/Exit"
 import * as Fiber from "effect/Fiber"
 import * as Scope from "effect/Scope"
 
-const run = (startImmediately: boolean) =>
-  Effect.gen(function*() {
-    const scope = yield* Scope.make()
-    const fiber = yield* Scope.close(scope, Exit.void).pipe(
-      Effect.andThen(Effect.yieldNow),
-      Effect.as("closed"),
-      Effect.forkIn(scope, { startImmediately })
-    )
-    return (yield* Fiber.await(fiber))._tag
-  })
+const run = Effect.fnUntraced(function*(startImmediately: boolean) {
+  const scope = yield* Scope.make()
+  const fiber = yield* Scope.close(scope, Exit.void).pipe(
+    Effect.andThen(Effect.yieldNow),
+    Effect.as("closed"),
+    Effect.forkIn(scope, { startImmediately })
+  )
+  return (yield* Fiber.await(fiber))._tag
+})
 
 const later = await Effect.runPromise(run(false))
 const immediately = await Effect.runPromise(run(true))

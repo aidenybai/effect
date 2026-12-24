@@ -85,7 +85,7 @@ const ids = [1, 2]
 
 /** @refines ./ForkIn.tla */
 export const refinesForkIn = () => ({
-  scope: scope === undefined || scope.state._tag !== "Closed" ? "open" : isClosed ? "closed" : "closing",
+  scope: scope === undefined || scope.state._tag !== "Closed" ? "open" : hasClosed() ? "closed" : "closing",
   closer,
   state: new Map(ids.map((id) => {
     const fiber = fibers[id - 1]

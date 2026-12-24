@@ -6,8 +6,8 @@ import type * as Fiber from "effect/Fiber"
 import { World } from "../../src/World.ts"
 
 const world = new World()
-let isFailing: boolean
-let hasOlder: boolean
+let isFailing!: boolean
+let hasOlder!: boolean
 let root: Fiber.Fiber<string, string> | undefined
 let ended: ReadonlyArray<number> = []
 let isInterrupted = false

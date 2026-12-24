@@ -7,9 +7,9 @@ let stamps = [0, 0, 0]
 let rounds = [0, 0, 0]
 let places = [0, 0, 0]
 /** tla-ts starts with every choice of these. */
-let priority1: 0 | 1
-let priority2: 0 | 1
-let priority3: 0 | 1
+let priority1!: 0 | 1
+let priority2!: 0 | 1
+let priority3!: 0 | 1
 let scheduled = 0
 let ran = 0
 let turn = 1
@@ -61,6 +61,9 @@ export const flush = () => {
 export const armsOnce = () => armed.length <= 1
 
 const hasRun = () => places[0] !== 0
+
+/** A task only runs once it is scheduled. */
+export const runsScheduled = () => !hasRun() || isScheduled()
 
 /** @leadsTo hasRun */
 export const isScheduled = () => stamps[0] !== 0

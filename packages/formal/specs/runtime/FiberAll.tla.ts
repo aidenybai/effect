@@ -7,8 +7,8 @@ import * as Fiber from "effect/Fiber"
 import { World } from "../../src/World.ts"
 
 const world = new World()
-let failing: 0 | 1 | 2
-let kind: "awaitAll" | "joinAll" | "interruptAll"
+let failing!: 0 | 1 | 2
+let kind!: "awaitAll" | "joinAll" | "interruptAll"
 let waiter: Fiber.Fiber<ReadonlyArray<unknown>, unknown> | undefined
 let isInterrupted = false
 let isEarly = false
