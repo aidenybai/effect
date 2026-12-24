@@ -16,11 +16,11 @@ THEOREM Progress == Spec => Drains
   <2>1. AtMost(0) => left = {}
     BY FS_EmptySet, FS_CardinalityType DEF AtMost
   <2> QED BY <2>1, PTL
-<1>2. ASSUME NEW n \in Nat PROVE P(n) => P(n + 1)
+<1>2. ASSUME NEW n, n \in Nat PROVE P(n) => P(n + 1)
   <2>1. AtMost(n + 1) /\ [Next]_vars => AtMost(n + 1)'
-    BY FS_RemoveElement, FS_CardinalityType DEF AtMost, Next, Start, RemoveFirst, vars
+    BY <1>2, FS_RemoveElement, FS_CardinalityType DEF AtMost, Next, Start, RemoveFirst, vars
   <2>2. AtMost(n + 1) /\ <<RemoveFirst>>_vars => AtMost(n)'
-    BY FS_RemoveElement, FS_CardinalityType DEF AtMost, RemoveFirst, vars
+    BY <1>2, FS_RemoveElement, FS_CardinalityType DEF AtMost, RemoveFirst, vars
   <2>3. AtMost(n + 1) => left = {} \/ ENABLED <<RemoveFirst>>_vars
     <3>1. ASSUME NEW entry \in left PROVE ENABLED <<RemoveFirst>>_vars
       BY <3>1, ExpandENABLED DEF RemoveFirst, vars
@@ -31,11 +31,11 @@ THEOREM Progress == Spec => Drains
 <1>3. \A n \in Nat : P(n)
   <2> HIDE DEF P
   <2> QED BY <1>1, <1>2, NatInduction, Isa
-<1>4. PICK n \in Nat : n = Cardinality(Entries)
+<1>4. PICK n : n \in Nat /\ n = Cardinality(Entries)
   BY EntriesFinite, FS_CardinalityType
 <1>5. TypeOK /\ running => AtMost(n)
   BY <1>4, EntriesFinite, FS_Subset DEF TypeOK, AtMost
 <1>6. Spec => (AtMost(n) ~> left = {})
-  BY <1>3
+  BY <1>3, <1>4
 <1> QED BY <1>5, <1>6, Safety, PTL DEF Drains
 =============================================================================
