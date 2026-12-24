@@ -217,11 +217,6 @@
       "title": "`@refines` can't compare a scalar constant of the `.cfg` with numbers from a set there, once the program imports Effect",
       "repro": "repros/gaps/concurrency-refines-number-constants/model.tla.ts",
       "workaround": "Define `None == 0` in the module"
-    },
-    {
-      "title": "In a program with a top-level `let`, an action or law that throws passes without a word, so `check` in it shows nothing",
-      "repro": "repros/gaps/concurrency-throwing-action.tla.ts",
-      "workaround": "Catch the error into a `let` and export an invariant that says there is none, as in `Refs.tla.ts`"
     }
   ]
 }

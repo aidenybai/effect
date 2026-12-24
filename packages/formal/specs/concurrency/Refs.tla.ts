@@ -21,8 +21,9 @@ let hasRun = false
 let failure = ""
 
 /**
- * Runs one case. Every fiber is a new state, so a case runs once, and an action
- * that throws passes, so this keeps the message for `agrees`.
+ * Runs one case. Every fiber is a new state, so a case runs once. An invariant
+ * reports the failure, because tla-ts takes minutes to report a throw here
+ * (`repros/gaps/runtime-slow-failure.tla.ts`).
  */
 const runCase = (run: () => void) => {
   if (hasRun) return

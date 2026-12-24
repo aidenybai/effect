@@ -1,6 +1,6 @@
-// Docs of `take`: "Pending `take` calls are scanned in registration order, but
-// a request is served only when enough permits are available, so a smaller later
-// request may overtake a larger earlier request."
+// Docs of `take`: it acquires the permits, "suspending the task if they are not
+// yet available". Docs of withPermits: "The effect waits until enough permits
+// are available."
 // Here: one permit is free, a request for one permit is pending, and nothing
 // serves it. The release wakes only the request for two. Its fiber yields
 // before it claims them, `takeIfAvailable` takes one, and the request for two
