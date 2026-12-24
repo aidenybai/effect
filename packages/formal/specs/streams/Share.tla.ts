@@ -32,7 +32,7 @@ const upstream = Stream.unwrap(Effect.map(
       })
   ),
   (run) =>
-    source([[[run, 1] as const], [[run, 2] as const]], {
+    source<readonly [number, number]>([[[run, 1]], [[run, 2]]], {
       end: Effect.suspend(() => {
         over = true
         return Cause.done()
@@ -61,7 +61,7 @@ export const start = (consumer: 0 | 1) => {
 }
 
 /** @fair */
-export const run = (index: 0 | 1) => {
+export const run = (index: 0 | 1 | 2) => {
   world.runTask(index)
 }
 

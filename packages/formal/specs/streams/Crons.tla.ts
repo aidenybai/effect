@@ -155,9 +155,9 @@ export const repeatsAsAsked = (policy: "earlier" | "later" | "both", start: 0 | 
     for (let step = 0; step < 4; step++) {
       const from = fold + (start * 4 + step - 8) * 15 * minute + step * 1000 - 1000
       const next = all.find((at) => at > from)
-      const before = all.filter((at) => at < from).at(-1)
+      const before = Math.max(...all.filter((at) => at < from))
       if (next !== undefined) same(`next of ${from}`, Cron.next(cron, from).getTime(), next)
-      if (before !== undefined) same(`prev of ${from}`, Cron.prev(cron, from).getTime(), before)
+      if (before > -Infinity) same(`prev of ${from}`, Cron.prev(cron, from).getTime(), before)
     }
   })
 

@@ -60,7 +60,7 @@ const drive = (
 }
 
 /** The times of four steps that lie apart by the gaps. */
-const at = (first: Gap, second: Gap, third: Gap): Array<number> => {
+const at = (first: number, second: number, third: number): Array<number> => {
   const times = [100]
   for (const gap of [first, second, third]) times.push(times[times.length - 1] + gap)
   return times

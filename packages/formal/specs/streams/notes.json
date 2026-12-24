@@ -3,34 +3,47 @@
     "Stream": {
       "specs": [
         "Merge",
-        "Fold",
-        "Chunks",
-        "Slicing",
-        "Transforming",
-        "Grouping",
-        "Combining",
-        "Failing",
+        "Halt",
+        "Race",
+        "Latest",
+        "Share",
         "Pool",
         "FlatMap",
         "MapEffect",
         "Buffer",
         "Hub",
         "Split",
-        "Switch",
         "GroupBy",
+        "Switch",
         "Throttle",
         "Timed",
-        "Scoped"
+        "Scoped",
+        "Plan",
+        "Fold",
+        "Chunks",
+        "Slicing",
+        "Transforming",
+        "Grouping",
+        "Combining",
+        "Failing"
       ],
-      "shown": "merge: no element lost, repeated or reordered within a side, at most one element ahead of the consumer, both sides closed before the end, for every halt strategy and with an interrupt; 60 pure operators: the result never depends on the chunks; monad laws",
-      "notShown": ""
+      "shown": "Pure operators: 60 of them give the same result for every way to cut the input into chunks, agree with the list of all elements, and pass a failure on behind it; monad laws. `merge` (every halt strategy), `haltWhen`, `race`, `zipLatest`, `flatMap` and `mapEffect` with concurrency, `buffer` (every strategy), `broadcastN`, `share`, `partition`, `groupBy`, `switchMap`: no element lost, repeated or out of order where the docs promise it, bounds on how far a source runs ahead, errors reach the consumer, and every side is closed at the end or after an interrupt. `throttle`, `debounce`, `groupedWithin` on the virtual clock. Resources of `flatMap` with `take`, a failure and an interrupt: a child opens only when the one before has closed, and every resource is closed before the run ends.",
+      "notShown": "FlatMap, Split, GroupBy and Switch explore only swaps of neighbouring tasks, and FlatMap has no interrupt. `debounce` and `groupedWithin` only have a consumer that is always ready. `throttle` with \"shape\" isn't checked for an element that costs more than a full bucket. `zipLatest` keeps the order only while tasks run in turn, see the bug. `share` isn't checked with `idleTimeToLive`. Edge cases, where the docs don't settle what is right: `filterEffect`, `filterMapEffect`, `takeUntilEffect`, `takeWhileEffect` and `changesWithEffect` drop the elements of a chunk that they had accepted when the predicate then fails, so the result depends on the chunks (3.x emits them for `filterEffect` and `takeUntilEffect`), and Failing states the property only for a failure at the start of a chunk; the note of `zipLatest`, `zipLatestAll` and `zipLatestWith` that only the last element of an array is used is out of date; `catchCause` doesn't recover from a finalizer that dies at a successful end; `groupedWithin` and `aggregateWithin` drop the open group when the source fails; `transduce` gives one more result when the sink used up the input; `zipLatest` reports a failure of one side only after the first value of the other; `raceAll()` without streams never ends."
     },
     "Channel": {
       "specs": [
-        "Merge"
+        "Merge",
+        "Halt",
+        "Pool",
+        "FlatMap",
+        "MapEffect",
+        "Switch",
+        "Buffer",
+        "Latest",
+        "Scoped"
       ],
-      "shown": "",
-      "notShown": ""
+      "shown": "The operators of Stream run on Channel, so their specs check `merge`, `mergeAll` with concurrency, `bufferSize` and `switch`, `mapEffect`, `haltWhen`, `concatMap`, `buffer`, scopes and the end of a pull",
+      "notShown": "The operators that Stream doesn't use, and leftovers and the input side of a channel, have no spec of their own. `Channel.schedule` drops the element it pulled when the schedule ends."
     },
     "Sink": {
       "specs": [
@@ -39,10 +52,56 @@
         "Chunks"
       ],
       "shown": "The result comes from a prefix of the input, and exactly the elements behind it are left, for every chunking and end",
-      "notShown": ""
+      "notShown": "Sinks that run at the same time. `Sink.orElse` doesn't see what the failed sink left, and what `Sink.mapInput` leaves is already mapped. The docs don't say whether it should be."
+    },
+    "Schedule": {
+      "specs": [
+        "Schedules",
+        "Cadence"
+      ],
+      "shown": "The delays and stops of `recurs`, `spaced`, `exponential`, `fibonacci`, `windowed`, `during`, `duration` and `upTo`; `max` and `min` are a lattice; `concat`, `passthrough` and `jittered` for given random draws. `spaced`, `fixed` and `windowed` on the virtual clock: runs never overlap and `fixed` doesn't drift.",
+      "notShown": "The spread of `jittered`, and progress. `fixed` skips a boundary when a run ends exactly on it, which the docs don't mention."
+    },
+    "internal/schedule": {
+      "specs": [
+        "Cadence"
+      ],
+      "shown": "`Effect.repeat`, `Effect.retry` and `Effect.schedule`: the count of runs, the time between them, the end, and an interrupt while a run is active or waits",
+      "notShown": "The options `while` and `until` of `repeat` and `retry`"
+    },
+    "Cron": {
+      "specs": [
+        "Crons",
+        "Calendar"
+      ],
+      "shown": "`next` and `prev` give a later and an earlier time that matches, and skip none between, against a calendar of their own: ends of months and years, leap days, weekdays with days of the month, and the hour that Berlin repeats, with each policy. `sequence`, `parse` and `format`. The search for the next time is proved right and finite for every calendar.",
+      "notShown": "Times near the start of daylight saving time, for which the docs promise nothing. The code isn't checked to refine Calendar, and `prev` is only its mirror image there. Zones other than UTC and Berlin."
+    },
+    "ExecutionPlan": {
+      "specs": [
+        "Plan"
+      ],
+      "shown": "The order of the steps, the attempts of each, the error at the end, `preventFallbackOnPartialStream`, the events and the metadata, for Effect and Stream",
+      "notShown": "A fallback asks its `while` and `schedule` about the error of the step before it, so it can be skipped even as the last step, and `Schedule.recurs(2)` gives the first step three attempts but a fallback two. The docs don't say whether that's meant, and the spec describes it as it is."
+    },
+    "internal/executionPlan": {
+      "specs": [
+        "Plan"
+      ],
+      "shown": "See ExecutionPlan",
+      "notShown": "See ExecutionPlan"
+    },
+    "ChannelSchema": {
+      "specs": [
+        "Coding"
+      ],
+      "shown": "Each chunk is coded on its own, the order and the end stay, and the chunks in front of one that doesn't fit get through",
+      "notShown": "Schemas that need services or are asynchronous"
     }
   },
-  "blocked": {},
+  "blocked": {
+    "internal/stream": "Only the constructor and the prototype of Stream: no behaviour of its own"
+  },
   "bugs": [
     {
       "title": "`Stream.interruptWhen` and `Stream.merge` keep pulling a source and throw its elements away after the merge has ended, while the consumer is busy",
@@ -57,6 +116,11 @@
     {
       "title": "`Stream.catch` and `catchCause` can't recover from `Stream.race` of an empty and a failing stream",
       "repro": "repros/bugs/streams-race-error-not-caught.ts",
+      "module": "Stream"
+    },
+    {
+      "title": "`Stream.zipLatest` can show a pair with an older element after a newer pair, also as the last one, when a side uses up its operation budget",
+      "repro": "repros/bugs/streams-zip-latest-goes-back.ts",
       "module": "Stream"
     }
   ],

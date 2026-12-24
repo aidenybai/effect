@@ -1,4 +1,4 @@
-// @mutant Stream.ts :: return readyLatch.await as Effect.Effect<undefined> => return Effect.undefined
+// @mutant Stream.ts :: if (emitted.size < streams.length) { => if (emitted.size > streams.length) {
 // Stream.zipLatest on every schedule, with sides of up to two elements.
 import * as Cause from "effect/Cause"
 import * as Effect from "effect/Effect"
