@@ -9,7 +9,48 @@
     }
   },
   "blocked": {},
-  "bugs": [],
+  "bugs": [
+    {
+      "title": "Queue.take loses its message when the suspended producer that it resumes interrupts the taker",
+      "module": "Queue",
+      "repro": "repros/bugs/concurrency-queue-take-interrupted-by-producer.ts"
+    },
+    {
+      "title": "On a zero-capacity Queue a waiting taker and a pending offerAll can wait for each other forever",
+      "module": "Queue",
+      "repro": "repros/bugs/concurrency-queue-zero-capacity-stuck.ts"
+    },
+    {
+      "title": "A producer that a take resumes can offer a new message ahead of an older suspended offer",
+      "module": "Queue",
+      "repro": "repros/bugs/concurrency-queue-offer-overtakes.ts"
+    },
+    {
+      "title": "PubSub.take, takeUpTo and takeAll lose messages when interrupted between removing and returning them",
+      "module": "PubSub",
+      "repro": "repros/bugs/concurrency-pubsub-take-loses-message.ts"
+    },
+    {
+      "title": "PubSub.end can deliver the final message before a message that was published earlier",
+      "module": "PubSub",
+      "repro": "repros/bugs/concurrency-pubsub-end-overtakes.ts"
+    },
+    {
+      "title": "PubSub.shutdown lets a suspended publisher succeed with true, and nobody receives its message",
+      "module": "PubSub",
+      "repro": "repros/bugs/concurrency-pubsub-shutdown-publisher-succeeds.ts"
+    },
+    {
+      "title": "publishAll on a sliding PubSub drops a message while there is room for it",
+      "module": "PubSub",
+      "repro": "repros/bugs/concurrency-pubsub-sliding-drops-with-room.ts"
+    },
+    {
+      "title": "A Semaphore waiter that fits in the free permits stays asleep after a larger waiter yields and loses its permits",
+      "module": "Semaphore",
+      "repro": "repros/bugs/concurrency-semaphore-waiter-sleeps-beside-permit.ts"
+    }
+  ],
   "gaps": [
     {
       "title": "Each initial state of an uninitialised `let` runs the whole program again, about 0.4 s with Effect imported",
