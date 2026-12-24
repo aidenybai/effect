@@ -29,23 +29,24 @@ export const ask = (input: Input) => {
 
 /** Both matchers as functions of an input, with 0 for none. */
 const typeMatcher = (input: Input): number => {
-  let matcher: Match.Matcher<number, any, any, number, never> = Match.type<number>() as never
+  let matcher: any = Match.type<number>()
   cases.forEach(({ guard, isWhen }, i) => {
-    const accepts = (n: number) => guard.some((m) => m === n)
-    const handler = (n: number) => {
+    const accepts: any = (n: number) => guard.some((m) => m === n)
+    const handler: any = (n: number) => {
       check(n === input, "a handler gets the input")
       return i + 1
     }
-    matcher = isWhen ? Match.when(accepts, handler)(matcher) as never : Match.not(accepts, handler)(matcher) as never
+    matcher = isWhen ? matcher.pipe(Match.when(accepts, handler)) : matcher.pipe(Match.not(accepts, handler))
   })
-  const result = Match.result(matcher)(input)
-  const taken = Match.orElse(() => 0)(matcher)(input)
-  check(Option.getOrElse(Match.option(matcher)(input), () => 0) === taken, "option")
+  const result: Result.Result<number, number> = matcher.pipe(Match.result)(input)
+  const taken: number = matcher.pipe(Match.orElse(() => 0))(input)
+  const option: Option.Option<number> = matcher.pipe(Match.option)(input)
+  check(Option.getOrElse(option, () => 0) === taken, "option")
   check(Result.isResult(result) && Result.getOrElse(result, () => 0) === taken, "result")
   check(!Result.isFailure(result) || result.failure === input, "result fails with the input")
   let exhausted = 0
   try {
-    exhausted = Match.exhaustive(matcher as never as Match.Matcher<number, any, never, number, never>)(input)
+    exhausted = matcher.pipe(Match.exhaustive)(input)
   } catch {
     check(taken === 0, "exhaustive throws only without a case")
   }
@@ -57,14 +58,14 @@ const valueMatcher = (input: Input): number => {
   let calls = 0
   let matcher: any = Match.value<number>(input)
   cases.forEach(({ guard, isWhen }, i) => {
-    const accepts = (n: number) => guard.some((m) => m === n)
-    const handler = () => {
+    const accepts: any = (n: number) => guard.some((m) => m === n)
+    const handler: any = () => {
       calls++
       return i + 1
     }
-    matcher = isWhen ? Match.when(accepts, handler)(matcher) : Match.not(accepts, handler)(matcher)
+    matcher = isWhen ? matcher.pipe(Match.when(accepts, handler)) : matcher.pipe(Match.not(accepts, handler))
   })
-  const taken: number = Match.orElse(() => 0)(matcher) as never
+  const taken: number = matcher.pipe(Match.orElse(() => 0))
   check(calls === (taken === 0 ? 0 : 1), "one handler is called, once")
   return taken
 }

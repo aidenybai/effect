@@ -30,10 +30,7 @@ const patterns = () => {
       check(accepts({ a: pattern }, { a: input, b: 1 }) === isSame, "in a property")
       check(accepts([pattern], [input, 1]) === isSame, "in an element")
       check(accepts([1, { a: [pattern] }], [1, { a: [input] }]) === isSame, "deep inside")
-      const accepted = Match.value<unknown>(input).pipe(
-        Match.not(pattern as any, () => false),
-        Match.orElse(() => true)
-      )
+      const accepted = Match.type<any>().pipe(Match.not(pattern as any, () => false), Match.orElse(() => true))(input)
       check(accepted === isSame, "not is the opposite")
     }
   }
@@ -58,11 +55,12 @@ const combinations = (n: number) => {
   check(or(n) === (two(n) || three(n)), "whenOr")
   check(and(n) === (two(n) && three(n)), "whenAnd")
   const literals = Match.type<number>().pipe(Match.whenOr(1, 2, 3, () => true), Match.orElse(() => false))
-  check(literals(n) === Match.is(1, 2, 3)(n), "whenOr of literals is Match.is")
+  const is = Match.type<number>().pipe(Match.when(Match.is(1, 2, 3), () => true), Match.orElse(() => false))
+  check(literals(n) === is(n) && is(n) === (n >= 1 && n <= 3), "whenOr of literals is Match.is")
 }
 
 const refinements = () => {
-  const examples: ReadonlyArray<readonly [(u: any) => boolean, (u: unknown) => boolean]> = [
+  const examples: ReadonlyArray<readonly [any, (u: unknown) => boolean]> = [
     [Match.string, (u) => typeof u === "string"],
     [Match.number, (u) => typeof u === "number"],
     [Match.boolean, (u) => typeof u === "boolean"],
@@ -192,10 +190,8 @@ const calls = () => {
   // A matcher is a value: adding a case makes another one
   const base = Match.type<number>().pipe(Match.when(1, () => "one"))
   const extended = base.pipe(Match.when(2, () => "two"))
-  check(
-    Match.orElse(() => "none")(base)(2) === "none" && Match.orElse(() => "none")(extended)(2) === "two",
-    "both stay"
-  )
+  check(base.pipe(Match.orElse(() => "none"))(2) === "none", "the first stays")
+  check(extended.pipe(Match.orElse(() => "none"))(2) === "two", "the second has both")
   const typed = Match.type<number>().pipe(Match.withReturnType<string>(), Match.when(1, () => "one"), Match.option)
   check(Option.getOrThrow(typed(1)) === "one", "withReturnType changes nothing")
 }
