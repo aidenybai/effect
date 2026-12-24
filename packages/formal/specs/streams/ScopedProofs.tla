@@ -25,9 +25,25 @@ THEOREM Inductive == Spec => []Inv
       <4>4. CASE CloseOuter
         BY <4>1, <4>2, <4>4 DEF CloseOuter, TypeOK, Nested, OneAtATime, InOrder
       <4>5. ASSUME NEW i \in Ids, OpenInner(i) PROVE (TypeOK /\ Nested /\ OneAtATime /\ InOrder)'
-        <5>1. \A j \in Ids : j /= i => inner[j] /= "open"
-          BY <4>5 DEF OpenInner, InOrder, Ids
-        <5> QED BY <4>1, <4>2, <4>5, <5>1 DEF OpenInner, TypeOK, Nested, OneAtATime, InOrder
+        <5>1. /\ inner[i] = "new" /\ outer = "open" /\ inner' = [inner EXCEPT ![i] = "open"]
+              /\ \A j \in 1..(i - 1) : inner[j] = "closed"
+              /\ UNCHANGED <<outer, pulled, failed>>
+          BY <4>5 DEF OpenInner
+        <5>2. ASSUME NEW j \in Ids PROVE (j < i => inner[j] = "closed") /\ (j > i => inner[j] = "new")
+          <6>1. CASE j < i
+            BY <5>1, <6>1 DEF Ids
+          <6>2. CASE j > i
+            BY <5>1, <6>2 DEF InOrder, Ids
+          <6> QED BY <6>1, <6>2 DEF Ids
+        <5>3. inner' \in [Ids -> States] /\ \A j \in Ids : inner'[j] = IF j = i THEN "open" ELSE inner[j]
+          BY <5>1 DEF TypeOK
+        <5>4. TypeOK' /\ Nested'
+          BY <4>1, <4>2, <5>1, <5>3 DEF TypeOK, Nested
+        <5>5. OneAtATime'
+          BY <5>2, <5>3 DEF OneAtATime, Ids
+        <5>6. InOrder'
+          BY <5>2, <5>3 DEF InOrder, Ids
+        <5> QED BY <5>4, <5>5, <5>6
       <4>6. ASSUME NEW i \in Ids, Pull(i) PROVE (TypeOK /\ Nested /\ OneAtATime /\ InOrder)'
         BY <4>1, <4>2, <4>6 DEF Pull, TypeOK, Nested, OneAtATime, InOrder
       <4>7. ASSUME NEW i \in Ids, CloseInner(i) PROVE (TypeOK /\ Nested /\ OneAtATime /\ InOrder)'
