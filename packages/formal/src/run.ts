@@ -91,8 +91,11 @@ const countStates = (text: string) => {
   return { generated: parse(counts?.[1]), states: parse(counts?.[2]) }
 }
 
-const getError = (text: string): string =>
-  text.split("\n").filter((line) => !/^(Parsing|Semantic|Linting|Progress)/.test(line)).slice(-60).join("\n")
+// A long counterexample would push the error itself out of the last lines.
+const getError = (text: string): string => {
+  const lines = text.split("\n").filter((line) => !/^(Parsing|Semantic|Linting|Progress)/.test(line))
+  return [...lines.slice(0, -60).filter((line) => line.startsWith("Error:")), ...lines.slice(-60)].join("\n")
+}
 
 const scratch = () => fs.mkdtempSync(path.join(os.tmpdir(), "formal-"))
 
