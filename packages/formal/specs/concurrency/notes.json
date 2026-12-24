@@ -2,10 +2,12 @@
   "modules": {
     "Semaphore": {
       "specs": [
-        "Semaphore"
+        "Semaphore",
+        "SemaphoreRequests",
+        "SemaphoreFibers"
       ],
-      "shown": "Never more holders than permits, for any number of fibers; every permit comes back after success and interruption; no waiter starves",
-      "notShown": "`resize`, and takes of more than one permit"
+      "shown": "For any size and requests of any number of permits: the counter is exactly what the holders hold (less what `releaseAll` forgave), only a `resize` brings it above the size, and a waiting request that fits has a wake-up coming. Requests are served in order, except that smaller ones overtake one that doesn't fit. The source refines this for `take`, `takeIfAvailable`, `release`, `releaseAll`, `resize` and interruption. `withPermits`, `withPermitsIfAvailable` and `takeScoped` return every permit, also with one yield and one interruption",
+      "notShown": "A `takeIfAvailable` between the wake-up of a waiter and its next step (a bug comes from there). A plain `take` that is interrupted after it acquired keeps its permits, and the docs leave the release to the caller. That a waiting request that fits is served is model-checked, not proved without bounds"
     },
     "Queue": {
       "specs": [
