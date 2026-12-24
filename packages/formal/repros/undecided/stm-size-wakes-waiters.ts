@@ -1,9 +1,8 @@
-// "Commits wake the waiters of refs they write, not refs they read" (the test of that name in Effect.test.ts, with the
-// message "reading a ref should not wake its waiters", and #8452). `TransactionMeta.written` is documented as "true
-// when this transaction has updated that ref".
+// A transaction that only reads refs wakes nobody: "commits wake the waiters of refs they write, not refs they read" (a
+// test in Effect.test.ts, with `TxRef.get`).
 // Here: `TxChunk.size`, `isEmpty` and `isNonEmpty`, and so `TxQueue.size`, `isEmpty` and `isFull`, read with
-// `TxRef.modify`. The journal then has the ref as written, and each of these reads wakes and reruns every transaction
-// that waits for it. `TxChunk.get` doesn't.
+// `TxRef.modify`, which counts as a write. Each of these reads wakes and reruns every transaction that waits for the
+// ref. `TxChunk.get` doesn't. The results are right; no doc says that these functions only read.
 import * as Effect from "effect/Effect"
 import * as Fiber from "effect/Fiber"
 import * as TxChunk from "effect/TxChunk"
