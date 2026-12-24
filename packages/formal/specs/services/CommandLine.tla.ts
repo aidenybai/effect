@@ -46,6 +46,7 @@ const parsePowerShell = (line: string): ReadonlyArray<string> => {
     check(isQuote(line[i]), `an unquoted character in ${line}`)
     let word = ""
     for (i++; !isQuote(line[i]) || (line[i + 1] !== undefined && isQuote(line[i + 1])); i++) {
+      check(i < line.length, `an open quote in ${line}`)
       if (isQuote(line[i])) i++
       word += line[i]
     }

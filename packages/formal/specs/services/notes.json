@@ -135,10 +135,28 @@
     },
     "rpc/RpcClient": {
       "specs": [
-        "RpcSession"
+        "RpcSession",
+        "RpcStream",
+        "RpcStreamPrograms",
+        "RpcPing",
+        "RpcPingTimes"
       ],
-      "shown": "A call returns the answer to its own request, an interrupt always reaches the server, and a call that isn't interrupted ends (proved for any number of calls, checked on the real client and server for two)",
-      "notShown": "Streams, more than one client, a lost connection"
+      "shown": "A call returns the answer to its own request, an interrupt always reaches the server, and a call that isn't interrupted ends (proved for any number of calls, checked on the real client and server for two). A stream gives every chunk once and in order, and a reader that sees the end has every chunk; the client holds at most its buffer and one chunk. A connection is only given up after a silence of more than the timeout, and a silent one is found within an interval after it.",
+      "notShown": "The retry of a lost connection and the pool of workers. A Defect of one worker ends the requests on all workers of the pool. The ping timeout counts from the start of the connection attempt, so with a short `pingTimeout` a slow connect leaves less time for the first Pong."
+    },
+    "rpc/RpcGroup": {
+      "specs": [
+        "RpcGroup"
+      ],
+      "shown": "A group is a map from tags to requests: `merge` is associative and the last group wins, `omit` and `prefix` keep the other requests, and the annotations of a request win over `annotateRpcs`",
+      "notShown": "`toLayer` and `accessHandler`, which only move contexts"
+    },
+    "rpc/RpcSchema": {
+      "specs": [
+        "RpcGroup"
+      ],
+      "shown": "Stream schemas are recognised and give back their two parts",
+      "notShown": "Nothing else is in the module"
     },
     "rpc/RpcSerialization": {
       "specs": [
@@ -150,10 +168,20 @@
     },
     "rpc/RpcServer": {
       "specs": [
-        "RpcSession"
+        "RpcSession",
+        "RpcStream",
+        "RpcStreamPrograms",
+        "RpcServerClients"
       ],
-      "shown": "Each request runs its handler once and gets an exit, also when it is interrupted while it waits for the concurrency limit; an interrupt stops the handler",
-      "notShown": "A late interrupt gets a second exit, which the client drops"
+      "shown": "Each request runs its handler once and gets an exit, also when it is interrupted while it waits for the concurrency limit; an interrupt stops the handler. The server sends one chunk at a time to a client that acknowledges, and releases the stream when its reader goes away. A client that disconnects loses its handlers and no other client does, a client that sent Eof hears the end once after its last exit, and closing the server ends every handler and then finishes.",
+      "notShown": "A late interrupt gets a second exit, which the client drops. The protocols for sockets, HTTP and stdio are only covered through their shared parts."
+    },
+    "rpc/Utils": {
+      "specs": [
+        "RpcProtocolBuffer"
+      ],
+      "shown": "Messages that come before the receive loop starts are kept, and arrive once and in order through stops and restarts of the loop",
+      "notShown": "A handler that waits: `withRun` replays the whole buffer again when the first loop is interrupted during the replay, and `withRunClient` lets a new message overtake the buffered ones. Its only user has no messages at that point."
     },
     "sql/Migrator": {
       "specs": [
@@ -224,6 +252,13 @@
     }
   },
   "blocked": {
+    "rpc/OpenRpc": "Turns schemas into an OpenRPC document, which has no state and no inverse to compare with",
+    "rpc/Rpc": "Builds descriptions of requests from schemas; the session specs run them",
+    "rpc/RpcClientError": "Builds descriptions of requests from schemas; the session specs run them",
+    "rpc/RpcMessage": "Builds descriptions of requests from schemas; the session specs run them",
+    "rpc/RpcMiddleware": "Services and types only; the server applies them",
+    "rpc/RpcTest": "Connects the client and the server that RpcSession checks",
+    "rpc/RpcWorker": "Sends one value that a schema encodes; the rest is in RpcClient",
     "sql/MigratorFileSystem": "It reads migrations from a directory with a dynamic import, and gives them to Migrator, which is covered"
   },
   "bugs": [
