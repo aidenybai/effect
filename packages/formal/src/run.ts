@@ -91,11 +91,10 @@ const countStates = (text: string) => {
   return { generated: parse(counts?.[1]), states: parse(counts?.[2]) }
 }
 
+/** The last lines, after the errors above them: a long trace would hide which property is violated. */
 const getError = (text: string): string => {
   const lines = text.split("\n").filter((line) => !/^(Parsing|Semantic|Linting|Progress)/.test(line))
-  // The error comes before its trace, which can be longer than what we keep.
-  const error = lines.slice(0, -60).find((line) => line.startsWith("Error: "))
-  return [...error === undefined ? [] : [error], ...lines.slice(-60)].join("\n")
+  return [...lines.slice(0, -60).filter((line) => line.startsWith("Error:")), ...lines.slice(-60)].join("\n")
 }
 
 const scratch = () => fs.mkdtempSync(path.join(os.tmpdir(), "formal-"))
@@ -115,7 +114,6 @@ const checkModel = async (file: string, command: "tla" | "java"): Promise<Partia
       module,
       "-config",
       config,
-      "-noGenerateSpecTE",
       "-metadir",
       metadata
     ], directory)

@@ -1,0 +1,6 @@
+.tlacache
+.tla-proofs
+.results
+.mutants
+states
+*_TTrace_*
