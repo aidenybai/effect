@@ -1,0 +1,61 @@
+name: Formal
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/formal.yml
+      - packages/effect/src/**
+      - packages/formal/**
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  areas:
+    name: List areas
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 5
+    outputs:
+      names: ${{ steps.list.outputs.names }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - id: list
+        working-directory: packages/formal/specs
+        run: echo "names=$(printf '%s\n' */ | jq -Rnc '[inputs | rtrimstr("/")]')" >> "$GITHUB_OUTPUT"
+
+  check:
+    name: Formal (${{ matrix.area }})
+    needs: areas
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    # The planted bugs and the reference tools take about four times as long as the checks.
+    timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && 180 || 45 }}
+    strategy:
+      fail-fast: false
+      matrix:
+        area: ${{ fromJSON(needs.areas.outputs.names) }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Install dependencies
+        uses: ./.github/actions/setup
+      - name: Check
+        working-directory: packages/formal
+        env:
+          AREA: ${{ matrix.area }}
+          MODES: ${{ github.event_name == 'workflow_dispatch' && 'prove model code mutants reference' || 'prove model code' }}
+        run: |
+          environment="$(bash scripts/setup.sh)"
+          eval "$environment"
+          read -ra modes <<< "$MODES"
+          node src/run.ts "${modes[@]}" "specs/$AREA/"
