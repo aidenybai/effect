@@ -185,13 +185,17 @@ THEOREM Liveness ==
       BY <2>1, <3>1
     <3> QED BY <1>1, <3>2, PTL DEF Spec
   <2>3. ASSUME NEW n, n \in Nat PROVE Reaches(n) => Reaches(n + 1)
-    <3>1. n + 1 \in Nat /\ n + 1 - 1 = n /\ n + 1 > 0
-      BY <2>3
-    <3>2. /\ Inv /\ Near(T, n + 1) /\ [Next]_vars => Near(T, n + 1)' \/ isDone' \/ Near(T, n)'
+    <3>1. /\ Inv /\ Near(T, n + 1) /\ [Next]_vars => Near(T, n + 1)' \/ isDone' \/ Near(T, n)'
           /\ Inv /\ Near(T, n + 1) /\ <<Next>>_vars => isDone' \/ Near(T, n)'
           /\ Inv /\ Near(T, n + 1) => ENABLED <<Next>>_vars
-      BY <2>1, <3>1
-    <3> QED BY <1>1, <3>2, PTL DEF Spec
+      <4>1. PICK k \in Nat : k = n + 1 /\ k > 0 /\ k - 1 = n
+        BY <2>3
+      <4>2. /\ Inv /\ Near(T, k) /\ [Next]_vars => Near(T, k)' \/ isDone' \/ Near(T, k - 1)'
+            /\ Inv /\ Near(T, k) /\ <<Next>>_vars => isDone' \/ Near(T, k - 1)'
+            /\ Inv /\ Near(T, k) => ENABLED <<Next>>_vars
+        BY <2>1
+      <4> QED BY <4>1, <4>2
+    <3> QED BY <1>1, <3>1, PTL DEF Spec
   <2> HIDE DEF Reaches
   <2> QED BY <2>2, <2>3, NatInduction, Isa
 <1>3. Reaches(2 * T + 1)
