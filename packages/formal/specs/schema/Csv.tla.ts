@@ -1,5 +1,5 @@
 // @heap 10000
-// @mutant encoding/Csv.ts :: this.skipLF = c === CR => this.skipLF = false
+// @mutant encoding/Csv.ts :: if (this.skipLF) { => if (false) {
 // @mutant encoding/Csv.ts :: this.size += length - start => this.size = length - start
 // @mutant encoding/Csv.ts :: field === "" ? text.slice(i, j) : field + text.slice(i, j) => text.slice(i, j)
 import * as Csv from "effect/encoding/Csv"

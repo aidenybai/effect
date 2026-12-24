@@ -13,6 +13,12 @@ export const decodeIsSplitInvariant = (a: Piece, b: Piece, c: Piece) => {
   check(isSplitInvariant(() => Sse.decode(), a + b + c), "a split changes the events")
 }
 
+export const skipsOneByteOrderMark = (a: Piece, b: Piece) => {
+  const text = JSON.stringify(run(Sse.decode(), [a + b]))
+  const marked = JSON.stringify(run(Sse.decode(), ["\uFEFF" + a + b]))
+  check(a === "\uFEFF" || text === marked, "a byte order mark changes the events")
+}
+
 type Data = "" | "a" | " a" | "a\nb" | "\n" | "id: 1" | ":"
 type Name = "message" | "x" | " x"
 type Id = undefined | "" | "1" | " 1"
