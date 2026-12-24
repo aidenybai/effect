@@ -15,7 +15,7 @@ const duration = 2
 
 const world = new World()
 let strategy: "none" | "enforce" | "shape" = "none"
-let dropped = 0
+let dropped: Array<readonly [number, number]> = []
 let last = 0
 let credit = units * duration
 let total = 0
@@ -50,14 +50,14 @@ export const start = (which: "enforce" | "shape") => {
 }
 
 export const arrive = (delay: 0 | 1 | 3, cost: 1 | 2 | 3) => {
-  if (queue === undefined || log.length + dropped === 3) return
+  if (queue === undefined || log.length + dropped.length === 3) return
   world.now += delay
   const at = world.now
   const before = log.length
   Queue.offerUnsafe(queue, cost)
   settle()
   if (log.length === before) {
-    dropped++
+    dropped = [...dropped, [at, cost]]
     return
   }
   credit = Math.min(credit + units * (at - last), (units + burst) * duration) - cost * duration

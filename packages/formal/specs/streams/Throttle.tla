@@ -21,7 +21,7 @@ VARIABLES
   credit,     (* the credit behind that element                            *)
   total,      (* the cost of all elements emitted                          *)
   log,        (* for each of them, its time and the total in front of it   *)
-  dropped     (* the number of the others                                  *)
+  dropped     (* the time and the cost of the others                       *)
 
 vars == <<strategy, last, credit, total, log, dropped>>
 
@@ -31,7 +31,7 @@ Init ==
   /\ credit = Units * Duration
   /\ total = 0
   /\ log = <<>>
-  /\ dropped = 0
+  /\ dropped = <<>>
 
 Start ==
   /\ strategy = "none"
@@ -56,7 +56,7 @@ Enforce(t, c) ==
   /\ strategy = "enforce"
   /\ IF c * Duration <= Available(t)
      THEN Emit(t, c, t)
-     ELSE dropped' = dropped + 1 /\ UNCHANGED <<strategy, last, credit, total, log>>
+     ELSE dropped' = Append(dropped, <<t, c>>) /\ UNCHANGED <<strategy, last, credit, total, log>>
 
 (* It waits for the moment at which the bucket can pay for it.  One that   *)
 (* costs more than a full bucket can't keep any limit.                     *)
@@ -87,7 +87,7 @@ TypeOK ==
   /\ credit \in Int
   /\ total \in Nat
   /\ log \in Seq(Nat \X Nat)
-  /\ dropped \in Nat
+  /\ dropped \in Seq(Nat \X Nat)
 
 Budget == \A i \in 1..Len(log) :
   (total - log[i][2]) * Duration + credit <= Max * Duration + Units * (last - log[i][1])
@@ -106,5 +106,5 @@ Inv == TypeOK /\ Budget /\ Paid /\ Totals
 Bandwidth == \A i \in 1..Len(log) :
   (total - log[i][2]) * Duration <= Max * Duration + Units * (log[Len(log)][1] - log[i][1])
 
-Bound == Len(log) + dropped < 4
+Bound == Len(log) + Len(dropped) < 4
 ===============================================================================

@@ -38,7 +38,9 @@ LEMMA EmitKeeps ==
       /\ Available(t) <= credit + Units * (t - last)
   BY <1>1, <1>2 DEF Available
 <1>4. TypeOK'
-  BY <1>1, <1>2, <1>3 DEF Inv, TypeOK
+  <2>1. strategy' = strategy /\ dropped' = dropped
+    BY DEF Emit
+  <2> QED BY <1>1, <1>2, <1>3, <2>1 DEF Inv, TypeOK
 <1>5. Totals'
   BY <1>1 DEF Inv, Totals
 <1>6. Paid'
@@ -94,8 +96,9 @@ THEOREM Inductive == Spec => []Inv
   <2>1. CASE Start
     BY <2>1 DEF Start, Inv, TypeOK, Budget, Paid, Totals
   <2>2. ASSUME NEW t \in Nat, NEW c \in Nat, t >= last, Ready(t), Enforce(t, c) PROVE Inv'
-    <3>1. CASE dropped' = dropped + 1 /\ UNCHANGED <<strategy, last, credit, total, log>>
-      BY <3>1 DEF Inv, TypeOK, Budget, Paid, Totals
+    <3>1. CASE /\ dropped' = Append(dropped, <<t, c>>)
+               /\ UNCHANGED <<strategy, last, credit, total, log>>
+      BY <2>2, <3>1 DEF Inv, TypeOK, Budget, Paid, Totals
     <3>2. CASE c * Duration <= Available(t) /\ Emit(t, c, t)
       <4>1. /\ c * Duration \in Int /\ Max * Duration \in Int /\ Max \in Nat
             /\ Units * (t - last) \in Int /\ credit \in Int
