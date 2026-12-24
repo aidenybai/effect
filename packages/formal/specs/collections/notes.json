@@ -81,7 +81,7 @@
         "HashRing"
       ],
       "shown": "An input goes to the closest point of the ring, whatever the order of changes was, also when all points of two nodes have the same hash. An input moves only to a node that grows or from one that shrinks, and shards are balanced. Proved for any number of nodes: an input has exactly one owner, and only the inputs of a changed node move",
-      "notShown": "How evenly random inputs spread, since the docs give no number. Nodes whose weight rounds to no points, see the bug"
+      "notShown": "How evenly random inputs spread, since the docs give no number. Nodes whose weight rounds to no points, see the undecided behaviour"
     },
     "Graph": {
       "specs": [
