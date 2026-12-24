@@ -1,0 +1,17 @@
+{
+  "modules": {},
+  "blocked": {},
+  "bugs": [],
+  "gaps": [
+    {
+      "title": "Under `ASSUME NEW f \\in S`, `tla tlapm` boxes a step for PTL where OCaml tlapm doesn't, so it proves a module that tlapm rejects",
+      "repro": "repros/gaps/stm_new_in_set_ptl.tla",
+      "workaround": "Write `ASSUME NEW f, f \\in S`"
+    },
+    {
+      "title": "`@refines` fails with an unrelated error when the .cfg of the spec gives a constant a string",
+      "repro": "repros/gaps/stm-refines-string-constant.tla.ts",
+      "workaround": "Name the values of the constant with integers"
+    }
+  ]
+}
