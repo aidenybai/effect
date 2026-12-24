@@ -71,6 +71,67 @@
       ],
       "shown": "For any size and order of calls: the list gives its elements in order of their place, each once, no matter how `append`, `prepend`, batches, `take`, `takeN`, `takeNVoid`, `filter` and `clear` mix; the length is right and no bucket is empty. The source refines this bucket by bucket, leaves the caller's arrays alone unless they are given away, and keeps the rest when it compacts a bucket at offset 1024",
       "notShown": "`takeN` can return the very array that was given to `appendAll`, so changing the result changes that array; the docs don't say so"
+    },
+    "SynchronizedRef": {
+      "specs": [
+        "SynchronizedRef",
+        "Refs"
+      ],
+      "shown": "For any number of updates: they run one after the other, each sees the effect of every one before it, nothing changes the value while one runs, and only the successful ones have an effect, once each. The source refines this for `update`, `updateEffect`, `updateSomeEffect` and a failing `modifyEffect` in any order, with one interruption, and every update finishes. Every operation leaves and answers what its name says",
+      "notShown": "The other effectful variants are checked for their result only, without a second fiber. That every update finishes is model-checked, not proved without bounds. An update inside an update of the same ref waits forever"
+    },
+    "SubscriptionRef": {
+      "specs": [
+        "SubscriptionRef",
+        "Refs"
+      ],
+      "shown": "For any number of subscribers and changes: a subscriber gets the value at the moment it comes and then every later one, in order, each once, and one that stays gets each of them in the end. The source refines this for `changes` with a fast and a slow subscriber, `update` and `updateEffect` in any order, and the interruption of a subscriber. Every operation leaves and answers what its name says",
+      "notShown": "Failing or interrupted updates (SynchronizedRef has the same semaphore). A source check has two changes"
+    },
+    "ScopedRef": {
+      "specs": [
+        "ScopedRef"
+      ],
+      "shown": "For any number of generations: while the owner is open the ref holds a live one, only the incoming one is live beside it, a failed `set` keeps the current one, each is released at most once, and each that was replaced or left when the owner closes is released in the end. The source refines this with two `set`s, where one may fail or be interrupted, and the owner closes at any time; a failed acquisition leaves nothing behind",
+      "notShown": "`get` can return a value that a running `set` is releasing. If the finalizer of the old value dies, the ref keeps that value and `set` releases the new one; a test expects this"
+    },
+    "Resource": {
+      "specs": [
+        "Resource"
+      ],
+      "shown": "`auto` and `refresh` refine the same specification as ScopedRef: two refreshes on a timer and one by hand, where one acquisition fails and keeps the old value. After the owner is closed no refresh runs or waits for its time",
+      "notShown": "A first acquisition that fails, whose failure `get` returns until a refresh succeeds"
+    },
+    "Ref": {
+      "specs": [
+        "Refs"
+      ],
+      "shown": "Each operation leaves and answers what its name says, for any value and any function: they are all cases of one `modify`, a `Some` variant that declines changes nothing, and `getAndX` and `xAndGet` agree about the change. The source is checked against this for every operation in both call styles, over all functions on three values",
+      "notShown": "Two fibers at once: every operation is one synchronous step. `set` is typed `void`, but answers the MutableRef inside"
+    },
+    "MutableRef": {
+      "specs": [
+        "Refs",
+        "MutableRef"
+      ],
+      "shown": "The same laws, plus counters, `toggle` and `compareAndSet`, which sets the value exactly when the old one is equal, also for two objects that are equal",
+      "notShown": "Numbers past 2^53, where a counter can't go on"
+    },
+    "Pull": {
+      "specs": [
+        "Pull",
+        "Take"
+      ],
+      "shown": "For a cause of any length: it means the end exactly when it has a `Done` and no failure or defect; then it gives the first leftover, and otherwise every other reason stays, in order. So no failure is hidden by the end. The source is checked for every cause of at most three reasons. `matchEffect` and `catchDone` run exactly one handler",
+      "notShown": "A pull that is interrupted while it waits; Pull adds nothing to the interruption of an effect"
+    },
+    "Take": {
+      "specs": [
+        "Pull",
+        "Take"
+      ],
+      "shown": "A batch becomes a value, a successful exit the end with its leftover, and a failed exit the same failure",
+      "notShown": "A failed exit whose cause already has a `Done`, which the type rules out"
     }
   },
   "blocked": {},
@@ -156,6 +217,11 @@
       "title": "`@refines` can't compare a scalar constant of the `.cfg` with numbers from a set there, once the program imports Effect",
       "repro": "repros/gaps/concurrency-refines-number-constants/model.tla.ts",
       "workaround": "Define `None == 0` in the module"
+    },
+    {
+      "title": "In a program with a top-level `let`, an action or law that throws passes without a word, so `check` in it shows nothing",
+      "repro": "repros/gaps/concurrency-throwing-action.tla.ts",
+      "workaround": "Catch the error into a `let` and export an invariant that says there is none, as in `Refs.tla.ts`"
     }
   ]
 }
