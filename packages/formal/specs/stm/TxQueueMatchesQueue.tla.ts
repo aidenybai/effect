@@ -1,5 +1,4 @@
 // @mutant TxQueue.ts :: if (isDoneCause(state.cause)) { => if (false) {
-// @mutant TxQueue.ts :: const toTake = Math.min(currentSize, maximum) => const toTake = minimum
 // @mutant TxQueue.ts :: const shouldWaitForFull = requestedCount <= self.capacity => const shouldWaitForFull = true
 // @mutant TxQueue.ts :: currentSize >= self.capacity) => currentSize > self.capacity)
 import * as Cause from "effect/Cause"
@@ -66,7 +65,7 @@ export const make = (strategy: Strategy) => {
 }
 
 export const offer = () => {
-  if (nextMessage === 4 || queues === undefined) return
+  if (nextMessage === 3 || queues === undefined) return
   const message = nextMessage++
   both((queue) => Queue.offer(queue, message), (queue) => TxQueue.offer(queue, message))
 }

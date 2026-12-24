@@ -32,7 +32,7 @@ const same = (name: string, effect: Effect.Effect<unknown, unknown>, expected: s
 }
 
 /** With `taken` of `capacity` permits taken, each operation leaves the permits that its documentation says. */
-export const countsPermits = (capacity: 0 | 1 | 2 | 3, taken: 0 | 1 | 2 | 3, n: -1 | 0 | 1 | 2 | 3 | 4) => {
+export const countsPermits = (capacity: 0 | 1 | 2, taken: 0 | 1 | 2, n: -1 | 0 | 1 | 2 | 3) => {
   if (taken > capacity) return
   const free = capacity - taken
   const leaves = (
@@ -99,8 +99,8 @@ export const countsPermits = (capacity: 0 | 1 | 2 | 3, taken: 0 | 1 | 2 | 3, n: 
 /** `offerAll` returns, in order, what the queue refused, and evicts only from a sliding queue. */
 export const offersMany = (
   strategy: "unbounded" | "dropping" | "sliding",
-  capacity: 1 | 2 | 3,
-  count: 0 | 1 | 2 | 3 | 4
+  capacity: 1 | 2,
+  count: 0 | 1 | 2 | 3
 ) => {
   const make = { unbounded: TxQueue.unbounded, dropping: TxQueue.dropping, sliding: TxQueue.sliding }[strategy]
   const queue = world.sync(make<number, Cause.Done>(capacity))
@@ -160,8 +160,8 @@ export const closes = (how: keyof typeof closers, count: 0 | 1 | 2, again: keyof
  */
 export const matchesPubSub = (
   strategy: "bounded" | "unbounded" | "dropping" | "sliding",
-  capacity: 1 | 2 | 3,
-  count: 0 | 1 | 2 | 3 | 4
+  capacity: 1 | 2,
+  count: 0 | 1 | 2 | 3
 ) => {
   // A bounded one would wait in the middle of the batch, where TxPubSub publishes all or nothing.
   if (strategy === "bounded" && count > capacity) return

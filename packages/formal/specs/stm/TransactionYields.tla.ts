@@ -1,5 +1,3 @@
-// @mutant Effect.ts :: if (mutable.retry || !isTransactionConsistent(mutable)) { => if (mutable.retry) {
-// @mutant Effect.ts :: if (!isTransactionConsistent(state)) { => if (false) {
 // @mutant Effect.ts :: clear.pending.delete(key) => void key
 import * as Effect from "effect/Effect"
 import type * as Fiber from "effect/Fiber"

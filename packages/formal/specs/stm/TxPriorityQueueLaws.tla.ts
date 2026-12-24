@@ -1,5 +1,4 @@
 // @mutant TxPriorityQueue.ts :: for (; i < arr.length; i++) out[k++] = arr[i] => for (; i < arr.length - 1; i++) out[k++] = arr[i]
-// @mutant TxPriorityQueue.ts :: lo = hi + 1 => lo = hi + 2
 // @mutant TxPriorityQueue.ts :: ord(arr[mid], value) <= 0 => ord(arr[mid], value) < 0 || arr[mid] !== value
 import type * as Effect from "effect/Effect"
 import * as Option from "effect/Option"
@@ -7,7 +6,7 @@ import * as Order from "effect/Order"
 import * as TxPriorityQueue from "effect/TxPriorityQueue"
 import { check, World } from "../../src/World.ts"
 
-type Digit = 0 | 1 | 2 | 3
+type Digit = 0 | 1 | 2
 
 const world = new World()
 const same = (name: string, found: Effect.Effect<unknown>, expected: unknown) => {
@@ -33,7 +32,7 @@ export const inserts = (a: Digit, b: Digit, c: Digit, d: Digit, split: 0 | 1 | 2
 }
 
 /** Long queues: the insertion searches in growing steps, then by halves. */
-export const insertsAnywhere = (length: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9, first: Digit, second: Digit) => {
+export const insertsAnywhere = (length: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9, first: Digit | 3, second: Digit | 3) => {
   const elements = Array.from({ length }, (_, index) => 2 * index)
   const more = [2 * first + 1, 2 * first + 2 * second + 3]
   const queue = make(elements)

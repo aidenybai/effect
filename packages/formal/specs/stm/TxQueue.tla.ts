@@ -70,7 +70,9 @@ export const take = () => {
   })
 }
 
+/** `fail` doesn't look at the strategy, so one of them is enough for it. */
 export const close = (how: "end" | "fail") => {
+  if (how === "fail" && strategy !== "bounded") return
   if (strategy === "none" || closer !== undefined) return
   closer = how
   const wasOpen = getState() === "Open"

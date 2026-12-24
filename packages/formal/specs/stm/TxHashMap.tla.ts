@@ -83,6 +83,7 @@ const operations = {
 /** Applies an operation to both maps, first in a transaction that fails: that one leaves the map as it is. */
 export const apply = (operation: keyof typeof operations, name: Name, value: 0 | 1) => {
   const [onPlain, onTx] = operations[operation]
+  if (value === 1 && onPlain.length < 3) return // It doesn't use the value.
   const before = tx.ref.value
   const failed = world.syncExit(Effect.tx(Effect.andThen(onTx(tx, new Key(name), value), Effect.fail("no"))))
   check(Exit.isFailure(failed) && tx.ref.value === before && Equal.equals(before, plain), "a failure changes nothing")

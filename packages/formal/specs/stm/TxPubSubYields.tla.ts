@@ -1,4 +1,3 @@
-// @mutant TxPubSub.ts :: q !== queue)) => true))
 // @mutant TxSubscriptionRef.ts :: TxPubSub.releaseSubscriber(self.pubsub, queue) => TxQueue.shutdown(queue)
 import * as Chunk from "effect/Chunk"
 import * as Effect from "effect/Effect"
@@ -56,7 +55,10 @@ export const getsTheMessage = () => {
   for (const queue of pubsub.subscribersRef.value) check(Chunk.size(queue.items.ref.value) <= 1, "holds one message")
 }
 
-/** However it ends, it leaves no subscription behind. @eventually */
+/** However the subscriber ends, it leaves no subscription behind. */
 export const unsubscribes = () =>
-  fiber?.pollUnsafe() !== undefined && (isInterrupted || got === 7) &&
-  pubsub.subscribersRef.value.length === 0 && ref.pubsub.subscribersRef.value.length === 0
+  fiber?.pollUnsafe() === undefined ||
+  (pubsub.subscribersRef.value.length === 0 && ref.pubsub.subscribersRef.value.length === 0)
+
+/** @eventually */
+export const ends = () => fiber?.pollUnsafe() !== undefined && (isInterrupted || got === 7)

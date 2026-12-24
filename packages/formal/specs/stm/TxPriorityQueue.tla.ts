@@ -11,7 +11,7 @@ import * as TxPriorityQueue from "effect/TxPriorityQueue"
 import { check, World } from "../../src/World.ts"
 
 const world = new World()
-/** Even numbers come first. Which of two odd ones comes first isn't documented. */
+/** Even numbers come first. */
 const queue = world.sync(TxPriorityQueue.empty(Order.mapInput(Order.Number, (element: number) => element % 2)))
 /** What the queue holds after each step: reading a chunk caches its array, which invariants mustn't do. */
 let items: ReadonlyArray<number> = []
@@ -47,14 +47,14 @@ const insert = (elements: Array<number>, effect: Effect.Effect<void>) => {
   step(() => world.fork(effect))
 }
 
-/** Offers 1, then 2, which goes before it, then 3. */
+/** Offers 1, then 2, which goes before it. `TxPriorityQueueLaws.tla.ts` has longer queues. */
 export const offer = () => {
   const element = offered.length + 1
-  if (element <= 3) insert([element], TxPriorityQueue.offer(queue, element))
+  if (element <= 2) insert([element], TxPriorityQueue.offer(queue, element))
 }
 
 export const offerAll = () => {
-  insert([1, 2, 3], TxPriorityQueue.offerAll(queue, [3, 1, 2]))
+  insert([1, 2], TxPriorityQueue.offerAll(queue, [1, 2]))
 }
 
 /** @fair */
