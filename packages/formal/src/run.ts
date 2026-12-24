@@ -217,7 +217,7 @@ const checkMutant = async (file: string, mutant: string): Promise<Partial<Result
   const result = await checkCode(file, target)
   fs.rmSync(directory, { recursive: true, force: true })
   // Only a violated property counts. A mutant that doesn't compile proves nothing.
-  const isKilled = !result.ok && /is violated|was violated|Assert evaluated to FALSE|Deadlock reached/.test(
+  const isKilled = !result.ok && /(is|was|were) violated|Assert evaluated to FALSE|Deadlock reached/.test(
     result.detail ?? ""
   )
   return {
