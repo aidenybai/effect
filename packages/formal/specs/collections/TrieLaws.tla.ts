@@ -1,4 +1,4 @@
-// @mutant internal/trie.ts :: Equal.equals(itemSelf[0], itemThat[0]) && Equal.equals(itemSelf[1], itemThat[1]) => Equal.equals(itemSelf[0], itemThat[0])
+// @mutant internal/trie.ts :: Result.isSuccess(result) ? insert(trie, key, result.success) : trie => Result.isSuccess(result) ? insert(trie, key, value as any) : trie
 // @mutant internal/trie.ts :: Option.isSome(option) ? insert(trie, key, option.value) : trie => Option.isSome(option) ? insert(trie, key, option.value) : empty()
 import * as Equal from "effect/Equal"
 import * as Hash from "effect/Hash"
