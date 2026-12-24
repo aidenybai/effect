@@ -1,5 +1,5 @@
 /**
- * A UTF-8 `TextDecoder` in plain TypeScript. tla-ts can't run the one of the
+ * A UTF-8 `TextDecoder` and `TextEncoder` in plain TypeScript. tla-ts can't run those of the
  * host, see `repros/gaps/schema-text-decoder.tla.ts`. Import this file before
  * the module that decodes.
  *
@@ -84,3 +84,49 @@ class Utf8Decoder {
 }
 
 ;(globalThis as any).TextDecoder = Utf8Decoder
+
+/** The bytes of the first code point of `text` from `index` on. A lone surrogate becomes U+FFFD. */
+const encodeAt = (text: string, index: number): ReadonlyArray<number> => {
+  const codePoint = text.codePointAt(index)!
+  if (codePoint < 0x80) return [codePoint]
+  if (codePoint < 0x800) return [0xc0 | (codePoint >> 6), 0x80 | (codePoint & 0x3f)]
+  if (codePoint >= 0xd800 && codePoint <= 0xdfff) return [0xef, 0xbf, 0xbd]
+  if (codePoint < 0x10000) {
+    return [0xe0 | (codePoint >> 12), 0x80 | ((codePoint >> 6) & 0x3f), 0x80 | (codePoint & 0x3f)]
+  }
+  return [
+    0xf0 | (codePoint >> 18),
+    0x80 | ((codePoint >> 12) & 0x3f),
+    0x80 | ((codePoint >> 6) & 0x3f),
+    0x80 | (codePoint & 0x3f)
+  ]
+}
+
+class Utf8Encoder {
+  readonly encoding = "utf-8"
+
+  encode(text: string = ""): Uint8Array {
+    const bytes: Array<number> = []
+    for (let index = 0; index < text.length; index++) {
+      const next = encodeAt(text, index)
+      bytes.push(...next)
+      if (next.length === 4) index++
+    }
+    return new Uint8Array(bytes)
+  }
+
+  /** Stops before a code point that doesn't fit. */
+  encodeInto(text: string, target: Uint8Array): { readonly read: number; readonly written: number } {
+    let read = 0
+    let written = 0
+    while (read < text.length) {
+      const next = encodeAt(text, read)
+      if (written + next.length > target.length) break
+      for (const byte of next) target[written++] = byte
+      read += next.length === 4 ? 2 : 1
+    }
+    return { read, written }
+  }
+}
+
+globalThis.TextEncoder = Utf8Encoder as any
