@@ -62,7 +62,11 @@ const reads = (self: string) => {
   check(String.trim(String.trim(self)) === String.trim(self), "trim twice is as once")
   for (let i = -1; i <= self.length; i++) {
     const isInside = i >= 0 && i < self.length
-    const read = [String.charAt(self, i), String.charCodeAt(self, i), String.codePointAt(self, i)]
+    const read: ReadonlyArray<Option.Option<unknown>> = [
+      String.charAt(self, i),
+      String.charCodeAt(self, i),
+      String.codePointAt(self, i)
+    ]
     check(read.every((option) => Option.isSome(option) === isInside), `a character at ${i}`)
     check(!isInside || Option.getOrThrow(String.at(self, i)) === self[i], `at ${i}`)
     check(!isInside || Option.getOrThrow(String.charAt(self, i)) === self[i], `charAt ${i}`)
