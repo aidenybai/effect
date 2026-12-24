@@ -1,5 +1,20 @@
 {
   "modules": {
+    "ai/Chat": {
+      "specs": [
+        "ChatHistory",
+        "ChatHistoryThree"
+      ],
+      "shown": "Proved: calls take turns, each is asked with the whole history before it and adds its turn right after, and nothing in the history moves. Checked on the real chat with two `generateText` and one `streamText`, failures and an interrupt, on every schedule: every answer follows its question",
+      "notShown": "A `streamText` that is interrupted while it waits: services-chat-stream-interrupt-waits. Tool rounds, `generateObject` and persistence."
+    },
+    "ai/ResponseIdTracker": {
+      "specs": [
+        "ChatHistory"
+      ],
+      "shown": "In one conversation the response ID and the shorter prompt together say exactly what the full prompt says, also after failures and interrupts",
+      "notShown": "Two conversations that share messages: services-response-id-other-branch"
+    },
     "http/Cookies": {
       "specs": [
         "Cookies",
@@ -483,6 +498,11 @@
       "title": "When a datagram socket fails, a waiting fiber that another one interrupts is resumed in the middle of its cleanup, so its finalizer is cut off",
       "module": "socket/DatagramSocket",
       "repro": "repros/bugs/services-datagram-cleanup-cut.ts"
+    },
+    {
+      "title": "After a chat is forked, the second branch goes on from the response of the first one, so the provider sees the other branch too",
+      "module": "ai/ResponseIdTracker",
+      "repro": "repros/bugs/services-response-id-other-branch.ts"
     }
   ],
   "gaps": [
@@ -537,6 +557,11 @@
       "title": "HEAD doesn't fall back to the GET route when a catch-all route for every method exists",
       "module": "http/HttpRouter",
       "repro": "repros/undecided/services-router-head-catch-all.ts"
+    },
+    {
+      "title": "Interrupting a `streamText` that waits for its turn takes as long as the call before it, and adds a question that was never asked",
+      "module": "ai/Chat",
+      "repro": "repros/undecided/services-chat-stream-interrupt-waits.ts"
     }
   ]
 }
