@@ -13,28 +13,27 @@ import * as TxReentrantLock from "effect/TxReentrantLock"
 import * as TxSemaphore from "effect/TxSemaphore"
 
 /** Counts the interruptions of `make().use` after which `isLost` holds. */
-const countLost = (
+const countLost = Effect.fnUntraced(function*(
   make: Effect.Effect<{
     readonly use: Effect.Effect<unknown>
     readonly isLost: (wasUsed: boolean) => Effect.Effect<boolean>
   }>
-) =>
-  Effect.gen(function*() {
-    let lost = 0
-    // The default budget is 2048 operations, so some of these fibers yield inside `use`.
-    for (let operations = 1980; operations < 2048; operations++) {
-      const { isLost, use } = yield* make
-      const fiber = yield* Effect.forkChild(Effect.gen(function*() {
-        for (let i = 0; i < operations; i++) yield* Effect.sync(() => {})
-        yield* use
-      }))
-      yield* Effect.yieldNow
-      yield* Fiber.interrupt(fiber)
-      const exit = yield* Fiber.await(fiber)
-      if (yield* isLost(exit._tag === "Success")) lost++
-    }
-    return lost
-  })
+) {
+  let lost = 0
+  // The default budget is 2048 operations, so some of these fibers yield inside `use`.
+  for (let operations = 1980; operations < 2048; operations++) {
+    const { isLost, use } = yield* make
+    const fiber = yield* Effect.forkChild(Effect.gen(function*() {
+      for (let i = 0; i < operations; i++) yield* Effect.sync(() => {})
+      yield* use
+    }))
+    yield* Effect.yieldNow
+    yield* Fiber.interrupt(fiber)
+    const exit = yield* Fiber.await(fiber)
+    if (yield* isLost(exit._tag === "Success")) lost++
+  }
+  return lost
+})
 
 const lost = await Effect.runPromise(Effect.all({
   permits: countLost(Effect.gen(function*() {
