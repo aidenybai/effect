@@ -3,6 +3,7 @@
 // @mutant rpc/RpcSerialization.ts :: buffer[nlIndex - 1] === "\r" ? nlIndex - 1 : nlIndex => nlIndex - 1
 // @mutant rpc/RpcSerialization.ts :: if (batch.size === batch.responses.size) { => if (true) {
 // @mutant rpc/RpcSerialization.ts :: ...(response.isNotification ? {} : { id: response.id }), => id: response.id,
+// oxlint-disable-next-line import/no-unassigned-import -- it has to come before the modules that use the globals
 import "./WebGlobals.ts"
 import type { FromClientEncoded, FromServerEncoded } from "effect/rpc/RpcMessage"
 import * as RpcSerialization from "effect/rpc/RpcSerialization"

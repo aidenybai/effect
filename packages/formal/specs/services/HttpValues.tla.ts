@@ -2,6 +2,7 @@
 // @mutant http/Headers.ts :: out[name] = name in out ? `${out[name]}, ${value}` : value => out[name] = value
 // @mutant http/HttpTraceContext.ts :: encodeURIComponent(Str.toWellFormed(value)) => value
 // @mutant http/Headers.ts :: value.replace(/["\\]/g, "\\$&") => value.replace(/["]/g, "\\$&")
+// oxlint-disable-next-line import/no-unassigned-import -- it has to come before the modules that use the globals
 import "./WebGlobals.ts"
 import * as Headers from "effect/http/Headers"
 import * as HttpTraceContext from "effect/http/HttpTraceContext"
@@ -87,7 +88,8 @@ export const traceRoundTrip = (
   version: "00" | "01"
 ) => {
   const span = HttpTraceContext.w3c(Headers.fromInput({ traceparent: `${version}-${traceId}-${spanId}-${flags}` }))
-  const isValid = version === "00" && /^4bf92/.test(traceId) && spanId === "00f067aa0ba902b7" && !/^(1|zz)$/.test(flags)
+  const isValid = version === "00" && traceId.startsWith("4bf92") && spanId === "00f067aa0ba902b7" &&
+    !/^(1|zz)$/.test(flags)
   check(Option.isSome(span) === isValid, `${version}-${traceId}-${spanId}-${flags}`)
   if (Option.isNone(span)) return
   check(span.value.traceId === traceId && span.value.spanId === spanId, "ids")

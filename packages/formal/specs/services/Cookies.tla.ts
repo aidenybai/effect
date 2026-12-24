@@ -2,6 +2,7 @@
 // @mutant http/Cookies.ts :: (requestPath.startsWith(cookiePath) && => (true &&
 // @mutant http/Cookies.ts :: cookiePath(b).length - cookiePath(a).length => 0
 // @mutant http/Cookies.ts :: if (!Object.hasOwn(result, key)) { => if (true) {
+// oxlint-disable-next-line import/no-unassigned-import -- it has to come before the modules that use the globals
 import "./WebGlobals.ts"
 import * as Cookies from "effect/http/Cookies"
 import * as Option from "effect/Option"

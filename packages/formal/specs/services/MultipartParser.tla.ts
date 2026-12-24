@@ -1,6 +1,7 @@
 // @mutant http/MultipartParser/internal/headers.ts :: state.previousChunk = chunk.subarray(start) => state.previousChunk = undefined
 // @mutant http/MultipartParser/internal/multipart.ts :: state.headerSkip = 2 // skip the first \r\n => state.headerSkip = 0
 // @mutant http/MultipartParser/internal/multipart.ts :: constCR, => undefined,
+// oxlint-disable-next-line import/no-unassigned-import -- it has to come before the modules that use the globals
 import "./WebGlobals.ts"
 import * as MultipartParser from "effect/http/MultipartParser"
 import { check } from "../../src/World.ts"
