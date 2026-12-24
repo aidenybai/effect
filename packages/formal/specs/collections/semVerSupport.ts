@@ -1,3 +1,4 @@
+// @effect-diagnostics apiStabilityLeak:off
 import type * as SemVer from "effect/SemVer"
 
 export type Core = readonly [major: number, minor: number, patch: number]
