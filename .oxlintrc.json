@@ -35,6 +35,12 @@
       "effect/no-import-from-barrel-package": "off"
     }
   }, {
+    // An uninitialised `let` of a model starts at every value of its type.
+    "files": ["packages/formal/**/*.tla.ts"],
+    "rules": {
+      "eslint/no-unassigned-vars": "off"
+    }
+  }, {
     "files": ["packages/ai/*/src/Generated.ts"],
     "rules": {
       "eslint/no-control-regex": "off"
