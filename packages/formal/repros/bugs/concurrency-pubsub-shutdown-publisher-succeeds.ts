@@ -19,4 +19,4 @@ const exits = await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
 })))
 
 console.log("suspended publisher:", String(exits[0]), "take after shutdown:", String(exits[1]))
-process.exitCode = Exit.hasInterrupts(exits[0]) ? 0 : 1
+process.exitCode = Exit.isFailure(exits[0]) ? 0 : 1

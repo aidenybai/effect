@@ -6,6 +6,21 @@
       ],
       "shown": "Never more holders than permits, for any number of fibers; every permit comes back after success and interruption; no waiter starves",
       "notShown": "`resize`, and takes of more than one permit"
+    },
+    "Queue": {
+      "specs": [
+        "Queue",
+        "QueueDropping",
+        "QueueSliding",
+        "QueueUnbounded",
+        "QueueZero",
+        "QueueOne",
+        "QueueEnd",
+        "QueueFibers",
+        "QueueWakeup"
+      ],
+      "shown": "For any capacity and strategy: every message is in exactly one place (taken, buffered, pending, or given up), is taken in the order it was offered, and only an interrupted producer, a refusal, a sliding or dropping queue, or a shutdown gives one up; no producer waits beside a free slot; a consumer beside a message has a wake-up coming. The source refines this with every order of offers, takes, batches, end, shutdown, one interruption and one scheduler yield",
+      "notShown": "Fibers that a take resumes and that then offer, interrupt or shut down in the same step (three bugs come from there). `peek`: a waiting `peek` counts as a consumer of a zero-capacity queue, which then buffers one message. That every message is taken in the end is shown for wake-ups, not proved per message. `fail` with an error, `into`, `toPull` and `collect` aren't run"
     }
   },
   "blocked": {},
@@ -56,6 +71,11 @@
       "title": "Each initial state of an uninitialised `let` runs the whole program again, about 0.4 s with Effect imported",
       "repro": "repros/gaps/uninitialised-let.tla.ts",
       "workaround": "Set the values in an action, or use a law with parameters"
+    },
+    {
+      "title": "`@refines` doesn't find the variables or `Spec` that a contract gets from `EXTENDS` or a plain `INSTANCE`",
+      "repro": "repros/gaps/concurrency-refines-extends/model.tla.ts",
+      "workaround": "Declare the variables again, and define `Q == INSTANCE Queue` and `Spec == Q!Spec`"
     }
   ]
 }
