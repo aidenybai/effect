@@ -31,6 +31,13 @@
       "shown": "Names ignore their case, and `get`, `set`, `append`, `remove` and `merge` follow the laws of a keyed list. `formatLink` then `parseLink` gives the same links, whatever the text of a title is.",
       "notShown": "HTTP dates and Retry-After have no spec here."
     },
+    "http/HttpBody": {
+      "specs": [
+        "HttpMessages"
+      ],
+      "shown": "The length and the type of text and JSON bodies are the ones of their bytes",
+      "notShown": "Files, forms and streams"
+    },
     "http/HttpClient": {
       "specs": [
         "HttpClientCall",
@@ -39,12 +46,48 @@
       "shown": "The next attempt starts after the last one ended, `times` bounds the retries for answers and for errors, the caller gets the last answer, an interrupt aborts its request, and a scope aborts all of them when it closes. Redirects are bounded, keep or change the method as the fetch standard says, and never take secrets to another origin.",
       "notShown": "Answers and errors together aren't bounded by `times`: services-retry-transient-times. The rate limiter, the circuit breaker, `Retry-After` and tracing."
     },
+    "http/HttpClientRequest": {
+      "specs": [
+        "HttpMessages"
+      ],
+      "shown": "Paths are joined by one slash and in any order, the headers of a body follow the body, `setHeaders` keeps the other headers, and `basicAuth` reads back",
+      "notShown": "`appendUrl` on a URL that has a query appends to the query. The conversions from and to web requests."
+    },
+    "http/HttpClientResponse": {
+      "specs": [
+        "HttpMessages"
+      ],
+      "shown": "`matchStatus` picks the case of the status, then the one of its class, then `orElse`",
+      "notShown": "Reading of bodies, which the platforms do"
+    },
     "http/HttpEffect": {
       "specs": [
         "HttpEffect"
       ],
       "shown": "A request is answered once, also when it is interrupted, its handler fails or a middleware refuses it; the pre-response handler runs at most once; the scope closes once, after the answer",
       "notShown": "A failing pre-response handler without a middleware is excluded because of services-pre-response-hook-hangs. Bodies that are streams and the web handlers."
+    },
+    "http/HttpMiddleware": {
+      "specs": [
+        "HttpMiddleware"
+      ],
+      "shown": "`xForwardedHeaders` takes the last address that no trusted proxy has, with its own host and protocol, and nothing from a client that isn't trusted; CORS only names allowed origins and keeps `Vary`; an answer is only compressed with an algorithm that the client accepts",
+      "notShown": "The logger, tracing, `rateLimit` and `decompression`"
+    },
+    "http/HttpRouter": {
+      "specs": [
+        "HttpRouter",
+        "RoutePrecedence"
+      ],
+      "shown": "A prefix is transparent: a route under it is found for the same rest of the URL, and its handler sees only the rest; prefixes compose; HEAD falls back to GET; the first global middleware is the outermost",
+      "notShown": "A route for every method takes HEAD before GET: services-router-head-catch-all. `middleware` layers and the schema helpers."
+    },
+    "http/HttpServerResponse": {
+      "specs": [
+        "HttpMessages"
+      ],
+      "shown": "A change keeps the rest of a response and the original",
+      "notShown": "Cookies are in http/Cookies; `toWeb` and streams aren't covered"
     },
     "http/HttpStaticServer": {
       "specs": [
@@ -99,6 +142,27 @@
       ],
       "shown": "`toString` and `URLSearchParams` round trip, and `set`, `append`, `remove`, `getAll`, `getLast` and `toRecord` follow the laws of a keyed list, also for the key `__proto__`.",
       "notShown": "`redactUrl` and nested records. JS.tla leaves the host's URL, URLSearchParams and TextDecoder out, so WebGlobals.ts has small ones, which agree with node's in a random test."
+    },
+    "net/AddressResolver": {
+      "specs": [
+        "HostNames"
+      ],
+      "shown": "A target gives the addresses of its name with its port, and never a link-local address without a scope",
+      "notShown": "Lookups of a scope by name"
+    },
+    "net/Dns": {
+      "specs": [
+        "HostNames"
+      ],
+      "shown": "A lookup gives each address of the asked family once; two addresses have different names for the reverse lookup",
+      "notShown": "`formatRecord`, and the resolvers of the platforms"
+    },
+    "net/Host": {
+      "specs": [
+        "HostNames"
+      ],
+      "shown": "Names, hosts and host and port pairs read back from their text, names have one form, and the hosts file gives each name its addresses once",
+      "notShown": "Names outside of ASCII, which the host's `URL` converts"
     },
     "net/IpInterface": {
       "specs": [
@@ -296,6 +360,21 @@
     }
   },
   "blocked": {
+    "http/FetchHttpClient": "Wraps `fetch` of the host in HttpClient.make, which HttpClientCall checks",
+    "http/HttpClientError": "Types, error classes or constants without behaviour of its own",
+    "http/HttpIncomingMessage": "Types, error classes or constants without behaviour of its own",
+    "http/HttpMethod": "Types, error classes or constants without behaviour of its own",
+    "http/HttpPlatform": "Types, error classes or constants without behaviour of its own",
+    "http/HttpServer": "Connects a server of a platform to HttpEffect",
+    "http/HttpServerError": "Types, error classes or constants without behaviour of its own",
+    "http/HttpServerRequest": "Reads headers, forms and bodies through UrlParams, Headers, Multipart and Schema, which have their own checks",
+    "http/HttpServerRespondable": "Types, error classes or constants without behaviour of its own",
+    "http/HttpStatus": "Types, error classes or constants without behaviour of its own",
+    "http/Multipart": "Its parser is in http/MultipartParser; the rest needs files and streams of the host, which tla-ts can't run",
+    "http/ProblemDetails": "Only a schema and a function that builds a response from it",
+    "http/Url": "Its calls to `URL` can't run in tla-ts; the helpers of WebGlobals.ts would check themselves",
+    "http/index": "Types, error classes or constants without behaviour of its own",
+    "net/index": "Types, error classes or constants without behaviour of its own",
     "rpc/OpenRpc": "Turns schemas into an OpenRPC document, which has no state and no inverse to compare with",
     "rpc/Rpc": "Builds descriptions of requests from schemas; the session specs run them",
     "rpc/RpcClientError": "Builds descriptions of requests from schemas; the session specs run them",
@@ -385,6 +464,11 @@
       "title": "The static server sends a function's text as `Content-Type` for `file.constructor`",
       "module": "http/HttpStaticServer",
       "repro": "repros/bugs/services-static-mime-prototype.ts"
+    },
+    {
+      "title": "HEAD doesn't fall back to the GET route when a catch-all route for every method exists",
+      "module": "http/HttpRouter",
+      "repro": "repros/bugs/services-router-head-catch-all.ts"
     }
   ],
   "gaps": [

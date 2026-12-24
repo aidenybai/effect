@@ -53,6 +53,9 @@ class Url {
     this.search = parts[4] ?? ""
     this.#hash = parts[5] ?? ""
   }
+  static canParse(url: string) {
+    return /^[a-z]+:\/\/([\w.-]+|\[[0-9a-f:.]+\])(:\d{1,4})?(\/|$)/.test(url)
+  }
   get hostname() {
     return this.host.replace(/:\d+$/, "")
   }
