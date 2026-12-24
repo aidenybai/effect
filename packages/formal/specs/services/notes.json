@@ -130,6 +130,14 @@
       "shown": "Each request runs its handler once and gets an exit, also when it is interrupted while it waits for the concurrency limit; an interrupt stops the handler",
       "notShown": "A late interrupt gets a second exit, which the client drops"
     },
+    "sql/Migrator": {
+      "specs": [
+        "Migrator",
+        "MigratorPrograms"
+      ],
+      "shown": "The proof covers any number of programs with any versions: every migration runs once and in order, one program migrates at a time, and a program that is done has its tables. The source refines it for two programs on a MySQL-like server with a unique key and an interruption, and returns exactly the migrations that it ran.",
+      "notShown": "The LOCK TABLE of PostgreSQL and ClickHouse, which has no transactions. MySQL commits before each DDL statement, so there a failed migration can stay recorded as done; that needs a real server to confirm."
+    },
     "sql/SqlClient": {
       "specs": [
         "SqlTransaction",
@@ -144,9 +152,55 @@
       ],
       "shown": "The connection of a transaction is used by nobody else",
       "notShown": "Streams and raw results"
+    },
+    "sql/SqlError": {
+      "specs": [
+        "SqlSchema"
+      ],
+      "shown": "The name and the number of 17 SQLite errors get the same reason, with the constraint of a unique violation.",
+      "notShown": "The other result codes of SQLite."
+    },
+    "sql/SqlModel": {
+      "specs": [
+        "SqlModel"
+      ],
+      "shown": "The statement and parameters of every repository operation, with and without soft deletes: a soft-deleted row is never read, updated or deleted again.",
+      "notShown": "The MySQL and SQL Server statements and the resolvers, which are SqlResolver with the same statements."
+    },
+    "sql/SqlResolver": {
+      "specs": [
+        "SqlResolverRequests",
+        "SqlResolver"
+      ],
+      "shown": "The proof covers any number of requests and transactions: a query holds requests of one transaction only, no request is in two queries, each one gets its own row or fails, and each one that waits ends. The source refines it for three requests with an interruption: two for one id outside of a transaction and one inside. Ids are asked for once, and an id that can't be encoded fails alone.",
+      "notShown": "`grouped`, `ordered` and `void` in the state space. `ordered` trusts the order of RETURNING, which SQLite doesn't promise. When every caller of a query is interrupted, the query still runs to its end."
+    },
+    "sql/SqlSchema": {
+      "specs": [
+        "SqlSchema"
+      ],
+      "shown": "Each lookup sends the encoded request once and decodes the rows as its name says, for up to two rows of which any can be broken.",
+      "notShown": "Schemas that need services."
+    },
+    "sql/SqlStream": {
+      "specs": [
+        "SqlStream"
+      ],
+      "shown": "A driver that pushes rows and one reader, on every schedule: rows arrive in order and none is lost, at most four are on their way, the stream ends or fails after the last row, and an interruption closes the driver.",
+      "notShown": "A driver that pushes more rows than fit before `register` returns: `onPause` doesn't exist yet and the push throws."
+    },
+    "sql/Statement": {
+      "specs": [
+        "SqlIdentifier",
+        "SqlStatement"
+      ],
+      "shown": "SqlIdentifier proves without bounds that a database reads a quoted identifier back as the same names, and that no text leaves the quotes: a doubled quote stays inside and only a dot starts another name. The laws check that on the source, that placeholder n is always for parameter n in every combination of three helpers (in, insert, update, and, or, csv, returning, nested statements), that a piece compiles to the same text wherever it is, and that an empty list never gives `IN ()`.",
+      "notShown": "The spans and streams of a statement. `sql.unsafe` with its own numbered placeholders inside another statement isn't renumbered. `sql.insert` takes the columns of the first row only (a bug, see SqlModel)."
     }
   },
-  "blocked": {},
+  "blocked": {
+    "sql/MigratorFileSystem": "It reads migrations from a directory with a dynamic import, and gives them to Migrator, which is covered"
+  },
   "bugs": [
     {
       "title": "Reading an atom two steps from the written one inside `Atom.batch` returns its old value",
@@ -177,6 +231,21 @@
       "title": "A multipart header value keeps its leading space when a chunk ends after the colon",
       "module": "http/MultipartParser",
       "repro": "repros/bugs/services-multipart-header-space.ts"
+    },
+    {
+      "title": "`sql.in` binds a fragment itself instead of its value",
+      "module": "sql/Statement",
+      "repro": "repros/bugs/services-sql-in-fragment.ts"
+    },
+    {
+      "title": "An empty `sql.in` compiles to `IN ()` after a string with `--`",
+      "module": "sql/Statement",
+      "repro": "repros/bugs/services-sql-empty-in-comment.ts"
+    },
+    {
+      "title": "Inserts that run at once lose a column that the first one leaves out",
+      "module": "sql/SqlModel",
+      "repro": "repros/bugs/services-sql-insert-batch-drops-column.ts"
     }
   ],
   "gaps": [

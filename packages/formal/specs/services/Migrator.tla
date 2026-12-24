@@ -92,7 +92,4 @@ DoneIsMigrated == \A p \in Program: phase[p] = "done" => Version[p] <= latest
 
 IsOver == \A p \in Program: phase[p] \in {"done", "locked", "failed"}
 Terminates == <>IsOver
-
-(* For the model: one old program and two new ones. *)
-OldAndNew == [p \in Program |-> IF p = 1 THEN 1 ELSE 3]
 =============================================================================
