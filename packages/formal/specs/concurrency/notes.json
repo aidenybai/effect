@@ -40,6 +40,15 @@
       ],
       "shown": "For any capacity, strategy and set of subscribers: what was accepted since a subscriber joined is exactly what it received, can still take, or (sliding only) missed; it receives in publish order; no publisher waits beside a free slot. For any replay size: a new subscriber gets the last messages first, then every newer one without a gap, also while a sliding PubSub evicts. The source refines this for all four rings, with every order of publishes, takes, joining, leaving, end, shutdown and one interruption. With two scheduler yields every message and the final one still arrive",
       "notShown": "Interrupting a subscriber at a yield, ending from a fiber that `publish` resumes, shutdown with a suspended publisher, and an oversized batch on a sliding PubSub with a waiting subscriber: a bug each. Order between publishers: a publisher that a take resumes can overtake an older suspended one, and the docs promise no order there. `takeBetween` with a minimum of two or more, which holds messages while it waits. Suspended publishers together with replay. A source check has at most 4 messages and 2 subscribers"
+    },
+    "PartitionedSemaphore": {
+      "specs": [
+        "PartitionedSemaphore",
+        "PartitionedSemaphoreTurns",
+        "PartitionedSemaphoreFibers"
+      ],
+      "shown": "For any number of permits, requests and groups: no permit is lost or made up, nobody waits beside a free permit, at most one waiting request has a part of its permits, and so waiting requests never wait only for each other. A group is served in the order of arrival. The source refines this with every order of requests, releases and one interruption. A group that waits all the time has a turn between two turns of another such group. `withPermits`, `withPermit` and `withPermitsIfAvailable` return every permit",
+      "notShown": "Turns are unfair to a group while another one is empty for a moment, and an interruption at one yield loses permits: a bug each. That every request is served when holders release is model-checked, not proved without bounds. Requests above the capacity, which never complete"
     }
   },
   "blocked": {},
@@ -83,6 +92,16 @@
       "title": "A Semaphore waiter that fits in the free permits stays asleep after a larger waiter yields and loses its permits",
       "module": "Semaphore",
       "repro": "repros/bugs/concurrency-semaphore-waiter-sleeps-beside-permit.ts"
+    },
+    {
+      "title": "PartitionedSemaphore.withPermits loses its permits when the fiber yields right after it acquired them and is interrupted",
+      "module": "PartitionedSemaphore",
+      "repro": "repros/bugs/concurrency-partitioned-semaphore-leaks-permits.ts"
+    },
+    {
+      "title": "A busy group with one waiter at a time gets every permit of a PartitionedSemaphore, and other groups starve",
+      "module": "PartitionedSemaphore",
+      "repro": "repros/bugs/concurrency-partitioned-semaphore-starvation.ts"
     }
   ],
   "gaps": [
@@ -95,6 +114,16 @@
       "title": "`@refines` doesn't find the variables or `Spec` that a contract gets from `EXTENDS` or a plain `INSTANCE`",
       "repro": "repros/gaps/concurrency-refines-extends/model.tla.ts",
       "workaround": "Declare the variables again, and define `Q == INSTANCE Queue` and `Spec == Q!Spec`"
+    },
+    {
+      "title": "`@refines` fails on the first state when the sibling `.cfg` has a set of strings",
+      "repro": "repros/gaps/concurrency-refines-string-constants/model.tla.ts",
+      "workaround": "Use numbers"
+    },
+    {
+      "title": "`@fair` has no effect when the program has no top-level `let`, so liveness checks report a trace that stutters",
+      "repro": "repros/gaps/concurrency-fair-without-let.tla.ts",
+      "workaround": "Keep a counter in a top-level `let`"
     }
   ]
 }
