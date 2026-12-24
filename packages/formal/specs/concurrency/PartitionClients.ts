@@ -19,6 +19,7 @@ interface Waiting {
   readonly fiber: Fiber.Fiber<void>
 }
 
+/** @stability unstable */
 export class PartitionClients {
   readonly world = new World()
   readonly semaphore = PartitionedSemaphore.makeUnsafe<number>({ permits: 2 })

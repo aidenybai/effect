@@ -28,10 +28,10 @@ const codeOf = (exit: Exit.Exit<number, number>): number =>
   Exit.isSuccess(exit) ? exit.value : Cause.hasInterruptsOnly(exit.cause) ? 3 : 2
 
 const settle = () => {
-  for (const { fiber, id } of waiting) {
+  got = got.concat(waiting.flatMap(({ fiber, id }) => {
     const exit = fiber.pollUnsafe()
-    if (exit !== undefined) got = [...got, [id, codeOf(exit)]]
-  }
+    return exit === undefined ? [] : [[id, codeOf(exit)] as const]
+  }))
   waiting = waiting.filter(({ fiber }) => fiber.pollUnsafe() === undefined)
 }
 
@@ -97,7 +97,7 @@ export const onlyInterruptedCompletionsDontAnswer = () =>
 const isServed = () => waiting.length === 0
 
 /** @leadsTo isServed */
-export const waitsForSlow = () => waiting.length > 0 && slow !== undefined
+export const waitsForSlow = () => !isServed() && slow !== undefined
 
 /** @refines ./Deferred.tla */
 export const refinesDeferred = () => ({

@@ -104,6 +104,12 @@ export const keepEven = () =>
     return []
   })
 
+export const clear = () =>
+  call(() => {
+    MutableList.clear(list)
+    return []
+  })
+
 export const readsTheList = () => {
   const expected = items()
   return !isWrong && isSorted(expected) && isSorted(out) &&

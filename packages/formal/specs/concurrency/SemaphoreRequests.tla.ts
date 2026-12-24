@@ -82,10 +82,10 @@ export const run = (index: 0 | 1) => {
 
 export const answersAreRight = () => !isWrong
 
-const isServed = () => !isOverlooked()
+const isServed = () => !waiting.some(({ id }) => semaphore.taken + need[id - 1] <= semaphore.permits)
 
 /** @leadsTo isServed */
-export const isOverlooked = () => waiting.some(({ id }) => semaphore.taken + need[id - 1] <= semaphore.permits)
+export const isOverlooked = () => !isServed()
 
 /** @refines ./SemaphoreRequests.tla */
 export const refinesSemaphore = () => ({

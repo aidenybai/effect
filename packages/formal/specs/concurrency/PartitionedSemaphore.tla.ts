@@ -24,7 +24,7 @@ export const interrupt = (index: 0 | 1) => {
 const isServed = () => clients.waiting.length === 0
 
 /** @leadsTo isServed */
-export const someoneWaits = () => clients.waiting.length > 0
+export const someoneWaits = () => !isServed()
 
 /** @refines ./PartitionedSemaphore.tla */
 export const refinesPartitionedSemaphore = () => clients.view

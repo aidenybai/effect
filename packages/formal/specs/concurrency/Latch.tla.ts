@@ -96,7 +96,7 @@ export const answersAreRight = () => !isWrong
 const everyoneWent = () => waking.length === 0
 
 /** @leadsTo everyoneWent */
-export const someoneWasLetGo = () => waking.length > 0
+export const someoneWasLetGo = () => !everyoneWent()
 
 /** @refines ./Latch.tla */
 export const refinesLatch = () => ({
