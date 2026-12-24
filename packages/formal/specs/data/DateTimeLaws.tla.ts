@@ -1,6 +1,6 @@
 // @mutant internal/dateTime.ts :: Duration.millis(toEpochMillis(other) - toEpochMillis(self)) => Duration.millis(toEpochMillis(self) - toEpochMillis(other))
 // @mutant internal/dateTime.ts :: bc ? 1 - year : year, => bc ? -year : year,
-// @mutant internal/dateTime.ts :: : ((self.epochMilliseconds % 1000) + 1000) % 1000 => : self.epochMilliseconds % 1000
+// @mutant internal/dateTime.ts :: ? Number(parts[6].value) => ? 0
 // @mutant internal/dateTime.ts :: Math.floor(self.epochMilliseconds / 1000) => Math.trunc(self.epochMilliseconds / 1000)
 // @mutant internal/dateTime.ts :: ? makeZonedFromAdjusted(self.epochMilliseconds, zone, options?.disambiguation ?? "compatible") => ? makeZonedProto(self.epochMilliseconds, zone)
 // @mutant internal/dateTime.ts :: if (minutes === 60) { => if (minutes === 61) {
