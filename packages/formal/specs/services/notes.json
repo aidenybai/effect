@@ -96,10 +96,12 @@
     "reactivity/AtomRegistry": {
       "specs": [
         "AtomRegistry",
-        "AtomRegistryDiamond"
+        "AtomRegistryDiamond",
+        "AtomIdle",
+        "AtomIdleTimes"
       ],
-      "shown": "Observed atoms hold the value of their inputs, an atom never runs without a change of a source, a batch runs each atom once and listeners hear only its result, unused nodes are removed",
-      "notShown": "Idle TTL. Outside of a batch, an atom that depends on a source in two ways can run twice for one write. Reads inside of a batch: see the bug"
+      "shown": "Observed atoms hold the value of their inputs, an atom never runs without a change of a source, a batch runs each atom once and listeners hear only its result, unused nodes are removed Idle atoms: one is removed only after its whole TTL since the last use, at most two timer resolutions later, atoms share timers, and no timer is left behind.",
+      "notShown": "Idle TTL. Outside of a batch, an atom that depends on a source in two ways can run twice for one write. Reads inside of a batch: see the bug Idle atoms that read each other, a resolution of 0 and TTLs above 2^31 ms (bugs)."
     },
     "reactivity/Reactivity": {
       "specs": [
@@ -186,7 +188,7 @@
       "specs": [
         "SqlStream"
       ],
-      "shown": "A driver that pushes rows and one reader, on every schedule: rows arrive in order and none is lost, at most four are on their way, the stream ends or fails after the last row, and an interruption closes the driver.",
+      "shown": "A driver that pushes rows and one reader, on every schedule: rows arrive in order and none is lost, at most three are on their way, the stream ends or fails after the last row, and an interruption closes the driver.",
       "notShown": "A driver that pushes more rows than fit before `register` returns: `onPause` doesn't exist yet and the push throws."
     },
     "sql/Statement": {

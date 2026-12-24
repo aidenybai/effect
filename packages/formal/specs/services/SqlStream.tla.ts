@@ -8,8 +8,8 @@ import { World } from "../../src/World.ts"
 
 const world = new World()
 
-/** A driver that pushes the rows 1 to 4 and stops when the stream asks for a pause. */
-const count = 4
+/** A driver that pushes the rows 1 to 6 and stops when the stream asks for a pause. */
+const count = 6
 let sent = 0
 let isPaused = false
 let isOver = false
@@ -82,8 +82,8 @@ export const runTask = (index: 0 | 1) => {
 /** No row is lost, sent twice or out of order. */
 export const inOrder = () => received.every((row, index) => row === index + 1) && received.length <= sent
 
-/** A row in the hands of the reader, one in the buffer, one that waits for room, and one that is on its way. */
-export const isBounded = () => sent - received.length <= 4
+/** A row in the hands of the reader, one in the buffer, and one that waits for room. */
+export const isBounded = () => sent - received.length <= 3
 
 export const endsWithAllRows = () => {
   const exit = reader.pollUnsafe()

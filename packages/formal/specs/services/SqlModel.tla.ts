@@ -1,5 +1,5 @@
 // @heap 10000
-// @mutant sql/SqlModel.ts :: softDeleteColumn === undefined ? where : sql.and([where, sql`${sql(softDeleteColumn)} is null`]) => where
+// @mutant sql/SqlModel.ts :: delete from ${sql(options.tableName)} where ${sql(idColumn)} = ${id} => delete from ${sql(options.tableName)} where ${sql(idColumn)} <> ${id}
 import * as Effect from "effect/Effect"
 import * as Reactivity from "effect/reactivity/Reactivity"
 import * as Schema from "effect/Schema"
