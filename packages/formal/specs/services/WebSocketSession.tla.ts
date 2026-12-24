@@ -1,6 +1,7 @@
 // @heap 10000
 // @mutant socket/Socket.ts :: resume(buffer.length > 0 ? Effect.succeed(takeBuffer()) : Effect.fail(error)) => void resume
 // @mutant socket/Socket.ts :: if (error === undefined) resumeWebSocket() => if (error !== undefined) resumeWebSocket()
+// @mutant socket/Socket.ts :: duration: options?.openTimeout ?? 10000, => duration: options?.openTimeout ?? Infinity,
 // @mutant socket/Socket.ts :: ws.removeEventListener("message", onMessage) => void 0
 // @mutant socket/Socket.ts :: if (ws === undefined) return latch.whenOpen(write(chunk)) => if (ws === undefined) return Effect.void
 import * as Effect from "effect/Effect"
@@ -9,9 +10,13 @@ import * as Socket from "effect/socket/Socket"
 import { World } from "../../src/World.ts"
 
 const highWaterMark = 2
-const connections = 2
-const messages = 3
-const writes = 2
+
+/** Every check starts once with each: many messages on one connection, or writes across two. */
+let focus!: "reads" | "writes"
+const getLimits = () =>
+  focus === "reads"
+    ? { connections: 1, messages: 3, pulls: 3, writes: 0 }
+    : { connections: 2, messages: 1, pulls: 1, writes: 2 }
 
 type EventType = "open" | "message" | "error" | "close"
 type Listener = (event: Socket.WebSocketEvent) => void
@@ -101,7 +106,7 @@ const settle = () => {
 }
 
 export const start = () => {
-  if (holder !== undefined || opened.length === connections) return
+  if (holder !== undefined || opened.length === getLimits().connections) return
   hasEnded = false
   arrived = 0
   taken = 0
@@ -122,7 +127,7 @@ export const open = () => {
 
 export const message = () => {
   const ws = getSocket()
-  if (holder === undefined || ws.readyState !== 1 || ws.isPaused || arrived === messages) return
+  if (holder === undefined || ws.readyState !== 1 || ws.isPaused || arrived === getLimits().messages) return
   arrived++
   ws.emit("message", { data: Uint8Array.of(arrived) })
   settle()
@@ -137,14 +142,14 @@ export const end = () => {
   settle()
 }
 
-/** The connection takes too long to open. */
+/** The connection takes too long to open. @fair */
 export const expire = () => {
   world.runTimer()
   settle()
 }
 
 export const pull = () => {
-  if (reader === undefined || pulling !== undefined || pulls === 3) return
+  if (reader === undefined || pulling !== undefined || pulls === getLimits().pulls) return
   pulls++
   pulling = world.fork(reader.pull)
   settle()
@@ -163,7 +168,7 @@ export const release = () => {
 }
 
 export const write = () => {
-  if (issued === writes) return
+  if (issued === getLimits().writes) return
   issued++
   world.fork(writer.write(String(issued)))
 }
@@ -173,6 +178,13 @@ export const run = (index: 0 | 1) => {
   world.runTask(index)
   settle()
 }
+
+/** Nobody waits for ever for a connection to open. @leadsTo isSettled */
+export const isOpening = () => holder !== undefined && reader === undefined
+
+const isSettled = () => !isOpening()
+
+export const opensOrTimesOut = () => isSettled() || world.timers.length > 0 || world.tasks.length > 0
 
 export const readsInOrder = () => isOrdered
 

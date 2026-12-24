@@ -300,6 +300,14 @@
       "shown": "Proved: the receive buffer accounts for every packet, keeps their order, and loses the oldest or the newest ones as its strategy says; a waiting pull gets the next packet. Checked on the real reader with both strategies, cancelled pulls, errors and the end of the scope",
       "notShown": "Fibers that interrupt each other when the socket fails: services-datagram-cleanup-cut. Writes and multicast."
     },
+    "socket/Socket": {
+      "specs": [
+        "WebSocketSession",
+        "WebSocketSessionTwo"
+      ],
+      "shown": "Proved: a reader never has more to read than its high water mark, rests only when it's full, and a write waits only while there is no connection. Checked on the real `fromWebSocket` across two connections: messages and writes keep their order, each web socket is closed once and loses its listeners, and opening ends",
+      "notShown": "Sockets that can't pause, `disableReconnects`, `Blob` messages, `toChannel` and `fromTransformStream`"
+    },
     "sql/Migrator": {
       "specs": [
         "Migrator",
