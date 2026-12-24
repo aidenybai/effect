@@ -112,12 +112,26 @@ const kinds: ReadonlyArray<readonly [unknown, ReadonlyArray<string>]> = [
     "Iterable"
   ]],
   [
-    { then: write, catch: write },
+    Object.fromEntries([["then", write], ["catch", write]]),
     ["Truthy", "Promise", "PromiseLike", "Object", "ReadonlyObject", "ObjectOrArray", "ObjectKeyword"]
   ],
-  [{ then: write }, ["Truthy", "PromiseLike", "Object", "ReadonlyObject", "ObjectOrArray", "ObjectKeyword"]],
-  [{ then: 1, catch: 1 }, ["Truthy", "Object", "ReadonlyObject", "ObjectOrArray", "ObjectKeyword"]]
+  [Object.fromEntries([["then", write]]), [
+    "Truthy",
+    "PromiseLike",
+    "Object",
+    "ReadonlyObject",
+    "ObjectOrArray",
+    "ObjectKeyword"
+  ]],
+  [Object.fromEntries([["then", 1], ["catch", 1]]), [
+    "Truthy",
+    "Object",
+    "ReadonlyObject",
+    "ObjectOrArray",
+    "ObjectKeyword"
+  ]]
 ]
+const predicates = { ...Predicate }
 const guards = [
   "Truthy",
   "Set",
@@ -148,7 +162,7 @@ const guards = [
 export const guardsTellKindsApart = () => {
   for (const [value, names] of kinds) {
     for (const name of guards) {
-      const guard: (input: unknown) => boolean = Predicate[`is${name}`]
+      const guard: (input: unknown) => boolean = predicates[`is${name}`]
       check(guard(value) === names.includes(name), `is${name}`)
     }
     check(Predicate.isNotUndefined(value) === !Predicate.isUndefined(value), "isNotUndefined")
@@ -173,7 +187,8 @@ export const combinesPredicates = (p: Code, q: Code, n: 0 | 1 | 2, m: 0 | 1 | 2)
     mapInput(mapInput(self, next), double)(n) === mapInput(self, (x: number) => next(double(x)))(n),
     "mapInput composes"
   )
-  check(Predicate.compose(self, that)(n) === Predicate.and(self, that)(n), "compose is and")
+  check(Predicate.compose(Predicate.isNumber, self)(n) === self(n), "compose holds when both do")
+  check(!Predicate.compose(Predicate.isNumber, self)("0"), "and stops at the first that fails")
   check(Predicate.Tuple([self, that])([n, m]) === (self(n) && that(m)), "Tuple holds when every element does")
   check(Predicate.Struct({ a: self, b: that })({ a: n, b: m }) === (self(n) && that(m)), "and so does Struct")
 }

@@ -26,6 +26,9 @@ const calls: ReadonlyArray<Call> = [
   ...(["every", "some"] as const).flatMap((op) => lists.map((list): Call => ({ op, list })))
 ]
 
+const forBooleans = { ...Bool }
+const forPredicates = { ...Predicate }
+
 /** `input` is the only value for which the predicate is `b`. */
 const input = 5
 const lift = (b: boolean): Predicate.Predicate<number> => (n) => n === input ? b : !b
@@ -55,13 +58,13 @@ const run = (call: Call) => {
     case "every":
     case "some":
       return agree(
-        reading(call.list, Bool[call.op]),
-        reading(call.list.map(lift), (predicates) => Predicate[call.op](predicates)(input))
+        reading(call.list, forBooleans[call.op]),
+        reading(call.list.map(lift), (predicates) => forPredicates[call.op](predicates)(input))
       )
     default:
       return agree(
-        { value: Bool[call.op](call.self, call.that) },
-        { value: Predicate[call.op](lift(call.self), lift(call.that))(input) }
+        { value: forBooleans[call.op](call.self, call.that) },
+        { value: forPredicates[call.op](lift(call.self), lift(call.that))(input) }
       )
   }
 }
