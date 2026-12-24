@@ -35,18 +35,38 @@ class SearchParams {
   }
 }
 
+/** Resolves only absolute paths against a base. */
 class Url {
   readonly protocol: string
-  readonly hostname: string
+  readonly host: string
   readonly pathname: string
   readonly search: string
+  #hash: string
   constructor(url: string, base?: string) {
-    const parts = /^([a-z]+:)\/\/([^/?#]+)([^?#]*)(\?[^#]*)?/.exec(url) ?? /^()()([^?#]*)(\?[^#]*)?/.exec(url)!
+    const parts = /^([a-z]+:)\/\/([^/?#]+)([^?#]*)(\?[^#]*)?(#.*)?/.exec(url) ??
+      /^()()([^?#]*)(\?[^#]*)?(#.*)?/.exec(url)!
     if (parts[2] === "" && base === undefined) throw new TypeError("Invalid URL")
-    this.protocol = parts[1]
-    this.hostname = parts[2]
+    const from = parts[2] === "" ? new Url(base!) : { protocol: parts[1], host: parts[2] }
+    this.protocol = from.protocol
+    this.host = from.host
     this.pathname = parts[3] === "" ? "/" : parts[3]
     this.search = parts[4] ?? ""
+    this.#hash = parts[5] ?? ""
+  }
+  get hostname() {
+    return this.host.replace(/:\d+$/, "")
+  }
+  get origin() {
+    return `${this.protocol}//${this.host}`
+  }
+  get hash() {
+    return this.#hash
+  }
+  set hash(value: string) {
+    this.#hash = value === "" ? "" : `#${value.replace(/^#/, "")}`
+  }
+  get href() {
+    return `${this.origin}${this.pathname}${this.search}${this.#hash}`
   }
 }
 
@@ -57,6 +77,19 @@ class Decoder {
   }
 }
 
-Object.assign(globalThis, { URL: Url, URLSearchParams: SearchParams, TextDecoder: Decoder })
+/** The host never collects anything, so a response that nobody reads isn't aborted. */
+class Registry {
+  register() {}
+  unregister() {
+    return true
+  }
+}
+
+Object.assign(globalThis, {
+  URL: Url,
+  URLSearchParams: SearchParams,
+  TextDecoder: Decoder,
+  FinalizationRegistry: Registry
+})
 
 export { SearchParams, Url }

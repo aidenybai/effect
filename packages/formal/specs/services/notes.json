@@ -9,6 +9,13 @@
       "shown": "`serializeCookie` then `fromSetCookie` keeps the value and the attributes, `toCookieHeader` then `parseHeader` keeps the values, nothing that is accepted adds a separator, a list has one cookie for each name, domain and path, and a client stores and sends what the rules of RFC 6265 for hosts, paths, Secure and Max-Age say. Percent encoding and keyed lists are proved for any length.",
       "notShown": "Values of up to two characters from a list of 15. JS.tla leaves the host's URL, URLSearchParams and TextDecoder out, so WebGlobals.ts has small ones, which agree with node's in a random test. `Expires` dates of other formats aren't covered."
     },
+    "http/Etag": {
+      "specs": [
+        "HttpNames"
+      ],
+      "shown": "Two versions of a file have one tag only when their size and time are the same",
+      "notShown": "Nothing else is in the module"
+    },
     "http/FindMyWay": {
       "specs": [
         "RoutePrecedence"
@@ -24,6 +31,29 @@
       "shown": "Names ignore their case, and `get`, `set`, `append`, `remove` and `merge` follow the laws of a keyed list. `formatLink` then `parseLink` gives the same links, whatever the text of a title is.",
       "notShown": "HTTP dates and Retry-After have no spec here."
     },
+    "http/HttpClient": {
+      "specs": [
+        "HttpClientCall",
+        "HttpRedirects"
+      ],
+      "shown": "The next attempt starts after the last one ended, `times` bounds the retries for answers and for errors, the caller gets the last answer, an interrupt aborts its request, and a scope aborts all of them when it closes. Redirects are bounded, keep or change the method as the fetch standard says, and never take secrets to another origin.",
+      "notShown": "Answers and errors together aren't bounded by `times`: services-retry-transient-times. The rate limiter, the circuit breaker, `Retry-After` and tracing."
+    },
+    "http/HttpEffect": {
+      "specs": [
+        "HttpEffect"
+      ],
+      "shown": "A request is answered once, also when it is interrupted, its handler fails or a middleware refuses it; the pre-response handler runs at most once; the scope closes once, after the answer",
+      "notShown": "A failing pre-response handler without a middleware is excluded because of services-pre-response-hook-hangs. Bodies that are streams and the web handlers."
+    },
+    "http/HttpStaticServer": {
+      "specs": [
+        "StaticServer",
+        "ByteRange"
+      ],
+      "shown": "A `Range` gives the bytes that RFC 9110 selects, proved for files of any size and checked on the server; no path leaves the root; `If-Match` and `If-None-Match` compare as RFC 9110 says and come in its order",
+      "notShown": "Symbolic links, dates (`If-Modified-Since`) and the redirect of directories. `start > end` gets a 416 instead of the whole file, which RFC 9110 allows."
+    },
     "http/HttpTraceContext": {
       "specs": [
         "HttpValues",
@@ -31,6 +61,13 @@
       ],
       "shown": "Baggage is read back as it was written, whatever the text of a value is. `w3c` accepts the ids and flags of the W3C recommendation only and reads the sampled bit.",
       "notShown": "The B3 formats."
+    },
+    "http/Mime": {
+      "specs": [
+        "HttpNames"
+      ],
+      "shown": "Only the last extension of the last part of a path counts, and a type has its extension's type again",
+      "notShown": "The table of types is checked for four of them"
     },
     "http/MultipartParser": {
       "specs": [
@@ -46,6 +83,13 @@
       ],
       "shown": "Every match is found however the bytes are split, if the first byte of the needle is nowhere else in it (proved for any text and needle)",
       "notShown": "Needles that repeat their first byte: see the bug. The port of the search for runtimes other than Node"
+    },
+    "http/Template": {
+      "specs": [
+        "Template"
+      ],
+      "shown": "The text has every value at its place whichever comes first, for `make` and `stream`, and a failure or an interrupt gives no text",
+      "notShown": "Values that need services"
     },
     "http/UrlParams": {
       "specs": [
@@ -326,6 +370,21 @@
       "title": "Unsubscribing from an AtomRef twice, or while listeners are told about a change, calls a listener that had unsubscribed",
       "module": "reactivity/AtomRef",
       "repro": "repros/bugs/services-atom-ref-unsubscribe.ts"
+    },
+    {
+      "title": "A pre-response handler that fails leaves the request without an answer when there is no middleware",
+      "module": "http/HttpEffect",
+      "repro": "repros/bugs/services-pre-response-hook-hangs.ts"
+    },
+    {
+      "title": "`retryTransient({ times })` sends up to (times + 1)² requests when 503s and connection errors mix",
+      "module": "http/HttpClient",
+      "repro": "repros/bugs/services-retry-transient-times.ts"
+    },
+    {
+      "title": "The static server sends a function's text as `Content-Type` for `file.constructor`",
+      "module": "http/HttpStaticServer",
+      "repro": "repros/bugs/services-static-mime-prototype.ts"
     }
   ],
   "gaps": [
