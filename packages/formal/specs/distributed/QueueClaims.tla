@@ -25,6 +25,10 @@ Init ==
   /\ held = [w \in Workers |-> 0]
   /\ successes = {}
 
+(*
+ A take that is interrupted before its finalizer is added keeps its claim and goes on renewing it, which this spec
+ leaves out: repros/bugs/distributed-persisted-queue-sql-loses-element.ts
+*)
 Take(w) ==
   /\ status = "pending" /\ held[w] = 0
   /\ status' = "processing"

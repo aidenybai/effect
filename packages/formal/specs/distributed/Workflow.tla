@@ -27,6 +27,10 @@ Init ==
   /\ wake = TRUE
   /\ undone = Steps + 1
 
+(*
+ Only one caller starts the execution. The in-memory engine lets a second one die while the first is still setting up:
+ repros/bugs/distributed-workflow-memory-concurrent-execute.ts
+*)
 Resume ==
   /\ phase = "suspended" /\ wake
   /\ phase' = "running"
