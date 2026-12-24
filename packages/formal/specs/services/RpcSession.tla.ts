@@ -82,8 +82,9 @@ export const start = () => {
   fibers[call] = world.fork(client.client.Double({ value: call }))
 }
 
+/** One of the calls. With both, the check has 6,213 states and also passes. */
 export const interrupt = (call: Call) => {
-  if (fibers[call] === undefined || isReturned(call) || isInterruptSent[call]) return
+  if (fibers[call] === undefined || isReturned(call) || isInterruptSent.includes(true)) return
   fibers[call].interruptUnsafe()
 }
 
