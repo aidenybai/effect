@@ -11,6 +11,7 @@ import * as Effect from "effect/Effect"
 import * as Exit from "effect/Exit"
 import * as Fiber from "effect/Fiber"
 import { World } from "../../src/World.ts"
+import { build } from "./build.ts"
 
 // Two callers on one runner wait for the replies of the same request.
 
@@ -20,7 +21,7 @@ const address = EntityAddress.make({
   entityType: EntityType.make("Counter"),
   entityId: EntityId.make("1")
 })
-const storage = world.sync(MessageStorage.make({
+const storage = build(world, MessageStorage.make({
   saveReply: (reply: unknown) => Effect.succeed(reply),
   withTransaction: (effect: unknown) => effect
 } as any))

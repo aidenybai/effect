@@ -9,12 +9,14 @@ import * as Snowflake from "effect/cluster/Snowflake"
 import * as Effect from "effect/Effect"
 import * as Option from "effect/Option"
 import { check, World } from "../../src/World.ts"
+import { build } from "./build.ts"
 
 const world = new World()
 // The generator picks a random machine id.
 Math.random = () => 0.5
-const generator = world.sync(Snowflake.makeGenerator)
-const { encoded } = world.sync(
+const generator = build(world, Snowflake.makeGenerator)
+const { encoded } = build(
+  world,
   MessageStorage.MemoryDriver.make.pipe(Effect.provideService(Snowflake.Generator, generator))
 )
 

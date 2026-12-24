@@ -10,6 +10,7 @@ import * as Layer from "effect/Layer"
 import * as CircuitBreaker from "effect/persistence/CircuitBreaker"
 import * as Scope from "effect/Scope"
 import { World } from "../../src/World.ts"
+import { build } from "./build.ts"
 
 type Call = "idle" | "counted" | "probe" | "stale"
 type Mode = CircuitBreaker.State["_tag"]
@@ -18,8 +19,9 @@ const failures = 2
 const openFor = 2
 const world = new World()
 const scope = Scope.makeUnsafe()
-const store = world.sync(Layer.buildWithScope(CircuitBreaker.layerStoreMemory(), scope))
-const breaker = world.sync(
+const store = build(world, Layer.buildWithScope(CircuitBreaker.layerStoreMemory(), scope))
+const breaker = build(
+  world,
   CircuitBreaker.make({
     tripPolicy: CircuitBreaker.consecutive(failures),
     openDuration: Duration.millis(openFor)

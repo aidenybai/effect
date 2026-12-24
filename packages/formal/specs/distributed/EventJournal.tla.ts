@@ -5,6 +5,7 @@
 import * as Effect from "effect/Effect"
 import * as EventJournal from "effect/eventlog/EventJournal"
 import { check, World } from "../../src/World.ts"
+import { build } from "./build.ts"
 
 // One device writes entries, imports those of the server A and uploads to the server B, all at the same time.
 
@@ -12,7 +13,7 @@ const world = new World()
 Date.now = () => world.now
 Object.defineProperty(globalThis, "crypto", { value: { getRandomValues: (array: any) => array } })
 
-const journal = world.sync(EventJournal.makeMemory)
+const journal = build(world, EventJournal.makeMemory)
 const lock = journal.withLock("store" as any)
 const serverId = (byte: number) => new Uint8Array(16).fill(byte) as EventJournal.RemoteId
 const A = serverId(1)

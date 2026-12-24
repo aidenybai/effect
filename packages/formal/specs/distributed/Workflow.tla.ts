@@ -14,6 +14,7 @@ import * as DurableDeferred from "effect/workflow/DurableDeferred"
 import * as Workflow from "effect/workflow/Workflow"
 import * as WorkflowEngine from "effect/workflow/WorkflowEngine"
 import { World } from "../../src/World.ts"
+import { build } from "./build.ts"
 
 // The scheduler of `World` never ends the slice of a running fiber. When one ends while `execute` starts the run, a
 // second caller dies: repros/bugs/distributed-workflow-memory-concurrent-execute.ts
@@ -43,7 +44,7 @@ const Order = Workflow.make("Order", {
   success: Schema.Number,
   error: Schema.String
 })
-const services = world.sync(Layer.buildWithScope(
+const services = build(world, Layer.buildWithScope(
   Order.toLayer(() =>
     Effect.gen(function*() {
       yield* step("a")

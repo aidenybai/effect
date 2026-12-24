@@ -13,6 +13,7 @@ import * as DurableDeferred from "effect/workflow/DurableDeferred"
 import * as Workflow from "effect/workflow/Workflow"
 import * as WorkflowEngine from "effect/workflow/WorkflowEngine"
 import { World } from "../../src/World.ts"
+import { build } from "./build.ts"
 
 // A parent waits for a child workflow, and the child for a deferred. The child can end while the parent's run is still
 // suspending, so the engine has to remember the wake.
@@ -33,7 +34,7 @@ const Parent = Workflow.make("Parent", {
   idempotencyKey: (payload) => payload.id,
   success: Schema.Number
 })
-const services = world.sync(Layer.buildWithScope(
+const services = build(world, Layer.buildWithScope(
   Layer.mergeAll(
     Child.toLayer(() =>
       Effect.gen(function*() {

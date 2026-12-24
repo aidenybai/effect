@@ -11,6 +11,7 @@ import * as Layer from "effect/Layer"
 import * as RateLimiter from "effect/persistence/RateLimiter"
 import * as Scope from "effect/Scope"
 import { check, World } from "../../src/World.ts"
+import { build } from "./build.ts"
 
 type Scenario = "none" | "window" | "bucket" | "delay"
 
@@ -19,7 +20,7 @@ const window = 4
 const refill = window / limit
 const world = new World()
 const limiter = Context.get(
-  world.sync(Layer.buildWithScope(
+  build(world, Layer.buildWithScope(
     RateLimiter.layer.pipe(Layer.provide(RateLimiter.layerStoreMemory)),
     Scope.makeUnsafe()
   )),

@@ -11,6 +11,7 @@ import * as Layer from "effect/Layer"
 import * as PersistedQueue from "effect/persistence/PersistedQueue"
 import * as Scope from "effect/Scope"
 import { World } from "../../src/World.ts"
+import { build } from "./build.ts"
 
 // The scheduler of `World` never ends the slice of a running fiber. When one ends between the two steps of `take`,
 // the memory store loses the element: repros/bugs/distributed-persisted-queue-memory-loses-element.ts
@@ -20,7 +21,7 @@ type Status = "absent" | "pending" | "processing" | "completed" | "failed"
 const maxAttempts = 2
 const world = new World()
 const store = Context.get(
-  world.sync(Layer.buildWithScope(PersistedQueue.layerStoreMemory, Scope.makeUnsafe())),
+  build(world, Layer.buildWithScope(PersistedQueue.layerStoreMemory, Scope.makeUnsafe())),
   PersistedQueue.PersistedQueueStore
 )
 
