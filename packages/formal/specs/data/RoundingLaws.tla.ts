@@ -2,11 +2,9 @@
 import * as BigDecimal from "effect/BigDecimal"
 import * as Rational from "effect/Rational"
 import { check } from "../../src/World.ts"
+import { fillPowersOfTen } from "./Caches.ts"
 
-// Fills the cache of powers of ten, which would otherwise be a state of the model.
-for (let scale = 0; scale <= 100; scale++) {
-  BigDecimal.equals(BigDecimal.make(BigInt(1), scale), BigDecimal.make(BigInt(1), 0))
-}
+fillPowersOfTen()
 
 /** Digits that TLC's integers can't hold, at scales on both sides of zero. */
 export const agreesOnHugeValues = (
