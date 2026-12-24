@@ -1,9 +1,13 @@
 // @mutant TxSemaphore.ts :: return newPermits > self.capacity ? self.capacity : newPermits => return newPermits
+// @mutant TxPubSub.ts :: if (s > maxSize) maxSize = s => if (s < maxSize) maxSize = s
 // @mutant TxQueue.ts :: rejected.push(value) => rejected.unshift(value)
 // @mutant TxQueue.ts :: yield* Effect.ignoreCause(clear(self)) => yield* Effect.void
 import * as Cause from "effect/Cause"
 import type * as Effect from "effect/Effect"
+import * as PubSub from "effect/PubSub"
+import * as Scope from "effect/Scope"
 import * as Semaphore from "effect/Semaphore"
+import * as TxPubSub from "effect/TxPubSub"
 import * as TxQueue from "effect/TxQueue"
 import * as TxSemaphore from "effect/TxSemaphore"
 import { check, World } from "../../src/World.ts"
@@ -148,6 +152,56 @@ export const closes = (how: keyof typeof closers, count: 0 | 1 | 2, again: keyof
   same("take", TxQueue.take(queue), reason)
   same("clear", TxQueue.clear(queue), how === "end" ? "[]" : reason)
   same("awaitCompletion", TxQueue.awaitCompletion(queue), "returns")
+}
+
+/**
+ * With one subscriber, `TxPubSub` answers as `PubSub` does. With more of them, a dropping `PubSub` refuses a message
+ * for all while one is full, and `TxPubSub` for that one only.
+ */
+export const matchesPubSub = (
+  strategy: "bounded" | "unbounded" | "dropping" | "sliding",
+  capacity: 1 | 2 | 3,
+  count: 0 | 1 | 2 | 3 | 4
+) => {
+  // A bounded one would wait in the middle of the batch, where TxPubSub publishes all or nothing.
+  if (strategy === "bounded" && count > capacity) return
+  const scope = Scope.makeUnsafe()
+  const makePlain = {
+    bounded: PubSub.bounded,
+    unbounded: PubSub.unbounded,
+    dropping: PubSub.dropping,
+    sliding: PubSub.sliding
+  }[strategy]
+  const makeTx = {
+    bounded: TxPubSub.bounded,
+    unbounded: TxPubSub.unbounded,
+    dropping: TxPubSub.dropping,
+    sliding: TxPubSub.sliding
+  }[strategy]
+  const plain = world.sync(makePlain<number>(capacity as never))
+  const tx = world.sync(makeTx<number>(capacity))
+  const messages = Array.from({ length: count }, (_, index) => index)
+  const alike = (name: string, found: Effect.Effect<unknown>, expected: Effect.Effect<unknown>) =>
+    same(name, found, observe(expected))
+
+  alike("publishAll to nobody", TxPubSub.publishAll(tx, messages), PubSub.publishAll(plain, messages))
+  const subscription = world.sync(Scope.provide(PubSub.subscribe(plain), scope))
+  const queue = world.sync(Scope.provide(TxPubSub.subscribe(tx), scope))
+  alike("publishAll", TxPubSub.publishAll(tx, messages), PubSub.publishAll(plain, messages))
+  alike("size", TxPubSub.size(tx), PubSub.size(plain))
+  alike("isFull", TxPubSub.isFull(tx), PubSub.isFull(plain))
+  alike("isEmpty", TxPubSub.isEmpty(tx), PubSub.isEmpty(plain))
+  same("isNonEmpty", TxPubSub.isNonEmpty(tx), `${count > 0}`)
+  alike("takeAll", TxQueue.takeAll(queue), PubSub.takeAll(subscription))
+  alike("isShutdown", TxPubSub.isShutdown(tx), PubSub.isShutdown(plain))
+  same("awaitShutdown", TxPubSub.awaitShutdown(tx), "waits")
+
+  alike("shutdown", TxPubSub.shutdown(tx), PubSub.shutdown(plain))
+  same("awaitShutdown", TxPubSub.awaitShutdown(tx), "returns")
+  alike("isShutdown", TxPubSub.isShutdown(tx), PubSub.isShutdown(plain))
+  alike("publishAll once shut down", TxPubSub.publishAll(tx, messages), PubSub.publishAll(plain, messages))
+  alike("take once shut down", TxQueue.take(queue), PubSub.take(subscription))
+  alike("size once shut down", TxPubSub.size(tx), PubSub.size(plain))
 }
 
 /** Each law makes its own values, and the ids of fibers that it uses up don't matter to the others. @view */
