@@ -92,7 +92,7 @@ const run = ({ op, self, that, f, g, exit, exits }: any): unknown => {
     case "mapBoth":
       return { exit: showExit(Exit.mapBoth(toExit(exit), { onFailure: at(f), onSuccess: at(g) })) }
     case "asVoidAll":
-      return { exit: showExit(Exit.asVoidAll(exits.map(toExit))) }
+      return { exit: showExit(Exit.asVoidAll(exits.map(toExit) as Array<ReturnType<typeof toExit>>)) }
   }
 }
 

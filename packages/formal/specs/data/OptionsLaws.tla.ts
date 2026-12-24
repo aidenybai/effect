@@ -17,7 +17,6 @@ import { check } from "../../src/World.ts"
 /** Values that a truthiness test or `===` would confuse. */
 const values = [undefined, null, 0, -0, NaN, "", false, "a"] as const
 type ValueIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7
-type Value = (typeof values)[number]
 const throwing = () => {
   throw new Error("this branch isn't chosen")
 }
