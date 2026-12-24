@@ -297,14 +297,16 @@ const isKeyed = () => {
 
   // One yield, which gives back what `next` gets
   const once = new Utils.SingleShotGen<string, number>("a")
-  same([once.next(5).value, once.next(6)], ["a", once], "SingleShotGen")
+  same({ ...once.next(5) }, { value: "a", done: false }, "SingleShotGen gives its value")
+  const end = once.next(6)
+  check(end.done === true && end.value === 6, "and then returns the answer")
   const gen = function*() {
     const n: number = yield* { [Symbol.iterator]: () => new Utils.SingleShotGen<string, number>("ask") }
     return n + 1
   }
   const iterator = gen()
   same(iterator.next(), { value: "ask", done: false }, "yields the value")
-  same(iterator.next(1 as never), { value: 2, done: true }, "and returns the answer")
+  same(iterator.next(1 as never), { value: 2, done: true }, "and the generator goes on with it")
   check(Utils.internalCall(() => 5) === 5, "internalCall")
   same(Option.some(Tuple.make(1)), Option.some([1]), "a tuple is an array")
 }
