@@ -68,7 +68,7 @@
         "TxLaws"
       ],
       "shown": "Every subscriber gets every message in the one order of publishing, without a gap, from the moment at which it subscribed. A dropping one misses messages only while it is full, a sliding one evicts the oldest, and a bounded one makes the publisher wait. An interrupted publisher reaches nobody. A subscription ends with its scope, wherever the subscriber is interrupted. With one subscriber it answers as PubSub does",
-      "notShown": "Runs of the real pubsub with more than two subscribers or two messages. With several subscribers a dropping PubSub refuses a message for all while one is full, and TxPubSub for that one only: the documentation doesn't name this difference. A publishAll of more messages than the capacity never commits, which isn't documented either. A subscriber after the shutdown gets an open queue, as documented"
+      "notShown": "Runs of the real pubsub with more than two subscribers or two messages. With several subscribers a dropping PubSub refuses a message for all while one is full, and TxPubSub for that one only, as documented. A bounded publishAll of more messages than the capacity never commits, which isn't documented. A subscriber after the shutdown gets an open queue, as documented"
     },
     "TxQueue": {
       "specs": [
