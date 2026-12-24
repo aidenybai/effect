@@ -13,25 +13,24 @@ import * as Fiber from "effect/Fiber"
 import * as Pool from "effect/Pool"
 import * as Scope from "effect/Scope"
 
-const attempt = (size: number) =>
-  Effect.gen(function*() {
-    const state = { open: 0 }
-    const scope = yield* Scope.make()
-    const pool = yield* Pool.makeWithTTL({
-      acquire: Effect.acquireRelease(Effect.sync(() => ++state.open), () => Effect.sync(() => --state.open)),
-      min: 0,
-      max: size,
-      timeToLive: 20
-    }).pipe(Scope.provide(scope))
-    const borrowers = yield* Effect.forEach(
-      Array.from({ length: size }),
-      () => Effect.forkChild(Pool.use(pool, () => Effect.sleep(1)))
-    )
-    yield* Fiber.awaitAll(borrowers)
-    while (state.open === size) yield* Effect.promise(() => new Promise((resolve) => setImmediate(resolve)))
-    yield* Scope.close(scope, Exit.void)
-    return state.open
-  })
+const attempt = Effect.fnUntraced(function*(size: number) {
+  const state = { open: 0 }
+  const scope = yield* Scope.make()
+  const pool = yield* Pool.makeWithTTL({
+    acquire: Effect.acquireRelease(Effect.sync(() => ++state.open), () => Effect.sync(() => --state.open)),
+    min: 0,
+    max: size,
+    timeToLive: 20
+  }).pipe(Scope.provide(scope))
+  const borrowers = yield* Effect.forEach(
+    Array.from({ length: size }),
+    () => Effect.forkChild(Pool.use(pool, () => Effect.sleep(1)))
+  )
+  yield* Fiber.awaitAll(borrowers)
+  while (state.open === size) yield* Effect.promise(() => new Promise((resolve) => setImmediate(resolve)))
+  yield* Scope.close(scope, Exit.void)
+  return state.open
+})
 
 const leaks: Array<string> = []
 for (let size = 200; size < 260; size += 3) {

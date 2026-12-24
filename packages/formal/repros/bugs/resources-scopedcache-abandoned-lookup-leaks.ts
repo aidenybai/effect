@@ -13,24 +13,23 @@ import * as Scheduler from "effect/Scheduler"
 import * as Scope from "effect/Scope"
 import * as ScopedCache from "effect/ScopedCache"
 
-const attempt = (budget: number, yields: number) =>
-  Effect.gen(function*() {
-    let open = 0
-    const scope = yield* Scope.make()
-    const cache = yield* ScopedCache.make({
-      capacity: 10,
-      lookup: (_: string) => Effect.acquireRelease(Effect.sync(() => ++open), () => Effect.sync(() => --open))
-    }).pipe(Scope.provide(scope))
-    const caller = yield* Effect.forkChild(
-      ScopedCache.get(cache, "key").pipe(Effect.provideService(Scheduler.MaxOpsBeforeYield, budget)),
-      { startImmediately: true }
-    )
-    for (let i = 0; i < yields; i++) yield* Effect.yieldNow
-    yield* Fiber.interrupt(caller)
-    yield* Effect.sleep(5)
-    yield* Scope.close(scope, Exit.void)
-    return open
-  })
+const attempt = Effect.fnUntraced(function*(budget: number, yields: number) {
+  let open = 0
+  const scope = yield* Scope.make()
+  const cache = yield* ScopedCache.make({
+    capacity: 10,
+    lookup: (_: string) => Effect.acquireRelease(Effect.sync(() => ++open), () => Effect.sync(() => --open))
+  }).pipe(Scope.provide(scope))
+  const caller = yield* Effect.forkChild(
+    ScopedCache.get(cache, "key").pipe(Effect.provideService(Scheduler.MaxOpsBeforeYield, budget)),
+    { startImmediately: true }
+  )
+  for (let i = 0; i < yields; i++) yield* Effect.yieldNow
+  yield* Fiber.interrupt(caller)
+  yield* Effect.sleep(5)
+  yield* Scope.close(scope, Exit.void)
+  return open
+})
 
 const found: Array<string> = []
 for (let budget = 1; budget <= 32; budget++) {

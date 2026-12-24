@@ -12,19 +12,18 @@ import * as Effect from "effect/Effect"
 import * as Fiber from "effect/Fiber"
 import * as Scheduler from "effect/Scheduler"
 
-const attempt = (budget: number, yields: number) =>
-  Effect.gen(function*() {
-    const cache = yield* Cache.make({ capacity: 10, lookup: (_: string) => Effect.succeed("looked up") })
-    yield* Effect.forkChild(
-      Cache.set(cache, "key", "set").pipe(Effect.provideService(Scheduler.MaxOpsBeforeYield, budget)),
-      { startImmediately: true }
-    )
-    for (let i = 0; i < yields; i++) yield* Effect.yieldNow
-    const reader = yield* Effect.forkChild(Cache.get(cache, "key"), { startImmediately: true })
-    yield* Fiber.interrupt(reader)
-    yield* Effect.sleep(1)
-    return yield* Effect.exit(Cache.get(cache, "key"))
-  })
+const attempt = Effect.fnUntraced(function*(budget: number, yields: number) {
+  const cache = yield* Cache.make({ capacity: 10, lookup: (_: string) => Effect.succeed("looked up") })
+  yield* Effect.forkChild(
+    Cache.set(cache, "key", "set").pipe(Effect.provideService(Scheduler.MaxOpsBeforeYield, budget)),
+    { startImmediately: true }
+  )
+  for (let i = 0; i < yields; i++) yield* Effect.yieldNow
+  const reader = yield* Effect.forkChild(Cache.get(cache, "key"), { startImmediately: true })
+  yield* Fiber.interrupt(reader)
+  yield* Effect.sleep(1)
+  return yield* Effect.exit(Cache.get(cache, "key"))
+})
 
 const found: Array<string> = []
 for (let budget = 1; budget <= 16; budget++) {

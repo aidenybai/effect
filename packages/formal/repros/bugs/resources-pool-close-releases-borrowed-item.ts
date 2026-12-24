@@ -11,43 +11,42 @@ import * as Pool from "effect/Pool"
 import * as Scheduler from "effect/Scheduler"
 import * as Scope from "effect/Scope"
 
-const attempt = (budget: number, yields: number) =>
-  Effect.gen(function*() {
-    const state = { open: false }
-    let usedClosed = false
-    const scope = yield* Scope.make()
-    const pool = yield* Pool.makeWithTTL({
-      acquire: Effect.acquireRelease(
+const attempt = Effect.fnUntraced(function*(budget: number, yields: number) {
+  const state = { open: false }
+  let usedClosed = false
+  const scope = yield* Scope.make()
+  const pool = yield* Pool.makeWithTTL({
+    acquire: Effect.acquireRelease(
+      Effect.sync(() => {
+        state.open = true
+      }),
+      () =>
         Effect.sync(() => {
-          state.open = true
-        }),
-        () =>
-          Effect.sync(() => {
-            state.open = false
-          })
-      ),
-      min: 1,
-      max: 1,
-      timeToLive: "1 minute",
-      timeToLiveStrategy: "creation"
-    }).pipe(Scope.provide(scope), Effect.provideService(Scheduler.MaxOpsBeforeYield, budget))
-    while (!state.open) yield* Effect.yieldNow
-    for (let i = 0; i < yields; i++) yield* Effect.yieldNow
-    const borrower = yield* Effect.forkChild(
-      Pool.use(pool, () =>
-        Effect.andThen(
-          Effect.sleep(5),
-          Effect.sync(() => {
-            if (!state.open) usedClosed = true
-          })
-        )),
-      { startImmediately: true }
-    )
-    yield* Scope.close(scope, Exit.void)
-    yield* Effect.sleep(10)
-    borrower.interruptUnsafe()
-    return usedClosed
-  })
+          state.open = false
+        })
+    ),
+    min: 1,
+    max: 1,
+    timeToLive: "1 minute",
+    timeToLiveStrategy: "creation"
+  }).pipe(Scope.provide(scope), Effect.provideService(Scheduler.MaxOpsBeforeYield, budget))
+  while (!state.open) yield* Effect.yieldNow
+  for (let i = 0; i < yields; i++) yield* Effect.yieldNow
+  const borrower = yield* Effect.forkChild(
+    Pool.use(pool, () =>
+      Effect.andThen(
+        Effect.sleep(5),
+        Effect.sync(() => {
+          if (!state.open) usedClosed = true
+        })
+      )),
+    { startImmediately: true }
+  )
+  yield* Scope.close(scope, Exit.void)
+  yield* Effect.sleep(10)
+  borrower.interruptUnsafe()
+  return usedClosed
+})
 
 const found: Array<string> = []
 for (let budget = 1; budget <= 32; budget++) {
