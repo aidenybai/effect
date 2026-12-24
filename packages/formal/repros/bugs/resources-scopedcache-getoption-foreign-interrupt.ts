@@ -1,10 +1,11 @@
-// `ScopedCache.getOption`: "If the entry is still pending, waits for it to
-// complete." It finds the entry in one step and counts itself as a caller of the
+// `ScopedCache.getOption`: "If an entry exists, the effect waits for its cached
+// result and returns `Option.some(value)` on success, or fails with the cached
+// lookup error." It finds the entry in one step and counts itself as a caller of the
 // lookup in a later one. When the fiber yields in between and the last counted
 // caller is interrupted, the lookup is interrupted too, and `getOption` ends
 // with an interrupt although nobody interrupted its fiber. `get` counts itself
-// in the same step and is not affected ("Keep scoped cache lookups alive while
-// callers remain", #8396).
+// in the same step and is not affected (#8396: "Keep scoped cache lookups alive
+// while callers remain").
 //
 // Default scheduler and default operation budget: the fiber does some work
 // first, so that its 2048th operation falls between the two steps.

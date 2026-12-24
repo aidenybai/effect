@@ -1,6 +1,7 @@
-// `Pool.get` promises an item, or the acquisition's failure, to every borrower
-// ("If acquisition fails, acquisition errors are surfaced"). Here a borrower
-// waits forever, on the default scheduler and without any interruption:
+// `Pool.get`: "The returned effect waits for an available item when the pool is
+// at capacity. If acquiring a new item fails, the effect fails with the
+// acquisition error." Here a borrower gets neither and waits forever, on the
+// default scheduler and without any interruption:
 //
 // 1. The first borrower invalidates its broken connection. The replacement
 //    fails, and the pool keeps that failure as an item for the next borrower.

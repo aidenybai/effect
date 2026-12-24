@@ -1,4 +1,5 @@
-// A disposed ManagedRuntime rejects new work: "ManagedRuntime disposed".
+// "A runtime cannot be reused after disposal" (ManagedRuntime.make), and new work
+// dies with "ManagedRuntime disposed".
 // `disposeEffect` clears `cachedContext` and then closes the scope that
 // interrupts the layer build. When its fiber yields in between and the build
 // completes, the build sets `cachedContext` again. From then on `runFork`,

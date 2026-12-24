@@ -1,4 +1,5 @@
-// A waiting borrower gets the next item. `waitForItem` checks for an available
+// `Pool.get`: "The returned effect waits for an available item when the pool is
+// at capacity." `waitForItem` checks for an available
 // item before it sleeps, but only when no waiter is registered, and a waiter
 // that was woken before stays registered. A woken borrower whose item is gone
 // goes back to sleep; when it yields on the way and a new item arrives, the

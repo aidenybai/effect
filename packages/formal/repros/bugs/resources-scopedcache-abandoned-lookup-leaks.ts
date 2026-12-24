@@ -1,5 +1,6 @@
-// A ScopedCache owns what its lookups acquire: it is released when the entry
-// leaves the cache or the cache closes. When the last caller of a pending lookup
+// ScopedCache.makeWith: "Each lookup runs in its own entry scope, and that scope is
+// closed when the entry is invalidated, is evicted by capacity, or when the
+// cache's owning scope closes." When the last caller of a pending lookup
 // is interrupted, `awaitEntry` removes the entry and then interrupts the lookup.
 // When the caller yields between the two and the lookup succeeds, the scope of
 // the lookup belongs to no entry any more. Closing the cache does not release it.

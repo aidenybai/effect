@@ -1,4 +1,6 @@
-// The scope of a ScopedCache releases every resource its lookups acquired.
+// ScopedCache.makeWith: "Each lookup runs in its own entry scope, and that scope is
+// closed when the entry is invalidated, is evicted by capacity, or when the
+// cache's owning scope closes."
 // `ScopedCache.refresh` runs the lookup in a new scope and calls `timeToLive`
 // before it stores the entry. When `timeToLive` throws, `refresh` dies as it
 // should, but no one closes the new scope, not even the closing cache. `get`

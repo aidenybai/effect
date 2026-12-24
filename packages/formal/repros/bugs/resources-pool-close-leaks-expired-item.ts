@@ -1,5 +1,5 @@
-// "When the surrounding Scope closes, all pool items are released." The time to
-// live fiber removes an expired item from the pool, and only then runs its
+// A Pool "releases all acquired values when the pool scope closes" (Pool.ts).
+// The time to live fiber removes an expired item from the pool, and only then runs its
 // finalizer. The two steps are interruptible, so when the fiber yields between
 // them (it does after 2048 operations) and the pool closes, the fiber is
 // interrupted and `shutdown` no longer finds the item. It is never released.

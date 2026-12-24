@@ -1,4 +1,5 @@
-// Closing the scope of a pool releases everything its acquisitions acquired.
+// A Pool "releases all acquired values when the pool scope closes" (Pool.ts), and
+// the test "finalizer is called for failed allocations" includes failed ones.
 // The pool runs the finalizers of a failed acquisition in a fiber forked into
 // its scope. `Effect.forkIn` interrupts that fiber before it starts when the
 // scope is already closing, so an acquisition that fails while the pool closes

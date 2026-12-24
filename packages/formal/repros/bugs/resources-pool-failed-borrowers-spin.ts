@@ -1,11 +1,11 @@
-// "If acquisition fails, acquisition errors are surfaced" and a borrower whose
-// acquisition failed gets that failure (#10988, #11038). Two borrowers can keep
+// `Pool.get`: "If acquiring a new item fails, the effect fails with the
+// acquisition error" (see also #10988 and #11038). Two borrowers can keep
 // each other busy forever instead: each resize that finds nobody asleep bumps
 // the failure counter and stops, each borrower that sees a new counter asks for
 // another resize before it sleeps. No acquisition is ever attempted again, and
 // both fibers and the resizes spin at full CPU.
 //
-// As in "a failed acquisition settles every waiting borrower" (Pool.test.ts),
+// As in "every borrower gets a failed acquisition wherever it yields" (Pool.test.ts),
 // which passes a small `MaxOpsBeforeYield` to its borrowers. Three borrowers
 // that start a few yields apart are enough.
 import * as Effect from "effect/Effect"
