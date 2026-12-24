@@ -7,6 +7,35 @@
       "shown": "Every match is found however the bytes are split, if the first byte of the needle is nowhere else in it (proved for any text and needle)",
       "notShown": "Needles that repeat their first byte: see the bug. The port of the search for runtimes other than Node"
     },
+    "net/IpInterface": {
+      "specs": [
+        "IpNetworks"
+      ],
+      "shown": "`format` then `fromString` gives the same interface, and the interface keeps the bits after its prefix.",
+      "notShown": "Only IPv4."
+    },
+    "net/IpNetwork": {
+      "specs": [
+        "IpNetworks"
+      ],
+      "shown": "For any address width: masking gives the only network with that prefix, `containsNetwork` is the inclusion of all addresses and a partial order, `overlaps` is a shared address, and two networks are nested or disjoint. On the source, `contains`, `containsNetwork`, `overlaps` and `addressCount` agree with intervals of numbers.",
+      "notShown": "The laws use IPv4 addresses with the bytes 0, 127, 128 and 255. IPv6 networks were only compared with node by a random test."
+    },
+    "net/NetAddress": {
+      "specs": [
+        "NetAddress"
+      ],
+      "shown": "IPv6 text is the shortest form of RFC 5952 and is read back as the same address, as is the long form. The same for IPv4, IPv4-mapped addresses and addresses with a port. Octal, hexadecimal, signs and spaces are rejected.",
+      "notShown": "Segments are 0, 1 and ffff. Scoped addresses and Unix sockets aren't covered."
+    },
+    "process/CommandLine": {
+      "specs": [
+        "CommandLine",
+        "CommandLineQuote"
+      ],
+      "shown": "`join` then `template` gives the same POSIX arguments, an MSVC parser and a PowerShell parser read back what was quoted, NUL is rejected. The Windows backslash rule is proved for words of any length.",
+      "notShown": "The PowerShell and MSVC parsers are written from their documentation, the real shells don't run. The proof is about the quoting algorithm, the laws connect it to the source for short words."
+    },
     "reactivity/Atom": {
       "specs": [
         "AtomRegistry",
@@ -71,6 +100,16 @@
       "title": "The multipart byte search loses a match that is split between two writes when the needle repeats its first byte",
       "module": "http/MultipartParser/Search",
       "repro": "repros/bugs/services-multipart-search-split.ts"
+    },
+    {
+      "title": "Cookies.makeCookie throws a URIError instead of returning a CookiesError",
+      "module": "http/Cookies",
+      "repro": "repros/bugs/services-cookie-lone-surrogate.ts"
+    },
+    {
+      "title": "A cookie with a very large Max-Age is stored with an invalid date and never sent",
+      "module": "http/Cookies",
+      "repro": "repros/bugs/services-cookie-large-max-age.ts"
     }
   ],
   "gaps": [
