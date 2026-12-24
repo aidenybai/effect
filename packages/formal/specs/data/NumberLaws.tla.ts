@@ -98,7 +98,11 @@ export const remainderIsExact = (i: Index, k: Index) => {
   const exponent = Math.min(x, y)
   const exact = (a * BigInt(10) ** BigInt(x - exponent)) % (b * BigInt(10) ** BigInt(y - exponent))
   const nearest = Number(`${exact}e${exponent}`)
-  check(out === nearest || (nearest === 0 && exact !== zero && Math.abs(out) === Number.MIN_VALUE), "exact on decimals")
+  // The least number stands for a remainder too small for a double, as 0 says that the divisor divides the dividend
+  check(
+    nearest === 0 && exact !== zero ? Math.abs(out) === Number.MIN_VALUE : out === nearest,
+    "exact on decimals"
+  )
 }
 
 export const nextPow2IsSmallest = (exponent: 1 | 2 | 3 | 29 | 31 | 52 | 53 | 1000 | 1022, part: 0 | 1 | 2 | 3) => {
