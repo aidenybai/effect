@@ -85,6 +85,13 @@
       "shown": "`join` then `template` gives the same POSIX arguments, an MSVC parser and a PowerShell parser read back what was quoted, NUL is rejected. The Windows backslash rule is proved for words of any length.",
       "notShown": "The PowerShell and MSVC parsers are written from their documentation, the real shells don't run. The proof is about the quoting algorithm, the laws connect it to the source for short words."
     },
+    "reactivity/AsyncResult": {
+      "specs": [
+        "AsyncResult"
+      ],
+      "shown": "map and flatMap obey the functor and monad laws and typing for all values, causes and timestamps, a failure after a result shows the last success of that result, waiting changes only the flag. On the source: the same laws for ten results of every shape, `all`, `toExit`, the builder (the first handler that fits runs, and only that) and the JSON codec.",
+      "notShown": "Equality ignores timestamps and the last success of a failure, as in the source. `getOrThrow`, `replacePrevious` and the matchers are only read."
+    },
     "reactivity/Atom": {
       "specs": [
         "AtomRegistry",
@@ -92,6 +99,14 @@
       ],
       "shown": "Derived atoms, writable atoms and `batch` through the registry",
       "notShown": "Effects, streams, pagination and the other constructors"
+    },
+    "reactivity/AtomRef": {
+      "specs": [
+        "AtomRefList",
+        "AtomRefDerived"
+      ],
+      "shown": "The listener list: its links lead to every subscriber and to nobody else after any number of subscriptions and cancellations, every subscriber was told the current value, and one that unsubscribed hears nothing. The source takes the same steps as the model. Refs for properties, mapped refs and collections tell a listener exactly the changes, once, and a collection holds the items that the calls put in.",
+      "notShown": "A listener that calls the ref it listens to: a nested `set` leaves the older listeners with the old value last. A second call of one cancel function and a cancellation inside a listener (bug). An item that was removed from a collection still notifies it."
     },
     "reactivity/AtomRegistry": {
       "specs": [
@@ -101,7 +116,15 @@
         "AtomIdleTimes"
       ],
       "shown": "Observed atoms hold the value of their inputs, an atom never runs without a change of a source, a batch runs each atom once and listeners hear only its result, unused nodes are removed Idle atoms: one is removed only after its whole TTL since the last use, at most two timer resolutions later, atoms share timers, and no timer is left behind.",
-      "notShown": "Idle TTL. Outside of a batch, an atom that depends on a source in two ways can run twice for one write. Reads inside of a batch: see the bug Idle atoms that read each other, a resolution of 0 and TTLs above 2^31 ms (bugs)."
+      "notShown": "Outside of a batch, an atom that depends on a source in two ways can run twice for one write. Reads inside of a batch: see the bug Idle atoms that read each other, a resolution of 0 and TTLs above 2^31 ms (bugs)."
+    },
+    "reactivity/Hydration": {
+      "specs": [
+        "Hydration",
+        "HydrationStream"
+      ],
+      "shown": "A client that hydrates the JSON of a server has its atoms and only the serializable ones. A running client hears the new values at once and keeps a success that is newer. A result that is streamed later arrives in a client that did or didn't use the atom yet, unless the client has a newer one.",
+      "notShown": "Values that can't be encoded or decoded, `value-only`, and atoms with an `initialValueTarget`."
     },
     "reactivity/Reactivity": {
       "specs": [
@@ -248,6 +271,26 @@
       "title": "Inserts that run at once lose a column that the first one leaves out",
       "module": "sql/SqlModel",
       "repro": "repros/bugs/services-sql-insert-batch-drops-column.ts"
+    },
+    {
+      "title": "An atom with an idle TTL is lost after a millisecond when the registry has `defaultIdleTTL: 0`, or when the TTL is above 2^31 ms",
+      "module": "reactivity/AtomRegistry",
+      "repro": "repros/bugs/services-atom-idle-ttl-timer.ts"
+    },
+    {
+      "title": "A derived atom that reaches its idle TTL takes the atoms it read along, even if they were in use a moment ago",
+      "module": "reactivity/AtomRegistry",
+      "repro": "repros/bugs/services-atom-idle-ttl-shared.ts"
+    },
+    {
+      "title": "`useAtomRef` of a collection never renders its changes in Vue and Solid, because the collection changes its array in place",
+      "module": "reactivity/AtomRef",
+      "repro": "repros/bugs/services-atom-ref-collection-view.ts"
+    },
+    {
+      "title": "Unsubscribing from an AtomRef twice, or while listeners are told about a change, calls a listener that had unsubscribed",
+      "module": "reactivity/AtomRef",
+      "repro": "repros/bugs/services-atom-ref-unsubscribe.ts"
     }
   ],
   "gaps": [
