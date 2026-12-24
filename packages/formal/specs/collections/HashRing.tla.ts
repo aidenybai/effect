@@ -18,7 +18,10 @@ const copies = [0, 1, 0, 0].map((copy, ref) => ({ copy, [PrimaryKey.symbol]: () 
 /** Below, on, between and above the points, and closer to the lower or to the higher one. */
 const inputs = ["user-10", "aacc:1", "user-1", "user-2", "a", "abcdef", "shard-1", "orders"]
 
-/** With this base weight, a node has as many points as its weight here. */
+/**
+ * With this base weight, a node has as many points as its weight here. A product of weight and base weight that rounds
+ * to 0 has no place here: `repros/bugs/collections-hashring-weight.ts` shows that such a node owns nothing.
+ */
 const baseWeight = 2
 const ring = HashRing.make<PrimaryKey.PrimaryKey>({ baseWeight })
 /** The module caches the hash of each shard, and an invariant can't fill a cache. */
