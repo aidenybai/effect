@@ -2,7 +2,7 @@
 // anywhere and one is interrupted.
 // `withPermitsIfAvailable` starts first. Between the wake-up of a waiter and its
 // next step it takes permits away, and then another waiter that fits can stay
-// asleep: repros/bugs/concurrency-semaphore-waiter-sleeps-beside-permit.ts.
+// asleep: repros/undecided/concurrency-semaphore-waiter-sleeps-beside-permit.ts.
 // @mutant Semaphore.ts :: internal.scopeAddFinalizer(scope, this.release(n)) => internal.void
 // @mutant Semaphore.ts :: if (firstAvailableWaiter(self) === waiter) { => if (false) {
 // @mutant Semaphore.ts :: this.releaseUnsafe(internal.getCurrentFiber()!, n) => void 0
