@@ -2,7 +2,9 @@
 // @timeout 300
 // @mutant workflow/DurableQueue.ts :: } as any, { id }).pipe( => } as any).pipe(
 // @mutant workflow/WorkflowEngine.ts :: Effect.delay(options.clock.duration) => Effect.delay(0)
-import "./ascii.ts"
+// It comes first, because Effect makes its decoders when its modules load.
+import { asciiDecoder } from "./ascii.ts"
+
 import * as Context from "effect/Context"
 import * as Digest from "effect/crypto/Digest"
 import * as Effect from "effect/Effect"
@@ -23,6 +25,7 @@ import { build } from "./build.ts"
 // moment, so it replays while it waits for the clock or for the job.
 
 const world = new World()
+if (TextDecoder as unknown !== asciiDecoder) throw new Error("the decoder of the host is still there")
 Math.random = () => 0.5
 // The digest names the job. The text itself is as good a name, and unlike a digest of the host it comes at once.
 Object.assign(Digest.sha256, { implementation: (bytes: Uint8Array) => bytes })
