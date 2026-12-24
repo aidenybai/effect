@@ -49,6 +49,28 @@
       ],
       "shown": "For any number of permits, requests and groups: no permit is lost or made up, nobody waits beside a free permit, at most one waiting request has a part of its permits, and so waiting requests never wait only for each other. A group is served in the order of arrival. The source refines this with every order of requests, releases and one interruption. A group that waits all the time has a turn between two turns of another such group. `withPermits`, `withPermit` and `withPermitsIfAvailable` return every permit",
       "notShown": "Turns are unfair to a group while another one is empty for a moment, and an interruption at one yield loses permits: a bug each. That every request is served when holders release is model-checked, not proved without bounds. Requests above the capacity, which never complete"
+    },
+    "Latch": {
+      "specs": [
+        "Latch"
+      ],
+      "shown": "For any number of fibers and calls: nobody waits at an open latch, an `open` or `release` lets go everyone who waits at that moment and nobody who arrives later, and whoever was let go goes on. The source refines this for `open`, `release`, `openUnsafe`, `close` and `whenOpen`, with one interruption; each call answers whether it changed something",
+      "notShown": "`closeUnsafe`. A source check has two waiting fibers and three calls"
+    },
+    "Deferred": {
+      "specs": [
+        "Deferred"
+      ],
+      "shown": "For any number of fibers: the first completion wins and is final, everyone who waits or arrives later gets that result, and nobody waits beside a result. The source refines this for `succeed`, `fail`, `complete` with an effect that yields, and `await`, with an interruption of a waiter or of the completing fiber (which completes the deferred with the interruption)",
+      "notShown": "`into`, and the variants that only build another exit (`sync`, `die`, `failCause`, `done`)"
+    },
+    "MutableList": {
+      "specs": [
+        "MutableList",
+        "MutableListCompact"
+      ],
+      "shown": "For any size and order of calls: the list gives its elements in order of their place, each once, no matter how `append`, `prepend`, batches, `take`, `takeN`, `takeNVoid`, `filter` and `clear` mix; the length is right and no bucket is empty. The source refines this bucket by bucket, leaves the caller's arrays alone unless they are given away, and keeps the rest when it compacts a bucket at offset 1024",
+      "notShown": "`takeN` can return the very array that was given to `appendAll`, so changing the result changes that array; the docs don't say so"
     }
   },
   "blocked": {},
@@ -124,6 +146,16 @@
       "title": "`@fair` has no effect when the program has no top-level `let`, so liveness checks report a trace that stutters",
       "repro": "repros/gaps/concurrency-fair-without-let.tla.ts",
       "workaround": "Keep a counter in a top-level `let`"
+    },
+    {
+      "title": "UNSOUND: `tla tlapm` proves false temporal theorems, because PTL treats the bound of `NEW f \\in S` as constant even when S mentions a variable",
+      "repro": "repros/gaps/concurrency-ptl-unsound/PtlUnsound.tla",
+      "workaround": "Check every proof with the reference `tlapm` too, and prove the PTL step in a lemma without the bound"
+    },
+    {
+      "title": "`@refines` can't compare a scalar constant of the `.cfg` with numbers from a set there, once the program imports Effect",
+      "repro": "repros/gaps/concurrency-refines-number-constants/model.tla.ts",
+      "workaround": "Define `None == 0` in the module"
     }
   ]
 }

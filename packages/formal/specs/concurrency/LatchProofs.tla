@@ -51,12 +51,13 @@ THEOREM Safety == Spec => PassesProperly
   <2> QED BY <2>1, <2>2, <2>3, <2>4, <2>5, <2>6 DEF Next
 <1> QED BY <1>1, Inductive, PTL DEF Spec, PassesProperly
 
-THEOREM Liveness == FairSpec => Progress
-<1> SUFFICES ASSUME NEW f \in Fibers PROVE FairSpec => (f \in waking ~> ~(f \in waking))
-  BY DEF Progress
+LEMMA GoesOn == ASSUME NEW f PROVE FairSpec => (f \in waking ~> ~(f \in waking))
 <1>1. f \in waking /\ <<Wake>>_vars => (~(f \in waking))'
   BY DEF Wake
 <1>2. f \in waking => ENABLED <<Wake>>_vars
   BY ExpandENABLED DEF Wake, vars
 <1> QED BY <1>1, <1>2, PTL DEF FairSpec
+
+THEOREM Liveness == FairSpec => Progress
+BY GoesOn DEF Progress
 =============================================================================
