@@ -2,20 +2,20 @@
 EXTENDS Lines, SequenceTheorems, TLAPS
 
 Types ==
-  /\ text \in Seq(Characters) /\ index \in Nat /\ index <= Len(text) /\ done \in BOOLEAN
-  /\ line \in Seq(Characters) /\ piece \in Seq(Characters) /\ out \in Seq(Characters)
+  /\ text \in Seq(Codes) /\ index \in Nat /\ index <= Len(text) /\ done \in BOOLEAN
+  /\ line \in Seq(Codes) /\ piece \in Seq(Codes) /\ out \in Seq(Codes)
   /\ done => index = Len(text)
 Inv == Types /\ Joined /\ OneLine /\ Whole
 
-LEMMA TextsAreSequences == \A t \in Texts : t \in Seq(Characters)
+LEMMA TextsAreSequences == \A t \in Texts : t \in Seq(Codes)
   BY ConstantsRight DEF Texts
 
 LEMMA Starting ==
   ASSUME NEW t \in Texts, Start(t)
   PROVE  Inv
-<1>1. text \in Seq(Characters) /\ Len(text) \in Nat
+<1>1. text \in Seq(Codes) /\ Len(text) \in Nat
   BY TextsAreSequences DEF Start
-<1>2. SubSeq(text, 1, 0) = <<>> /\ <<>> \in Seq(Characters) /\ Len(<<>>) = 0
+<1>2. SubSeq(text, 1, 0) = <<>> /\ <<>> \in Seq(Codes) /\ Len(<<>>) = 0
   BY <1>1
 <1>3. OneLine
   <2>1. piece = line \o <<>> /\ \A j \in 1..Len(line) : FALSE
@@ -34,22 +34,22 @@ LEMMA Taking ==
        /\ out' = out \o SubSeq(text, index + 1, e + Width(e))
        /\ index' = e + Width(e)
   BY DEF TakeLine
-<1>2. /\ text \in Seq(Characters) /\ index \in Nat /\ Len(text) \in Nat /\ e \in Nat /\ index <= e /\ e <= Len(text)
+<1>2. /\ text \in Seq(Codes) /\ index \in Nat /\ Len(text) \in Nat /\ e \in Nat /\ index <= e /\ e <= Len(text)
       /\ index < Len(text) /\ text' = text /\ done' = done /\ ~done
   BY DEF Inv, Types, TakeLine
 <1>3. /\ Width(e) \in 0..2 /\ e + Width(e) <= Len(text) /\ index < e + Width(e)
       /\ (Width(e) = 0 <=> e = Len(text))
-      /\ (Width(e) = 2 => text[e + 1] = "CR" /\ text[e + 2] = "LF")
-      /\ (Width(e) = 1 => ~(e + 1 < Len(text) /\ text[e + 1] = "CR" /\ text[e + 2] = "LF"))
+      /\ (Width(e) = 2 => text[e + 1] = CR /\ text[e + 2] = LF)
+      /\ (Width(e) = 1 => ~(e + 1 < Len(text) /\ text[e + 1] = CR /\ text[e + 2] = LF))
   BY <1>2 DEF Width
 <1> DEFINE w == Width(e)  break == SubSeq(text, e + 1, e + w)
-<1>4. /\ line' \in Seq(Characters) /\ Len(line') = e - index /\ \A j \in 1..(e - index) : line'[j] = text[index + j]
-      /\ piece' \in Seq(Characters) /\ Len(piece') = e + w - index
+<1>4. /\ line' \in Seq(Codes) /\ Len(line') = e - index /\ \A j \in 1..(e - index) : line'[j] = text[index + j]
+      /\ piece' \in Seq(Codes) /\ Len(piece') = e + w - index
       /\ \A j \in 1..(e + w - index) : piece'[j] = text[index + j]
-      /\ break \in Seq(Characters) /\ Len(break) = w /\ \A j \in 1..w : break[j] = text[e + j]
+      /\ break \in Seq(Codes) /\ Len(break) = w /\ \A j \in 1..w : break[j] = text[e + j]
   <2>1. \A a, b \in Nat : a <= b /\ b <= Len(text) =>
           LET part == SubSeq(text, a + 1, b) IN
-          /\ part \in Seq(Characters) /\ Len(part) = b - a
+          /\ part \in Seq(Codes) /\ Len(part) = b - a
           /\ \A j \in 1..(b - a) : part[j] = text[a + j]
     BY <1>2
   <2>2. w \in Nat /\ e + w \in Nat /\ index <= e + w /\ (e + w) - e = w
@@ -57,24 +57,24 @@ LEMMA Taking ==
   <2>3. line' = SubSeq(text, index + 1, e) /\ piece' = SubSeq(text, index + 1, e + w)
     BY <1>1
   <2> HIDE DEF w
-  <2>4. line' \in Seq(Characters) /\ Len(line') = e - index /\ \A j \in 1..(e - index) : line'[j] = text[index + j]
+  <2>4. line' \in Seq(Codes) /\ Len(line') = e - index /\ \A j \in 1..(e - index) : line'[j] = text[index + j]
     BY <1>2, <2>1, <2>3
-  <2>5. /\ piece' \in Seq(Characters) /\ Len(piece') = e + w - index
+  <2>5. /\ piece' \in Seq(Codes) /\ Len(piece') = e + w - index
         /\ \A j \in 1..(e + w - index) : piece'[j] = text[index + j]
     BY <1>2, <1>3, <2>1, <2>2, <2>3 DEF w
-  <2>6. break \in Seq(Characters) /\ Len(break) = w /\ \A j \in 1..w : break[j] = text[e + j]
+  <2>6. break \in Seq(Codes) /\ Len(break) = w /\ \A j \in 1..w : break[j] = text[e + j]
     BY <1>2, <1>3, <2>1, <2>2 DEF w
   <2> QED BY <2>4, <2>5, <2>6
-<1>5. out' = SubSeq(text, 1, e + w) /\ out' \in Seq(Characters)
+<1>5. out' = SubSeq(text, 1, e + w) /\ out' \in Seq(Codes)
   <2>1. out = SubSeq(text, 1, index)
     BY DEF Inv, Joined
   <2>2. SubSeq(text, 1, index) \o SubSeq(text, index + 1, e + w) = SubSeq(text, 1, e + w)
     <3> DEFINE a == SubSeq(text, 1, index)  b == SubSeq(text, index + 1, e + w)  c == SubSeq(text, 1, e + w)
-    <3>1. /\ a \in Seq(Characters) /\ Len(a) = index /\ \A j \in 1..index : a[j] = text[j]
-          /\ b \in Seq(Characters) /\ Len(b) = e + w - index /\ \A j \in 1..(e + w - index) : b[j] = text[index + j]
-          /\ c \in Seq(Characters) /\ Len(c) = e + w /\ \A j \in 1..(e + w) : c[j] = text[j]
+    <3>1. /\ a \in Seq(Codes) /\ Len(a) = index /\ \A j \in 1..index : a[j] = text[j]
+          /\ b \in Seq(Codes) /\ Len(b) = e + w - index /\ \A j \in 1..(e + w - index) : b[j] = text[index + j]
+          /\ c \in Seq(Codes) /\ Len(c) = e + w /\ \A j \in 1..(e + w) : c[j] = text[j]
       BY <1>2, <1>3
-    <3>2. /\ a \o b \in Seq(Characters) /\ Len(a \o b) = e + w
+    <3>2. /\ a \o b \in Seq(Codes) /\ Len(a \o b) = e + w
           /\ \A j \in 1..(e + w) : (a \o b)[j] = IF j <= index THEN a[j] ELSE b[j - index]
       BY <1>2, <1>3, <3>1
     <3>3. \A j \in 1..(e + w) : (a \o b)[j] = c[j]
@@ -85,21 +85,21 @@ LEMMA Taking ==
   <2>1. \A j \in 1..Len(line') : ~IsBreak(line'[j])
     BY <1>1, <1>2, <1>4
   <2>2. piece' = line' \o break
-    <3>1. /\ line' \o break \in Seq(Characters) /\ Len(line' \o break) = e + w - index
+    <3>1. /\ line' \o break \in Seq(Codes) /\ Len(line' \o break) = e + w - index
           /\ \A j \in 1..(e + w - index) : (line' \o break)[j] = IF j <= e - index THEN line'[j] ELSE break[j - (e - index)]
       BY <1>2, <1>3, <1>4
     <3>2. \A j \in 1..(e + w - index) : (line' \o break)[j] = piece'[j]
       BY <1>2, <1>3, <1>4, <3>1
     <3> QED BY <1>4, <3>1, <3>2, SeqEqual
-  <2>3. break \in {<<>>, <<"CR">>, <<"LF">>, <<"CR", "LF">>}
+  <2>3. break \in {<<>>, <<CR>>, <<LF>>, <<CR, LF>>}
     <3>1. CASE w = 0
       BY <1>4, <3>1
     <3>2. CASE w = 1
-      <4>1. break[1] = "CR" \/ break[1] = "LF"
+      <4>1. break[1] = CR \/ break[1] = LF
         BY <1>1, <1>3, <1>4, <3>2 DEF IsBreak
       <4> QED BY <1>4, <3>2, <4>1
     <3>3. CASE w = 2
-      <4>1. break[1] = "CR" /\ break[2] = "LF"
+      <4>1. break[1] = CR /\ break[2] = LF
         BY <1>3, <1>4, <3>3
       <4> QED BY <1>4, <3>3, <4>1
     <3> QED BY <1>3, <3>1, <3>2, <3>3
@@ -115,15 +115,21 @@ LEMMA Taking ==
       BY <1>2, <2>1, <2>3
     <3> QED BY <1>2, <1>3, <2>1, <2>3, <3>1 DEF Whole
   <2>4. CASE w = 2
-    BY <1>2, <1>3, <2>1, <2>4 DEF Whole
+    <3>1. index' = e + 2 /\ text[e + 2] = LF /\ LF # CR
+      BY <1>3, <2>1, <2>4 DEF LF, CR
+    <3> QED BY <2>1, <3>1 DEF Whole
   <2> QED BY <1>3, <2>2, <2>3, <2>4
 <1>8. Types' /\ Joined'
   <2>1. index' = e + w /\ index' \in Nat /\ index' <= Len(text) /\ ~done'
     BY <1>1, <1>2, <1>3
-  <2>2. out' = SubSeq(text', 1, index') /\ out' \in Seq(Characters)
+  <2>2. out' = SubSeq(text', 1, index') /\ out' \in Seq(Codes)
     BY <1>2, <1>5, <2>1
   <2>3. Types'
-    BY <1>2, <1>4, <2>1, <2>2 DEF Types
+    <3>1. line' \in Seq(Codes) /\ piece' \in Seq(Codes)
+      BY <1>4
+    <3>2. text' \in Seq(Codes) /\ index' <= Len(text') /\ done' \in BOOLEAN /\ (done' => index' = Len(text'))
+      BY <1>2, <2>1 DEF Inv, Types
+    <3> QED BY <2>1, <2>2, <3>1, <3>2 DEF Types
   <2> QED BY <2>1, <2>2, <2>3 DEF Joined
 <1> QED BY <1>1, <1>2, <1>3, <1>6, <1>7, <1>8 DEF Inv
 
@@ -145,9 +151,9 @@ THEOREM Safe == Spec => [](Joined /\ OneLine /\ Whole) /\ Advances
   <2>1. PICK t \in Texts : /\ text' = t /\ index' = 0 /\ line' = <<>> /\ piece' = <<>> /\ out' = <<>>
                            /\ done' = FALSE
     BY DEF Again
-  <2>2. text' \in Seq(Characters) /\ Len(text') \in Nat
+  <2>2. text' \in Seq(Codes) /\ Len(text') \in Nat
     BY <2>1, TextsAreSequences
-  <2>3. SubSeq(text', 1, 0) = <<>> /\ <<>> \in Seq(Characters) /\ Len(<<>>) = 0
+  <2>3. SubSeq(text', 1, 0) = <<>> /\ <<>> \in Seq(Codes) /\ Len(<<>>) = 0
     BY <2>2
   <2>4. OneLine'
     <3>1. piece' = line' \o <<>> /\ \A j \in 1..Len(line') : FALSE
