@@ -1,6 +1,8 @@
 // The function that `AtomRef.subscribe` returns takes the listener out of a linked list. Calling it again, or
 // calling it while listeners are told about a change, uses links that are out of date: a listener that had
 // unsubscribed is called again.
+// No doc, type or test says what a second call does.
+
 import * as AtomRef from "effect/reactivity/AtomRef"
 
 let heard: Array<string> = []

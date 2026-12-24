@@ -36,7 +36,7 @@ Subscribe ==
   /\ UNCHANGED value
 
 (* Only the first call. The links of a listener that is gone are out of date, *)
-(* see repros/bugs/services-atom-ref-unsubscribe.ts.                          *)
+(* see repros/undecided/services-atom-ref-unsubscribe.ts.                 *)
 Unsubscribe(l) ==
   /\ l \in active
   /\ head' = IF head = l THEN next[l] ELSE head

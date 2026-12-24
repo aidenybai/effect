@@ -1,6 +1,7 @@
 // `HttpStaticServer` serves a file with an unknown extension as `application/octet-stream`. It looks the extension up
 // in a plain object, so for `file.constructor` and `file.__proto__` it finds what every object inherits, and sends
-// `content-type: function Object() { [native code] }`.
+// `content-type: function Object() { [native code] }`. `mimeTypes` is typed as a `Record<string, string>`, and a header
+// as a string.
 import * as Effect from "effect/Effect"
 import * as FileSystem from "effect/FileSystem"
 import * as HttpEffect from "effect/http/HttpEffect"

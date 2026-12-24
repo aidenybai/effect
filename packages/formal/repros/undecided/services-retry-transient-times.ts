@@ -1,6 +1,8 @@
 // `HttpClient.retryTransient({ times: 3 })` sends one request and at most 3 retries when the server always answers 503,
 // and also when the connection always fails. When both happen, each failed connection starts the count of the answers
 // again, so one call sends up to (times + 1)² = 16 requests. The same goes for a schedule such as `Schedule.recurs(3)`.
+// The docs don't say what `times` counts, and the tests cover only one kind of failure at a time.
+
 import * as Effect from "effect/Effect"
 import * as HttpClient from "effect/http/HttpClient"
 import * as HttpClientError from "effect/http/HttpClientError"

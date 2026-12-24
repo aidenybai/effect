@@ -1,4 +1,6 @@
 /**
+ * The docs of `Effect.ensuring` say that its finalizer "is guaranteed to be executed" once the effect started.
+ *
  * Several fibers can wait in the `pull` of one datagram socket, and an error or the end of its scope fails all of
  * them. `ReaderState.failWaiters` resumes them one after the other from a copy of the list. When the first one
  * interrupts the others, as `Effect.all` does, the loop then resumes a fiber that is no longer in `pull` but in the

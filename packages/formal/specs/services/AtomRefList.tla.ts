@@ -30,7 +30,7 @@ export const subscribe = () => {
   known.push(ref.value)
 }
 
-/** Only once for each, see repros/bugs/services-atom-ref-unsubscribe.ts. */
+/** Only once for each, see repros/undecided/services-atom-ref-unsubscribe.ts. */
 export const unsubscribe = (index: 0 | 1 | 2 | 3) => {
   if (index >= listeners.length || !isActive[index]) return false
   cancels[index]()

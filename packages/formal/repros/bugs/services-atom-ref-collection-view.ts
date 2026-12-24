@@ -1,3 +1,5 @@
+// The docs of Vue's `useAtomRef` say that it "Returns a read-only Vue ref that tracks an atom reference", and a
+// collection "notifies subscribers when items are inserted, removed, or changed".
 // `AtomRef.collection` changes its array in place, so listeners get the array they already have. `useAtomRef` of
 // @effect/atom-vue and @effect/atom-solid compare the new value with the old one, see the same array, and never
 // render the items that `push`, `insertAt` and `remove` changed. The same goes for `collection.map((refs) => refs)`.

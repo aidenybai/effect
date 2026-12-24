@@ -2,6 +2,8 @@
 // parser skips the spaces after the colon of a header. When a chunk ends right after the colon or after the
 // first space, the parser can't see the next byte, takes the value as started and keeps the spaces in it.
 // `part.headers` is then different from one upload to the next.
+// No doc or test says that the values of headers don't depend on the chunks.
+
 import * as MultipartParser from "effect/http/MultipartParser"
 
 const parse = (chunks: ReadonlyArray<string>) => {

@@ -124,7 +124,7 @@ export const oneAtATime = () => !isOverlapping
 
 /**
  * No request comes after an answer that is good, and `times` bounds the retries for answers and for errors. Both
- * together can be more: repros/bugs/services-retry-transient-times.ts
+ * together can be more: repros/undecided/services-retry-transient-times.ts
  */
 export const boundsRetries = () =>
   attempts.slice(0, -1).every(({ answer }) => answer === "unavailable" || answer === "unreachable") &&

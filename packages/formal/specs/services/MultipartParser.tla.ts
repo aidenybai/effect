@@ -17,7 +17,7 @@ const bodies = {
 const toBytes = (text: string) => Uint8Array.from(text, (char) => char.charCodeAt(0))
 const toText = (bytes: Uint8Array) => Array.from(bytes, (byte) => String.fromCharCode(byte)).join("")
 
-// The spaces after a colon stay if a chunk ends there: repros/bugs/services-multipart-header-space.ts
+// The spaces after a colon stay if a chunk ends there: repros/undecided/services-multipart-header-space.ts
 const show = (headers: MultipartParser.PartInfo["headers"]) =>
   Object.keys(headers).map((key) => [key, [headers[key]].flat().map((value) => value.trimStart())])
 

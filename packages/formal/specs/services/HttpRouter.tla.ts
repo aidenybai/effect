@@ -72,7 +72,7 @@ export const prefixesCompose = (outer: Prefix, inner: "/c" | "/c/", rest: Rest) 
 
 /**
  * `*` takes every method, the own route of a path wins over a wildcard, and HEAD falls back to GET. A route for every
- * method takes HEAD first: repros/bugs/services-router-head-catch-all.ts
+ * method takes HEAD first: repros/undecided/services-router-head-catch-all.ts
  */
 export const picksRoutes = (method: "GET" | "HEAD" | "POST", all: "none" | "first" | "last") => {
   const router = world.sync(HttpRouter.make)

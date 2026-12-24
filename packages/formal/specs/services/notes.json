@@ -432,11 +432,6 @@
       "repro": "repros/bugs/services-router-lowercase-length.ts"
     },
     {
-      "title": "A multipart header value keeps its leading space when a chunk ends after the colon",
-      "module": "http/MultipartParser",
-      "repro": "repros/bugs/services-multipart-header-space.ts"
-    },
-    {
       "title": "`sql.in` binds a fragment itself instead of its value",
       "module": "sql/Statement",
       "repro": "repros/bugs/services-sql-in-fragment.ts"
@@ -467,29 +462,14 @@
       "repro": "repros/bugs/services-atom-ref-collection-view.ts"
     },
     {
-      "title": "Unsubscribing from an AtomRef twice, or while listeners are told about a change, calls a listener that had unsubscribed",
-      "module": "reactivity/AtomRef",
-      "repro": "repros/bugs/services-atom-ref-unsubscribe.ts"
-    },
-    {
       "title": "A pre-response handler that fails leaves the request without an answer when there is no middleware",
       "module": "http/HttpEffect",
       "repro": "repros/bugs/services-pre-response-hook-hangs.ts"
     },
     {
-      "title": "`retryTransient({ times })` sends up to (times + 1)² requests when 503s and connection errors mix",
-      "module": "http/HttpClient",
-      "repro": "repros/bugs/services-retry-transient-times.ts"
-    },
-    {
       "title": "The static server sends a function's text as `Content-Type` for `file.constructor`",
       "module": "http/HttpStaticServer",
       "repro": "repros/bugs/services-static-mime-prototype.ts"
-    },
-    {
-      "title": "HEAD doesn't fall back to the GET route when a catch-all route for every method exists",
-      "module": "http/HttpRouter",
-      "repro": "repros/bugs/services-router-head-catch-all.ts"
     },
     {
       "title": "When a datagram socket fails, a waiting fiber that another one interrupts is resumed in the middle of its cleanup, so its finalizer is cut off",
@@ -529,6 +509,26 @@
       "title": "Messages sent while a worker posts its buffer overtake the buffered ones",
       "module": "workers/Worker",
       "repro": "repros/undecided/services-worker-buffer-overtaken.ts"
+    },
+    {
+      "title": "Unsubscribing from an AtomRef twice, or while listeners are told about a change, calls a listener that had unsubscribed",
+      "module": "reactivity/AtomRef",
+      "repro": "repros/undecided/services-atom-ref-unsubscribe.ts"
+    },
+    {
+      "title": "A multipart header value keeps its leading space when a chunk ends after the colon",
+      "module": "http/MultipartParser",
+      "repro": "repros/undecided/services-multipart-header-space.ts"
+    },
+    {
+      "title": "`retryTransient({ times })` sends up to (times + 1)² requests when 503s and connection errors mix",
+      "module": "http/HttpClient",
+      "repro": "repros/undecided/services-retry-transient-times.ts"
+    },
+    {
+      "title": "HEAD doesn't fall back to the GET route when a catch-all route for every method exists",
+      "module": "http/HttpRouter",
+      "repro": "repros/undecided/services-router-head-catch-all.ts"
     }
   ]
 }
