@@ -1,11 +1,60 @@
 {
   "modules": {
+    "http/Cookies": {
+      "specs": [
+        "Cookies",
+        "KeyedList",
+        "PercentEncoding"
+      ],
+      "shown": "`serializeCookie` then `fromSetCookie` keeps the value and the attributes, `toCookieHeader` then `parseHeader` keeps the values, nothing that is accepted adds a separator, a list has one cookie for each name, domain and path, and a client stores and sends what the rules of RFC 6265 for hosts, paths, Secure and Max-Age say. Percent encoding and keyed lists are proved for any length.",
+      "notShown": "Values of up to two characters from a list of 15. JS.tla leaves the host's URL, URLSearchParams and TextDecoder out, so WebGlobals.ts has small ones, which agree with node's in a random test. `Expires` dates of other formats aren't covered."
+    },
+    "http/FindMyWay": {
+      "specs": [
+        "RoutePrecedence"
+      ],
+      "shown": "The router finds the route that the precedence of its segments gives, in every order of the registrations, with the right parameters, and decodes a parameter exactly once. The precedence is proved to be total and without ties for routes and paths of any length.",
+      "notShown": "Three routes at a time with up to three segments, compared with a simple search on 400,000 random cases more in node. The TLA+ module has no parameters with a suffix."
+    },
+    "http/Headers": {
+      "specs": [
+        "HttpValues",
+        "KeyedList"
+      ],
+      "shown": "Names ignore their case, and `get`, `set`, `append`, `remove` and `merge` follow the laws of a keyed list. `formatLink` then `parseLink` gives the same links, whatever the text of a title is.",
+      "notShown": "HTTP dates and Retry-After have no spec here."
+    },
+    "http/HttpTraceContext": {
+      "specs": [
+        "HttpValues",
+        "PercentEncoding"
+      ],
+      "shown": "Baggage is read back as it was written, whatever the text of a value is. `w3c` accepts the ids and flags of the W3C recommendation only and reads the sampled bit.",
+      "notShown": "The B3 formats."
+    },
+    "http/MultipartParser": {
+      "specs": [
+        "MultipartParser",
+        "MultipartSearch"
+      ],
+      "shown": "Four bodies (a field, a file, a broken header, a missing end) give the same parts in up to three chunks that end anywhere. The search for the boundary is proved for any text and any split.",
+      "notShown": "Header values are compared without the spaces in front, because of a bug. The limits for sizes and other charsets aren't covered."
+    },
     "http/MultipartParser/Search": {
       "specs": [
         "MultipartSearch"
       ],
       "shown": "Every match is found however the bytes are split, if the first byte of the needle is nowhere else in it (proved for any text and needle)",
       "notShown": "Needles that repeat their first byte: see the bug. The port of the search for runtimes other than Node"
+    },
+    "http/UrlParams": {
+      "specs": [
+        "HttpValues",
+        "KeyedList",
+        "PercentEncoding"
+      ],
+      "shown": "`toString` and `URLSearchParams` round trip, and `set`, `append`, `remove`, `getAll`, `getLast` and `toRecord` follow the laws of a keyed list, also for the key `__proto__`.",
+      "notShown": "`redactUrl` and nested records. JS.tla leaves the host's URL, URLSearchParams and TextDecoder out, so WebGlobals.ts has small ones, which agree with node's in a random test."
     },
     "net/IpInterface": {
       "specs": [
@@ -66,6 +115,14 @@
       "shown": "A call returns the answer to its own request, an interrupt always reaches the server, and a call that isn't interrupted ends (proved for any number of calls, checked on the real client and server for two)",
       "notShown": "Streams, more than one client, a lost connection"
     },
+    "rpc/RpcSerialization": {
+      "specs": [
+        "RpcSerialization",
+        "LineFraming"
+      ],
+      "shown": "NDJSON gives the same messages wherever the chunks end, proved for any text and any chunks, and a broken line takes no other with it. Every JSON-RPC message is read back as it was written, and a batch has one answer after its last exit, in every order.",
+      "notShown": "The laws cut between characters, not inside of one. The buffer limit and the binary format aren't covered. Two requests of a batch with one id leave the batch without an answer, which JSON-RPC doesn't allow a client to send."
+    },
     "rpc/RpcServer": {
       "specs": [
         "RpcSession"
@@ -110,6 +167,16 @@
       "title": "A cookie with a very large Max-Age is stored with an invalid date and never sent",
       "module": "http/Cookies",
       "repro": "repros/bugs/services-cookie-large-max-age.ts"
+    },
+    {
+      "title": "The router cuts parameters at the wrong place after İ, because it is longer in lower case",
+      "module": "http/FindMyWay",
+      "repro": "repros/bugs/services-router-lowercase-length.ts"
+    },
+    {
+      "title": "A multipart header value keeps its leading space when a chunk ends after the colon",
+      "module": "http/MultipartParser",
+      "repro": "repros/bugs/services-multipart-header-space.ts"
     }
   ],
   "gaps": [
