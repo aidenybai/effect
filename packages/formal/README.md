@@ -63,6 +63,7 @@ node src/coverage.ts                # write COVERAGE.md
 - A proof has no `OMITTED`, no `PROOF OMITTED` and no `ASSUME` or `AXIOM` beyond the types of the constants.
 - Add `@fair` only to what the runtime guarantees: that a scheduled task runs and that a timer fires.
 - A bug counts when a file in `repros/bugs` shows it with plain `node` and the default scheduler. It exits with 1 while the bug is there.
+- Surprising behaviour that no doc, type or test rules out isn't a bug. Its repro goes to `repros/undecided`.
 - A gap counts when a file in `repros/gaps` shows it. The first line says the command, what it prints and what it should print.
 - `notes.json` in each area says in one line what is shown for a module, and what isn't.
 
