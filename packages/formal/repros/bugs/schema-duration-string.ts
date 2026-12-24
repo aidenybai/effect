@@ -3,7 +3,8 @@
  * `String(duration)`, producing strings such as `"2000 millis"` or `"10 nanos"`
  * that round-trip through the parser". A duration of 1e21 milliseconds or more
  * is printed with an exponent, `"1e+21 millis"`, which the parser rejects. So
- * `Schema.DurationFromString` writes a string that it can't read.
+ * `Schema.DurationFromString`, which "is encoded as a parseable `string`",
+ * writes a string that it can't read.
  */
 import * as Duration from "effect/Duration"
 import * as Schema from "effect/Schema"
