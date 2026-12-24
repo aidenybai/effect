@@ -18,7 +18,9 @@
         "Split",
         "Switch",
         "GroupBy",
-        "Throttle"
+        "Throttle",
+        "Timed",
+        "Scoped"
       ],
       "shown": "merge: no element lost, repeated or reordered within a side, at most one element ahead of the consumer, both sides closed before the end, for every halt strategy and with an interrupt; 60 pure operators: the result never depends on the chunks; monad laws",
       "notShown": ""
