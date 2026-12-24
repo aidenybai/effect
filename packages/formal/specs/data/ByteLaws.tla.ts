@@ -62,8 +62,23 @@ export const readsEveryUnit = (
 }
 
 const nameless = [
-  ...["", "B", "1", "-1 B", "+1 B", "1e3 B", "1. B", ".5 kB", "1 kb", "1 KB", "1 k B", "0x1 B", "1.5 B", "0.0001 kB"],
-  ...["1,5 kB", "NaN B", "1 constructor"]
+  "",
+  "B",
+  "1",
+  "-1 B",
+  "+1 B",
+  "1e3 B",
+  "1. B",
+  ".5 kB",
+  "1 kb",
+  "1 KB",
+  "1 k B",
+  "0x1 B",
+  "1.5 B",
+  "0.0001 kB",
+  "1,5 kB",
+  "NaN B",
+  "1 constructor"
 ]
 
 export const rejectsTheRest = () => {
