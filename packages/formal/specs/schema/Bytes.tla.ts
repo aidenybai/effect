@@ -2,6 +2,7 @@
 // @mutant encoding/Ndjson.ts :: afterCR = byte === CR => afterCR = false
 // @mutant encoding/Ndjson.ts :: line.set(bytes, offset) => line.set(bytes, 0)
 // @mutant Channel.ts :: decoder.decode(bytes, streamOptions) => decoder.decode(bytes)
+// oxlint-disable-next-line import/no-unassigned-import -- It must run before the modules that decode.
 import "./utf8.ts"
 import * as Channel from "effect/Channel"
 import * as Ndjson from "effect/encoding/Ndjson"

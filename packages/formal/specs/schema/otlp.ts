@@ -5,6 +5,7 @@ import * as Exit from "effect/Exit"
 import type * as Fiber from "effect/Fiber"
 import * as HttpBody from "effect/http/HttpBody"
 import * as HttpClient from "effect/http/HttpClient"
+import type { HttpClientError } from "effect/http/HttpClientError"
 import * as Logger from "effect/Logger"
 import * as OtlpExporter from "effect/observability/OtlpExporter"
 import * as Scope from "effect/Scope"
@@ -44,7 +45,7 @@ const loseQueue = () => {
   items = items.map((status) => status === "queued" ? "lost" : status)
 }
 
-const client = HttpClient.makeWith<never, never, never, never>(
+const client = HttpClient.makeWith<HttpClientError, never, HttpClientError, never>(
   () =>
     Effect.suspend(() => {
       const ids = batch

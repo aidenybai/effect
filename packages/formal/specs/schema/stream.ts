@@ -11,7 +11,7 @@ export interface Outcome {
   readonly error: string | undefined
 }
 
-type AnyChannel = Channel.Channel<any, any, any, any, any, any>
+type AnyChannel = Channel.Channel<any, any, any, any, never, any, any>
 
 const describe = (value: any): string =>
   JSON.stringify(value, (key, field) => key === "stack" || key === "cause" ? undefined : field)
@@ -32,7 +32,7 @@ export const run = (channel: AnyChannel, chunks: ReadonlyArray<unknown>): Outcom
 /** The text in one chunk, in every pair of chunks, and one character at a time. */
 export const splits = <T extends string | Uint8Array>(text: T): Array<Array<T>> => {
   const slice = (from: number, to: number) => text.slice(from, to) as T
-  const all = [Array.from(text, (_, index) => slice(index, index + 1))]
+  const all = [Array.from({ length: text.length }, (_, index) => slice(index, index + 1))]
   for (let cut = 1; cut < text.length; cut++) all.push([slice(0, cut), slice(cut, text.length)])
   return all
 }

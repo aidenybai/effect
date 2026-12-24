@@ -60,7 +60,7 @@ export const build = (shape: Shape, first: Leaf, second: Leaf): Schema.Codec<any
       return Schema.Struct({ a: Schema.optionalKey(a), b: Schema.optional(b) })
     case "defaults":
       return Schema.Struct({
-        a: a.pipe(Schema.withConstructorDefault(Effect.succeed("aa"))),
+        a: (a as Schema.String).pipe(Schema.withConstructorDefault(Effect.succeed("aa"))),
         b: Schema.String.pipe(Schema.withDecodingDefaultKey(Effect.succeed("bb")))
       }) as any
     case "proto":
@@ -80,7 +80,7 @@ export const build = (shape: Shape, first: Leaf, second: Leaf): Schema.Codec<any
     case "tupleRest":
       return Schema.TupleWithRest(Schema.Tuple([a]), [Schema.String, b])
     case "record":
-      return Schema.Record(leaves.min2() as any, a)
+      return Schema.Record(Schema.String.check(Schema.isMinLength(2)), a)
     case "structRest":
       return Schema.StructWithRest(Schema.Struct({ a }), [Schema.Record(Schema.String, Schema.Unknown)])
     case "anyOf":

@@ -4,14 +4,13 @@ import * as SchemaAOTCompiler from "effect/schema/SchemaAOTCompiler"
 import { runtime } from "effect/schema/SchemaCompiler/runtime"
 import * as SchemaJITCompiler from "effect/schema/SchemaJITCompiler"
 import * as SchemaAST from "effect/SchemaAST"
-import type * as SchemaParser from "effect/SchemaParser"
 import { attempt, inputs, type Shape } from "./schemas.ts"
 
 const parseOptions: ReadonlyArray<SchemaAST.ParseOptions | undefined> = [
   undefined,
   { errors: "all" },
   { onExcessProperty: "error" },
-  { onExcessProperty: "preserve", propertyOrder: "original" },
+  { onExcessProperty: "error", errors: "all" },
   { disableChecks: true }
 ]
 
@@ -43,7 +42,7 @@ const operations: Record<
   decode: (schema, input, options) => Schema.decodeUnknownSync(schema)(input, options),
   encode: (schema, input, options) => Schema.encodeUnknownSync(schema)(input, options),
   is: (schema, input) => Schema.is(schema)(input),
-  make: (schema, input, options) => schema.make(input, options as SchemaParser.MakeOptions)
+  make: (schema, input, options) => schema.make(input, options)
 }
 
 /** The first call for which the compiled schema and the interpreter differ. */

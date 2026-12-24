@@ -30,8 +30,7 @@ export const runTask = (index: 0 | 1 | 2) => otlp.runTask(index)
 /** @fair */
 export const runTimer = () => otlp.runTimer()
 
-export const staysInItsLimits = () =>
-  otlp.inFlight().length <= 2 && otlp.inFlight().every((size) => size >= 1 && size <= 1)
+export const staysInItsLimits = () => otlp.inFlight().length <= 2 && otlp.inFlight().every((size) => size === 1)
 
 export const losesNothingElse = () => otlp.losesNothingElse()
 
