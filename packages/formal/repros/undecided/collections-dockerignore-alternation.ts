@@ -3,6 +3,8 @@
 // expression without escaping them (moby/patternmatcher v0.6.1, the version that the tests of IgnoreFile pin). There,
 // `*.txt|*.log` ignores `a.txt` and `b.log`, and `a{2}?` ignores `aab`. Effect reads both literally and reports nothing,
 // so files that Docker ignores are kept.
+// Undecided: `shouldEscape` of patternmatcher means to escape both, but `1 << (b / 8)` overflows a byte for them. Effect
+// does what Docker intended, and the docs don't list these characters among those that fail.
 import * as IgnoreFile from "effect/IgnoreFile"
 import * as PathFilter from "effect/PathFilter"
 import * as Result from "effect/Result"
@@ -18,4 +20,6 @@ for (const [pattern, path] of ignoredByDocker) {
   console.log(`${pattern}  ${path}: Docker ignores it, Effect: ${outcome}`)
   if (outcome === "kept") process.exitCode = 1
 }
-if (process.exitCode === 1) console.log("BUG: a pattern that Docker reads as a regular expression is read literally")
+if (process.exitCode === 1) {
+  console.log("UNDECIDED: a pattern that Docker reads as a regular expression is read literally")
+}

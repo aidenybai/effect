@@ -158,7 +158,7 @@ const docker = (lines: ReadonlyArray<Line>) => {
   agree(parsed.success, rules, [false], text)
 }
 
-/** `|` and `{2}` have no place here: `repros/bugs/collections-dockerignore-alternation.ts` shows what goes wrong. */
+/** `|` and `{2}` have no place here: `repros/undecided/collections-dockerignore-alternation.ts` shows why. */
 export const dockerPatterns = () => {
   for (const pattern of sequencesOf(segments, 3)) docker([{ isNegated: false, tokens: joined(pattern) }])
   for (const name of sequencesOf([a, star, any, slash, oneOf("[^b]", (c) => c !== "b")], 3)) {

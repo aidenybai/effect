@@ -175,7 +175,7 @@
         "IgnoreFileLaws"
       ],
       "shown": "Lines of a `.gitignore` and a `.dockerignore` keep and ignore the paths that a definition from the docs gives, with exceptions, comments, spaces, scopes and errors",
-      "notShown": "Outside of tla-ts, random files agree with Git and with moby/patternmatcher v0.6.1, except for the bug. `***/`, and `**` next to other characters of a segment, differ from Git, as the docs say"
+      "notShown": "Outside of tla-ts, random files agree with Git and with moby/patternmatcher v0.6.1, except for the undecided `|` and `{2}`. `***/`, and `**` next to other characters of a segment, differ from Git, as the docs say"
     },
     "Path": {
       "specs": [
@@ -191,11 +191,6 @@
       "title": "`toFileUrl` leaves `|` as it is, so `/c|/x` becomes `file:///c:/x` and reads back as `/c:/x`",
       "module": "Path",
       "repro": "repros/bugs/collections-path-to-file-url.ts"
-    },
-    {
-      "title": "`dockerignore` reads `|` and `{2}` in a pattern with a wildcard literally, where Docker reads a regular expression and the docs promise a `ParseError`",
-      "module": "IgnoreFile",
-      "repro": "repros/bugs/collections-dockerignore-alternation.ts"
     }
   ],
   "undecided": [
@@ -203,6 +198,11 @@
       "title": "A node whose weight times the base weight rounds to 0 is in the ring but never owns an input or a shard",
       "module": "HashRing",
       "repro": "repros/undecided/collections-hashring-weight.ts"
+    },
+    {
+      "title": "`dockerignore` reads `|` and `{2}` in a pattern with a wildcard literally, where Docker reads a regular expression only because its own escaping of them overflows a byte",
+      "module": "IgnoreFile",
+      "repro": "repros/undecided/collections-dockerignore-alternation.ts"
     }
   ],
   "gaps": [
