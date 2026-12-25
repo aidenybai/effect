@@ -784,7 +784,17 @@ export const round: {
     return self
   }
   const factor = Math.pow(10, precision)
-  return Math.round(self * factor) / factor
+  const rounded = Math.round(self * factor)
+  if (precision > 0 && Number.isInteger(precision) && Number.isFinite(self) && !Number.isFinite(rounded)) {
+    const [coefficient, exponent] = self.toExponential().split("e")
+    const shifted = Number(`${coefficient}e${Number(exponent) + precision}`)
+    if (!Number.isFinite(shifted)) return self
+    const value = Math.round(shifted)
+    if (value === 0) return value
+    const [roundedCoefficient, roundedExponent] = value.toExponential().split("e")
+    return Number(`${roundedCoefficient}e${Number(roundedExponent) - precision}`)
+  }
+  return rounded / factor
 })
 
 /**
