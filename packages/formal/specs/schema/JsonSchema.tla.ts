@@ -195,14 +195,14 @@ export const componentsKeepTheirReferences = (a: Name, b: Name, c: Name) => {
     definitions
   })
   const keys = Object.keys(result.definitions)
-  check(keys.length === names.length, `${names} become ${keys}`)
+  check(keys.length === names.length, `${names.length} names become ${keys.length} keys`)
   check(keys.every((key) => /^[a-zA-Z0-9.\-_]+$/.test(key)), `a key of ${keys} is invalid`)
   for (const name of names) {
     if (/^[a-zA-Z0-9.\-_]+$/.test(name)) check(keys.includes(name), `the valid key ${name} is renamed`)
   }
   result.schemas.forEach((schema, index) => {
     const key = decodeURIComponent((schema.$ref as string).replace("#/components/schemas/", ""))
-    check(result.definitions[key]?.const === index, `${names[index]} refers to ${key}`)
+    check(result.definitions[key]?.const === index, `the name ${index} refers to ${key}`)
     const back = JsonSchema.fromSchemaOpenApi3_1(schema)
     check(back.schema.$ref === `#/$defs/${key}`, `goes back to ${back.schema.$ref}`)
   })
