@@ -1,7 +1,7 @@
-import { round } from "../../src/Number.ts"
+import { round } from "effect/Number"
 
 let tested = false
-let precisionUsed = 0
+export let precisionUsed = 0
 let actual = ""
 export function roundFraction(precision: 307 | 308 | 309): void {
   precisionUsed = precision
