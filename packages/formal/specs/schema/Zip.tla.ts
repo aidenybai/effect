@@ -1,6 +1,6 @@
 // @heap 10000
 // @mutant encoding/Zip.ts :: queue.length < DESCRIPTOR_PEEK && !this.ended => queue.length < 12 && !this.ended
-// @mutant encoding/Zip.ts :: (wide ? 20 : 12) => (wide ? 16 : 12)
+// @mutant encoding/Zip.ts :: (wide ? 20 : 12) => (wide ? 24 : 12)
 // @mutant encoding/Zip.ts :: seconds >= 0 && seconds <= 0x7fffffff => seconds >= 0
 // @mutant internal/inflate.ts :: ((bitBuffer >>> 5) & 31) + 1 => ((bitBuffer >>> 5) & 31)
 // oxlint-disable-next-line import/no-unassigned-import -- It must run before the modules that decode.
