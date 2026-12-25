@@ -1,0 +1,1247 @@
+{
+  "modules": {
+    "FileSystem": {
+      "specs": [
+        "HostServices",
+        "FileExists"
+      ],
+      "shown": "`stream` gives the bytes from the offset, no more than asked, in pieces no larger than the chunk size; `exists` is false only for a file that isn't there.",
+      "notShown": "`glob` and `sink`."
+    },
+    "Stdio": {
+      "specs": [
+        "HostServices"
+      ],
+      "shown": "The test layer is empty where nothing is given, and is no terminal.",
+      "notShown": ""
+    },
+    "ai/AgUi": {
+      "specs": [
+        "AgUiRuns"
+      ],
+      "shown": "A run starts once and ends once, keeps its events in order, closes what is open in reverse order, and never tells a client what failed. Model steps are numbered and closed, and a tool call that was streamed isn't told twice.",
+      "notShown": "Subagents, reasoning spans, and `toPrompt`, which only maps messages."
+    },
+    "ai/Chat": {
+      "specs": [
+        "ChatHistory",
+        "ChatHistoryThree"
+      ],
+      "shown": "Proved: calls take turns, each is asked with the whole history before it and adds its turn right after, and nothing in the history moves. Checked on the real chat with two `generateText` and one `streamText`, failures and an interrupt, on every schedule: every answer follows its question",
+      "notShown": "A `streamText` that is interrupted while it waits: services-chat-stream-interrupt-waits. Tool rounds, `generateObject` and persistence."
+    },
+    "ai/Decision": {
+      "specs": [
+        "Decisions"
+      ],
+      "shown": "Its definitions run in the checks of ai/DecisionModel.",
+      "notShown": "The types of paths to images."
+    },
+    "ai/DecisionModel": {
+      "specs": [
+        "Decisions"
+      ],
+      "shown": "An answer that is passed on has a known label, a distribution that sums to 1, a rating on the scale and a box inside of the picture; `decideSettled` keeps good answers next to the reasons of the others, and `decide` fails with a refusal first; each picture is sent once.",
+      "notShown": "Pictures by URL."
+    },
+    "ai/EmbeddingModel": {
+      "specs": [
+        "AiProviders"
+      ],
+      "shown": "Requests made together go to the provider at once, each gets its own vector, and a wrong number of vectors is an error.",
+      "notShown": "`batchKey`."
+    },
+    "ai/IdGenerator": {
+      "specs": [
+        "AiPrompts"
+      ],
+      "shown": "An ID has the asked prefix, separator, size and letters, and a separator from the alphabet is an error.",
+      "notShown": "That random IDs differ."
+    },
+    "ai/LanguageModel": {
+      "specs": [
+        "ToolRound",
+        "ChatHistory"
+      ],
+      "shown": "On every schedule of a streamed answer with two tool calls: the handlers stay within `concurrency`, a result follows its call, the finish comes last, a stream that ends well leaves no call without a result, also when it was cut off, and no handler outlives it.",
+      "notShown": "Approvals, `generateObject`, dynamic tools and preliminary results. A handler that crashes before the answer is cut off: services-tool-defect-after-truncation."
+    },
+    "ai/McpClient": {
+      "specs": [
+        "McpPipe"
+      ],
+      "shown": "Over stdio, for two requests with an interrupt, an exit and a close in any order: each gets the answer with its own number, also when a line comes in halves; an answer that was written before the server ended isn't lost, also when it arrives after the exit; an interrupted request is cancelled at the server; nobody waits for a server that is gone.",
+      "notShown": "The HTTP transport, discovery pages and skills. Two events in one turn, but for an interrupt with output."
+    },
+    "ai/McpServer": {
+      "specs": [
+        "McpSession",
+        "McpSessions"
+      ],
+      "shown": "Over HTTP with room for one session, a new session never takes the place of one whose request is still answered, and takes that of an idle one. A call to a session that is gone gets a 404, a DELETE stops its calls without a result, and every request gets one answer, also when a client goes away. Proved for any number of sessions: a request keeps its session unless a client ends it, a session that is gone stays gone, and the sessions never outnumber the limit or the requests that run at once.",
+      "notShown": "The server isn't checked as a refinement, because its sessions are internal. Which idle session goes first, stdio, notifications, subscriptions, requests from the server to a client, resources, prompts, skills, and the schemas."
+    },
+    "ai/Model": {
+      "specs": [
+        "AiProviders"
+      ],
+      "shown": "A model gives its service and both names, and one that captured its requirements keeps them.",
+      "notShown": ""
+    },
+    "ai/Prompt": {
+      "specs": [
+        "AiPrompts",
+        "PromptTruncation",
+        "PromptTruncationThree"
+      ],
+      "shown": "For every short sequence of response parts: results follow their call, results of earlier calls come first, preliminary results are left out, text of a cut stream stays and its reasoning goes. `concat` is associative and keeps the messages themselves, and `setSystem` keeps one system message.",
+      "notShown": "The schemas of the parts, their options, and files, sources and approvals. Laws hold for up to three parts or messages."
+    },
+    "ai/ResponseIdTracker": {
+      "specs": [
+        "ChatHistory"
+      ],
+      "shown": "In one conversation the response ID and the shorter prompt together say exactly what the full prompt says, also after failures and interrupts",
+      "notShown": "Two conversations that share messages: services-response-id-other-branch"
+    },
+    "ai/Skill": {
+      "specs": [
+        "AgUiRuns"
+      ],
+      "shown": "A skill comes back from its files, for frontmatter and instructions made of line ends, quotes, marks and separators.",
+      "notShown": "A fuzz of 20,000 skills in node found no difference either."
+    },
+    "ai/Telemetry": {
+      "specs": [
+        "AiProviders"
+      ],
+      "shown": "Every attribute with a value is written in snake case, also zero, false and the empty text, and missing ones aren't.",
+      "notShown": "`CurrentSpanTransformer`."
+    },
+    "ai/Tokenizer": {
+      "specs": [
+        "AiPrompts",
+        "PromptTruncation",
+        "PromptTruncationThree"
+      ],
+      "shown": "`truncate` keeps the longest end of the prompt that fits. Proved for any number of messages and any cost that doesn't shrink when a message is added, and that it ends; checked on the source for up to three messages.",
+      "notShown": "Tokenizers of the providers. A tokenizer whose count can shrink with a longer prompt is outside the proof."
+    },
+    "ai/Tool": {
+      "specs": [
+        "ToolRound"
+      ],
+      "shown": "Its tools run in the check of ai/LanguageModel.",
+      "notShown": "The JSON schemas of parameters."
+    },
+    "ai/Toolkit": {
+      "specs": [
+        "AiPrompts"
+      ],
+      "shown": "A handler gives its preliminary results in order and then exactly one final result. Unknown tools (also `constructor`) and bad parameters are errors, and `failureMode: \"return\"` makes a failure a result.",
+      "notShown": "Handlers that run at once, `merge`, and the types."
+    },
+    "ai/TranscriptionModel": {
+      "specs": [
+        "LiveTranscript"
+      ],
+      "shown": "For two chunks with room for one, two sessions and final or partial segments in any order, with tasks in the order of the scheduler: each session gets exactly the audio since the last final segment that still had room, and all that comes, and a final segment gets no more updates.",
+      "notShown": "The `error` strategy, the times of segments, and a failure of the audio itself."
+    },
+    "ai/WorkloadIdentity": {
+      "specs": [
+        "WorkloadToken"
+      ],
+      "shown": "For four requests of two callers with a failed exchange, a revoked token, an expiry or an interrupt, one in each run, and answers in any order, with tasks in the order of the scheduler: callers share one exchange, no token is sent after three quarters of its time, a caller that begins after a token was refused gets another, and a refused token doesn't throw away a newer one.",
+      "notShown": "The redaction of errors and the checks of the URL."
+    },
+    "chat/Chat": {
+      "specs": [
+        "ChatRouting"
+      ],
+      "shown": "A call reaches the adapter of its platform, the last one that was registered.",
+      "notShown": ""
+    },
+    "chat/ChatAdapter": {
+      "specs": [
+        "ChatRouting"
+      ],
+      "shown": "Only errors that say `retry` are tried again, `maxRetries` times at most.",
+      "notShown": "The times of the waits."
+    },
+    "chat/ChatEvent": {
+      "specs": [
+        "ChatRouting"
+      ],
+      "shown": "Two different events have different dedupe keys.",
+      "notShown": "Reactions have no thread in their key, which is documented."
+    },
+    "chat/ChatHandler": {
+      "specs": [
+        "ChatRouting"
+      ],
+      "shown": "Handlers get every event but the bot's own messages, unless they ask for them.",
+      "notShown": ""
+    },
+    "chat/ChatInteraction": {
+      "specs": [
+        "ChatDeadline",
+        "ChatForms"
+      ],
+      "shown": "Proved, and checked on the real `handle` on every schedule: a late click goes on and its modal is refused once, a late submit is stopped, and an interrupted caller leaves no handler. A value comes back from the string of its button, and a handler gets only values of its own type.",
+      "notShown": "Commands and elements on a page."
+    },
+    "chat/ChatMarkdown": {
+      "specs": [
+        "ChatMarkdownPost",
+        "ChatMarkdownStream",
+        "ChatReply"
+      ],
+      "shown": "`post`: the parts put together are the input, none is too long, and each closes its fences. `stream`, on every schedule with one failed write and an interrupt: writes take turns, the platform never shows what upstream didn't say, an error splits the input into posted, uncertain and remaining, and what arrived is written before the reply ends. Proved for a model of the edits, for a text of any length.",
+      "notShown": "Broken by services-chat-markdown-blank-message, services-chat-markdown-error-repeats-blank and services-chat-markdown-interrupt-after-failure. Native streams: one whose append may have landed can repeat text on a platform without `edit`. A defect in an adapter: services-chat-markdown-hidden-defect. The real source isn't linked to the model by a refinement: the model has no interrupt and no write that may have landed."
+    },
+    "chat/ChatTest": {
+      "specs": [
+        "ChatFaults"
+      ],
+      "shown": "Its faults hit the next calls of their op and no others, store a message only if it landed, and each attempt of a retry is a call.",
+      "notShown": "The conformance suite, native streams, interactions and the limits of the fake platform."
+    },
+    "chat/ChatThread": {
+      "specs": [
+        "ChatRouting"
+      ],
+      "shown": "Threads and their strings round trip.",
+      "notShown": ""
+    },
+    "cli/Argument": {
+      "specs": [
+        "CliParse",
+        "CliCommands"
+      ],
+      "shown": "Its parameters run in the check of cli/Command: aliases, defaults, optional, repeated, bounded and key-value ones.",
+      "notShown": "Files, dates and prompts as fallbacks."
+    },
+    "cli/CliOutput": {
+      "specs": [
+        "CliText"
+      ],
+      "shown": "Widths add up over styles, wide signs and signs that make one letter, and the descriptions of help start in one column.",
+      "notShown": "The other sections of help."
+    },
+    "cli/Command": {
+      "specs": [
+        "CliParse",
+        "CliCommands"
+      ],
+      "shown": "The parser agrees with one written from the docs on every two words of a list and a file after them, in any order of flags and operands, and picks the subcommand.",
+      "notShown": "Wizard, help and version flags."
+    },
+    "cli/CommandSpec": {
+      "specs": [
+        "CliSpec"
+      ],
+      "shown": "A flag or an argument is described as required exactly when its command doesn't run without it; only the names of a command lead to it; a subcommand has the shared flags of its parent.",
+      "notShown": "Types, fallbacks, bounds and examples of the description."
+    },
+    "cli/Flag": {
+      "specs": [
+        "CliParse",
+        "CliCommands"
+      ],
+      "shown": "Its parameters run in the check of cli/Command: aliases, defaults, optional, repeated, bounded and key-value ones.",
+      "notShown": "Files, dates and prompts as fallbacks."
+    },
+    "cli/GlobalFlag": {
+      "specs": [
+        "CliSpec"
+      ],
+      "shown": "A global action runs in place of the handler and a global setting reaches the handler of a subcommand, before or after its name.",
+      "notShown": "The built-in flags for help, version, completions and the log level."
+    },
+    "cli/HelpDoc": {
+      "specs": [
+        "CliText"
+      ],
+      "shown": "Its documents run in the check of cli/CliOutput.",
+      "notShown": ""
+    },
+    "cli/Param": {
+      "specs": [
+        "CliParse",
+        "CliCommands"
+      ],
+      "shown": "Its parameters run in the check of cli/Command: aliases, defaults, optional, repeated, bounded and key-value ones.",
+      "notShown": "Files, dates and prompts as fallbacks."
+    },
+    "cli/Primitive": {
+      "specs": [
+        "CliParse",
+        "CliCommands"
+      ],
+      "shown": "Its parameters run in the check of cli/Command: aliases, defaults, optional, repeated, bounded and key-value ones.",
+      "notShown": "Files, dates and prompts as fallbacks."
+    },
+    "cli/Prompt": {
+      "specs": [
+        "CliPrompts",
+        "CliChoices"
+      ],
+      "shown": "A text prompt is an editor of one line, a number prompt returns what was typed and never a number out of bounds, choices go around and skip disabled ones, and a new frame replaces the one before without touching what is above.",
+      "notShown": "Broken by services-cli-prompt-backspace-half-emoji, services-cli-prompt-long-integer, services-cli-toggle-space-key and services-cli-prompt-blank-error-line. Date and file prompts, and wide signs at the edge of the screen."
+    },
+    "cli/TerminalCapabilities": {
+      "specs": [
+        "CliText"
+      ],
+      "shown": "`NO_COLOR` wins over `FORCE_COLOR`, which wins over the terminal, and a dumb terminal can do nothing.",
+      "notShown": "The default, which reads the process."
+    },
+    "devtools/DevToolsClient": {
+      "specs": [
+        "DevToolsLink"
+      ],
+      "shown": "For spans, broken connections and a close at any time, with tasks in the order of the scheduler: the server gets the spans in their order, each once, and a client that is closed while connected has sent all of them and a last snapshot.",
+      "notShown": "`makeTracer`. What was in flight when a connection broke may be lost."
+    },
+    "devtools/DevToolsServer": {
+      "specs": [
+        "DevToolsHub"
+      ],
+      "shown": "For a ping, two spans, a metrics request and a hang-up at any time, with tasks in the order of the scheduler: a ping is answered and never seen by the handler, which gets the spans in their order, and the handler doesn't wait for a client that is gone.",
+      "notShown": "More than one client at a time."
+    },
+    "http/Cookies": {
+      "specs": [
+        "Cookies",
+        "KeyedList",
+        "PercentEncoding"
+      ],
+      "shown": "`serializeCookie` then `fromSetCookie` keeps the value and the attributes, `toCookieHeader` then `parseHeader` keeps the values, nothing that is accepted adds a separator, a list has one cookie for each name, domain and path, and a client stores and sends what the rules of RFC 6265 for hosts, paths, Secure and Max-Age say. Percent encoding and keyed lists are proved for any length.",
+      "notShown": "Values of up to two characters from a list of 15. JS.tla leaves the host's URL, URLSearchParams and TextDecoder out, so WebGlobals.ts has small ones, which agree with node's in a random test. `Expires` dates of other formats aren't covered."
+    },
+    "http/Etag": {
+      "specs": [
+        "HttpNames"
+      ],
+      "shown": "Two versions of a file have one tag only when their size and time are the same",
+      "notShown": "Nothing else is in the module"
+    },
+    "http/FindMyWay": {
+      "specs": [
+        "RoutePrecedence"
+      ],
+      "shown": "The router finds the route that the precedence of its segments gives, in every order of the registrations, with the right parameters, and decodes a parameter exactly once. The precedence is proved to be total and without ties for routes and paths of any length.",
+      "notShown": "Three routes at a time with up to three segments, compared with a simple search on 400,000 random cases more in node. The TLA+ module has no parameters with a suffix."
+    },
+    "http/Headers": {
+      "specs": [
+        "HttpValues",
+        "KeyedList"
+      ],
+      "shown": "Names ignore their case, and `get`, `set`, `append`, `remove` and `merge` follow the laws of a keyed list. `formatLink` then `parseLink` gives the same links, whatever the text of a title is.",
+      "notShown": "HTTP dates and Retry-After have no spec here."
+    },
+    "http/HttpBody": {
+      "specs": [
+        "HttpMessages"
+      ],
+      "shown": "The length and the type of text and JSON bodies are the ones of their bytes",
+      "notShown": "Files, forms and streams"
+    },
+    "http/HttpClient": {
+      "specs": [
+        "HttpClientCall",
+        "HttpRedirects"
+      ],
+      "shown": "The next attempt starts after the last one ended, `times` bounds the retries for answers and for errors, the caller gets the last answer, an interrupt aborts its request, and a scope aborts all of them when it closes. Redirects are bounded, keep or change the method as the fetch standard says, and never take secrets to another origin.",
+      "notShown": "Answers and errors together aren't bounded by `times`: services-retry-transient-times. The rate limiter, the circuit breaker, `Retry-After` and tracing."
+    },
+    "http/HttpClientRequest": {
+      "specs": [
+        "HttpMessages"
+      ],
+      "shown": "Paths are joined by one slash and in any order, the headers of a body follow the body, `setHeaders` keeps the other headers, and `basicAuth` reads back",
+      "notShown": "`appendUrl` on a URL that has a query appends to the query. The conversions from and to web requests."
+    },
+    "http/HttpClientResponse": {
+      "specs": [
+        "HttpMessages"
+      ],
+      "shown": "`matchStatus` picks the case of the status, then the one of its class, then `orElse`",
+      "notShown": "Reading of bodies, which the platforms do"
+    },
+    "http/HttpEffect": {
+      "specs": [
+        "HttpEffect"
+      ],
+      "shown": "A request is answered once, also when it is interrupted, its handler fails or a middleware refuses it; the pre-response handler runs at most once; the scope closes once, after the answer",
+      "notShown": "A failing pre-response handler without a middleware is excluded because of services-pre-response-hook-hangs. Bodies that are streams and the web handlers."
+    },
+    "http/HttpMiddleware": {
+      "specs": [
+        "HttpMiddleware"
+      ],
+      "shown": "`xForwardedHeaders` takes the last address that no trusted proxy has, with its own host and protocol, and nothing from a client that isn't trusted; CORS only names allowed origins and keeps `Vary`; an answer is only compressed with an algorithm that the client accepts",
+      "notShown": "The logger, tracing, `rateLimit` and `decompression`"
+    },
+    "http/HttpRouter": {
+      "specs": [
+        "HttpRouter",
+        "RoutePrecedence"
+      ],
+      "shown": "A prefix is transparent: a route under it is found for the same rest of the URL, and its handler sees only the rest; prefixes compose; HEAD falls back to GET; the first global middleware is the outermost",
+      "notShown": "A route for every method takes HEAD before GET: services-router-head-catch-all. `middleware` layers and the schema helpers."
+    },
+    "http/HttpServerResponse": {
+      "specs": [
+        "HttpMessages"
+      ],
+      "shown": "A change keeps the rest of a response and the original",
+      "notShown": "Cookies are in http/Cookies; `toWeb` and streams aren't covered"
+    },
+    "http/HttpStaticServer": {
+      "specs": [
+        "StaticServer",
+        "ByteRange"
+      ],
+      "shown": "A `Range` gives the bytes that RFC 9110 selects, proved for files of any size and checked on the server; no path leaves the root; `If-Match` and `If-None-Match` compare as RFC 9110 says and come in its order",
+      "notShown": "Symbolic links, dates (`If-Modified-Since`) and the redirect of directories. `start > end` gets a 416 instead of the whole file, which RFC 9110 allows."
+    },
+    "http/HttpTraceContext": {
+      "specs": [
+        "HttpValues",
+        "PercentEncoding"
+      ],
+      "shown": "Baggage is read back as it was written, whatever the text of a value is. `w3c` accepts the ids and flags of the W3C recommendation only and reads the sampled bit.",
+      "notShown": "The B3 formats."
+    },
+    "http/Mime": {
+      "specs": [
+        "HttpNames"
+      ],
+      "shown": "Only the last extension of the last part of a path counts, and a type has its extension's type again",
+      "notShown": "The table of types is checked for four of them"
+    },
+    "http/MultipartParser": {
+      "specs": [
+        "MultipartParser",
+        "MultipartSearch"
+      ],
+      "shown": "Four bodies (a field, a file, a broken header, a missing end) give the same parts in up to three chunks that end anywhere. The search for the boundary is proved for any text and any split.",
+      "notShown": "Header values are compared without the spaces in front, because of a bug. The limits for sizes and other charsets aren't covered."
+    },
+    "http/MultipartParser/Search": {
+      "specs": [
+        "MultipartSearch"
+      ],
+      "shown": "Every match is found however the bytes are split, if the first byte of the needle is nowhere else in it (proved for any text and needle)",
+      "notShown": "Needles that repeat their first byte: see the bug. The port of the search for runtimes other than Node"
+    },
+    "http/Template": {
+      "specs": [
+        "Template"
+      ],
+      "shown": "The text has every value at its place whichever comes first, for `make` and `stream`, and a failure or an interrupt gives no text",
+      "notShown": "Values that need services"
+    },
+    "http/UrlParams": {
+      "specs": [
+        "HttpValues",
+        "KeyedList",
+        "PercentEncoding"
+      ],
+      "shown": "`toString` and `URLSearchParams` round trip, and `set`, `append`, `remove`, `getAll`, `getLast` and `toRecord` follow the laws of a keyed list, also for the key `__proto__`.",
+      "notShown": "`redactUrl` and nested records. JS.tla leaves the host's URL, URLSearchParams and TextDecoder out, so WebGlobals.ts has small ones, which agree with node's in a random test."
+    },
+    "net/AddressResolver": {
+      "specs": [
+        "HostNames"
+      ],
+      "shown": "A target gives the addresses of its name with its port, and never a link-local address without a scope",
+      "notShown": "Lookups of a scope by name"
+    },
+    "net/Dns": {
+      "specs": [
+        "HostNames"
+      ],
+      "shown": "A lookup gives each address of the asked family once; two addresses have different names for the reverse lookup",
+      "notShown": "`formatRecord`, and the resolvers of the platforms"
+    },
+    "net/Host": {
+      "specs": [
+        "HostNames"
+      ],
+      "shown": "Names, hosts and host and port pairs read back from their text, names have one form, and the hosts file gives each name its addresses once",
+      "notShown": "Names outside of ASCII, which the host's `URL` converts"
+    },
+    "net/IpInterface": {
+      "specs": [
+        "IpNetworks"
+      ],
+      "shown": "`format` then `fromString` gives the same interface, and the interface keeps the bits after its prefix.",
+      "notShown": "Only IPv4."
+    },
+    "net/IpNetwork": {
+      "specs": [
+        "IpNetworks"
+      ],
+      "shown": "For any address width: masking gives the only network with that prefix, `containsNetwork` is the inclusion of all addresses and a partial order, `overlaps` is a shared address, and two networks are nested or disjoint. On the source, `contains`, `containsNetwork`, `overlaps` and `addressCount` agree with intervals of numbers.",
+      "notShown": "The laws use IPv4 addresses with the bytes 0, 127, 128 and 255. IPv6 networks were only compared with node by a random test."
+    },
+    "net/NetAddress": {
+      "specs": [
+        "NetAddress"
+      ],
+      "shown": "IPv6 text is the shortest form of RFC 5952 and is read back as the same address, as is the long form. The same for IPv4, IPv4-mapped addresses and addresses with a port. Octal, hexadecimal, signs and spaces are rejected.",
+      "notShown": "Segments are 0, 1 and ffff. Scoped addresses and Unix sockets aren't covered."
+    },
+    "process/ChildProcess": {
+      "specs": [
+        "TestDoubles"
+      ],
+      "shown": "A prefix goes before the first command of a pipe, folder and environment go to all, and the last wins; names of extra files round trip.",
+      "notShown": "Templates, which are in process/CommandLine."
+    },
+    "process/ChildProcessSpawner": {
+      "specs": [
+        "HostServices"
+      ],
+      "shown": "A child whose pipes hold one piece always ends: `string`, `lines` and `exitCode` read both pipes, give all the output in order, and don't wait for a descendant that keeps a pipe open.",
+      "notShown": ""
+    },
+    "process/CommandLine": {
+      "specs": [
+        "CommandLine",
+        "CommandLineQuote"
+      ],
+      "shown": "`join` then `template` gives the same POSIX arguments, an MSVC parser and a PowerShell parser read back what was quoted, NUL is rejected. The Windows backslash rule is proved for words of any length.",
+      "notShown": "The PowerShell and MSVC parsers are written from their documentation, the real shells don't run. The proof is about the quoting algorithm, the laws connect it to the source for short words."
+    },
+    "reactivity/AsyncResult": {
+      "specs": [
+        "AsyncResult"
+      ],
+      "shown": "map and flatMap obey the functor and monad laws and typing for all values, causes and timestamps, a failure after a result shows the last success of that result, waiting changes only the flag. On the source: the same laws for ten results of every shape, `all`, `toExit`, the builder (the first handler that fits runs, and only that) and the JSON codec.",
+      "notShown": "Equality ignores timestamps and the last success of a failure, as in the source. `getOrThrow`, `replacePrevious` and the matchers are only read."
+    },
+    "reactivity/Atom": {
+      "specs": [
+        "AtomRegistry",
+        "AtomRegistryDiamond"
+      ],
+      "shown": "Derived atoms, writable atoms and `batch` through the registry",
+      "notShown": "Effects, streams, pagination and the other constructors"
+    },
+    "reactivity/AtomRef": {
+      "specs": [
+        "AtomRefList",
+        "AtomRefDerived"
+      ],
+      "shown": "The listener list: its links lead to every subscriber and to nobody else after any number of subscriptions and cancellations, every subscriber was told the current value, and one that unsubscribed hears nothing. The source takes the same steps as the model. Refs for properties, mapped refs and collections tell a listener exactly the changes, once, and a collection holds the items that the calls put in.",
+      "notShown": "A listener that calls the ref it listens to: a nested `set` leaves the older listeners with the old value last. A second call of one cancel function and a cancellation inside a listener (bug). An item that was removed from a collection still notifies it."
+    },
+    "reactivity/AtomRegistry": {
+      "specs": [
+        "AtomRegistry",
+        "AtomRegistryDiamond",
+        "AtomIdle",
+        "AtomIdleTimes"
+      ],
+      "shown": "Observed atoms hold the value of their inputs, an atom never runs without a change of a source, a batch runs each atom once and listeners hear only its result, unused nodes are removed Idle atoms: one is removed only after its whole TTL since the last use, at most two timer resolutions later, atoms share timers, and no timer is left behind.",
+      "notShown": "Outside of a batch, an atom that depends on a source in two ways can run twice for one write. Reads inside of a batch: see the bug Idle atoms that read each other, a resolution of 0 and TTLs above 2^31 ms (bugs)."
+    },
+    "reactivity/Hydration": {
+      "specs": [
+        "Hydration",
+        "HydrationStream"
+      ],
+      "shown": "A client that hydrates the JSON of a server has its atoms and only the serializable ones. A running client hears the new values at once and keeps a success that is newer. A result that is streamed later arrives in a client that did or didn't use the atom yet, unless the client has a newer one.",
+      "notShown": "Values that can't be encoded or decoded, `value-only`, and atoms with an `initialValueTarget`."
+    },
+    "reactivity/Reactivity": {
+      "specs": [
+        "ReactivityQuery"
+      ],
+      "shown": "A query runs again after the last invalidation of one of its keys, one invalidation starts at most one run, results never go back, and a closed scope ends it (proved for any number of invalidations)",
+      "notShown": "A batch in a batch runs its handlers when the inner one ends; two registrations of one function are removed together"
+    },
+    "rpc/RpcClient": {
+      "specs": [
+        "RpcSession",
+        "RpcStream",
+        "RpcStreamPrograms",
+        "RpcPing",
+        "RpcPingTimes"
+      ],
+      "shown": "A call returns the answer to its own request, an interrupt always reaches the server, and a call that isn't interrupted ends (proved for any number of calls, checked on the real client and server for two). A stream gives every chunk once and in order, and a reader that sees the end has every chunk; the client holds at most its buffer and one chunk. A connection is only given up after a silence of more than the timeout, and a silent one is found within an interval after it.",
+      "notShown": "The retry of a lost connection and the pool of workers. A Defect of one worker ends the requests on all workers of the pool. The ping timeout counts from the start of the connection attempt, so with a short `pingTimeout` a slow connect leaves less time for the first Pong."
+    },
+    "rpc/RpcGroup": {
+      "specs": [
+        "RpcGroup"
+      ],
+      "shown": "A group is a map from tags to requests: `merge` is associative and the last group wins, `omit` and `prefix` keep the other requests, and the annotations of a request win over `annotateRpcs`",
+      "notShown": "`toLayer` and `accessHandler`, which only move contexts"
+    },
+    "rpc/RpcSchema": {
+      "specs": [
+        "RpcGroup"
+      ],
+      "shown": "Stream schemas are recognised and give back their two parts",
+      "notShown": "Nothing else is in the module"
+    },
+    "rpc/RpcSerialization": {
+      "specs": [
+        "RpcSerialization",
+        "LineFraming"
+      ],
+      "shown": "NDJSON gives the same messages wherever the chunks end, proved for any text and any chunks, and a broken line takes no other with it. Every JSON-RPC message is read back as it was written, and a batch has one answer after its last exit, in every order.",
+      "notShown": "The laws cut between characters, not inside of one. The buffer limit and the binary format aren't covered. Two requests of a batch with one id leave the batch without an answer, which JSON-RPC doesn't allow a client to send."
+    },
+    "rpc/RpcServer": {
+      "specs": [
+        "RpcSession",
+        "RpcStream",
+        "RpcStreamPrograms",
+        "RpcServerClients"
+      ],
+      "shown": "Each request runs its handler once and gets an exit, also when it is interrupted while it waits for the concurrency limit; an interrupt stops the handler. The server sends one chunk at a time to a client that acknowledges, and releases the stream when its reader goes away. A client that disconnects loses its handlers and no other client does, a client that sent Eof hears the end once after its last exit, and closing the server ends every handler and then finishes.",
+      "notShown": "A late interrupt gets a second exit, which the client drops. The protocols for sockets, HTTP and stdio are only covered through their shared parts."
+    },
+    "rpc/Utils": {
+      "specs": [
+        "RpcProtocolBuffer"
+      ],
+      "shown": "Messages that come before the receive loop starts are kept, and arrive once and in order through stops and restarts of the loop",
+      "notShown": "A handler that waits: `withRun` replays the whole buffer again when the first loop is interrupted during the replay, and `withRunClient` lets a new message overtake the buffered ones. Its only user has no messages at that point."
+    },
+    "socket/DatagramSocket": {
+      "specs": [
+        "DatagramQueue",
+        "DatagramQueueTwo",
+        "DatagramSocketRead"
+      ],
+      "shown": "Proved: the receive buffer accounts for every packet, keeps their order, and loses the oldest or the newest ones as its strategy says; a waiting pull gets the next packet. Checked on the real reader with both strategies, cancelled pulls, errors and the end of the scope",
+      "notShown": "Fibers that interrupt each other when the socket fails: services-datagram-cleanup-cut. Writes and multicast."
+    },
+    "socket/Socket": {
+      "specs": [
+        "WebSocketSession",
+        "WebSocketSessionTwo"
+      ],
+      "shown": "Proved: a reader never has more to read than its high water mark, rests only when it's full, and a write waits only while there is no connection. Checked on the real `fromWebSocket` across two connections: messages and writes keep their order, each web socket is closed once and loses its listeners, and opening ends",
+      "notShown": "Sockets that can't pause, `disableReconnects`, `Blob` messages, `toChannel` and `fromTransformStream`"
+    },
+    "sql/Migrator": {
+      "specs": [
+        "Migrator",
+        "MigratorPrograms"
+      ],
+      "shown": "The proof covers any number of programs with any versions: every migration runs once and in order, one program migrates at a time, and a program that is done has its tables. The source refines it for two programs on a MySQL-like server with a unique key and an interruption, and returns exactly the migrations that it ran.",
+      "notShown": "The LOCK TABLE of PostgreSQL and ClickHouse, which has no transactions. MySQL commits before each DDL statement, so there a failed migration can stay recorded as done; that needs a real server to confirm."
+    },
+    "sql/SqlClient": {
+      "specs": [
+        "SqlTransaction",
+        "SqlTransactionEnd"
+      ],
+      "shown": "All or nothing for any nesting depth (proved); on the real client: rollback of a nested transaction keeps the outer rows, siblings take turns, interruption at any point frees the connection, `afterCommit` runs exactly for what is committed, a statement of an ended transaction fails instead of joining the next one",
+      "notShown": "A statement of the parent that runs while a nested transaction is open is undone with it; failures of COMMIT and ROLLBACK"
+    },
+    "sql/SqlConnection": {
+      "specs": [
+        "SqlTransaction"
+      ],
+      "shown": "The connection of a transaction is used by nobody else",
+      "notShown": "Streams and raw results"
+    },
+    "sql/SqlError": {
+      "specs": [
+        "SqlSchema"
+      ],
+      "shown": "The name and the number of 17 SQLite errors get the same reason, with the constraint of a unique violation.",
+      "notShown": "The other result codes of SQLite."
+    },
+    "sql/SqlModel": {
+      "specs": [
+        "SqlModel"
+      ],
+      "shown": "The statement and parameters of every repository operation, with and without soft deletes: a soft-deleted row is never read, updated or deleted again.",
+      "notShown": "The MySQL and SQL Server statements and the resolvers, which are SqlResolver with the same statements."
+    },
+    "sql/SqlResolver": {
+      "specs": [
+        "SqlResolverRequests",
+        "SqlResolver"
+      ],
+      "shown": "The proof covers any number of requests and transactions: a query holds requests of one transaction only, no request is in two queries, each one gets its own row or fails, and each one that waits ends. The source refines it for three requests with an interruption: two for one id outside of a transaction and one inside. Ids are asked for once, and an id that can't be encoded fails alone.",
+      "notShown": "`grouped`, `ordered` and `void` in the state space. `ordered` trusts the order of RETURNING, which SQLite doesn't promise. When every caller of a query is interrupted, the query still runs to its end."
+    },
+    "sql/SqlSchema": {
+      "specs": [
+        "SqlSchema"
+      ],
+      "shown": "Each lookup sends the encoded request once and decodes the rows as its name says, for up to two rows of which any can be broken.",
+      "notShown": "Schemas that need services."
+    },
+    "sql/SqlStream": {
+      "specs": [
+        "SqlStream"
+      ],
+      "shown": "A driver that pushes rows and one reader, on every schedule: rows arrive in order and none is lost, at most three are on their way, the stream ends or fails after the last row, and an interruption closes the driver.",
+      "notShown": "A driver that pushes more rows than fit before `register` returns: `onPause` doesn't exist yet and the push throws."
+    },
+    "sql/Statement": {
+      "specs": [
+        "SqlIdentifier",
+        "SqlStatement"
+      ],
+      "shown": "SqlIdentifier proves without bounds that a database reads a quoted identifier back as the same names, and that no text leaves the quotes: a doubled quote stays inside and only a dot starts another name. The laws check that on the source, that placeholder n is always for parameter n in every combination of three helpers (in, insert, update, and, or, csv, returning, nested statements), that a piece compiles to the same text wherever it is, and that an empty list never gives `IN ()`.",
+      "notShown": "The spans and streams of a statement. `sql.unsafe` with its own numbered placeholders inside another statement isn't renumbered. `sql.insert` takes the columns of the first row only (a bug, see SqlModel)."
+    },
+    "testing/TestConsole": {
+      "specs": [
+        "TestDoubles"
+      ],
+      "shown": "Each list has the arguments of its own method, in the order of the calls.",
+      "notShown": ""
+    },
+    "testing/TestTerminal": {
+      "specs": [
+        "TestDoubles",
+        "CliPrompts"
+      ],
+      "shown": "What one reader leaves is there for the next, the oldest reader gets the input, and `readLine` gives the lines, then a partial one, then `QuitError`.",
+      "notShown": "Unread input that comes back after a second reader has already read."
+    },
+    "workers/Transferable": {
+      "specs": [
+        "TestDoubles"
+      ],
+      "shown": "Everything that was added is read once by `clear`.",
+      "notShown": "The schemas of ports."
+    },
+    "workers/Worker": {
+      "specs": [
+        "WorkerSession"
+      ],
+      "shown": "Proved: every message is posted, waits or was dropped with a run that ended, and a ready worker has everything. Checked on the real platform wrapper through two runs, on every schedule: order, and nothing goes to a closed port",
+      "notShown": "A `send` while a long buffer is posted, which takes more than one turn of the scheduler: services-worker-buffer-overtaken. The workers of the platforms."
+    },
+    "crypto/Aead": {
+      "specs": [
+        "CryptoCalls",
+        "KeyMaterial",
+        "PureCrypto"
+      ],
+      "shown": "A nonce of the wrong length and a text without a whole tag never reach WebCrypto, each error of it has its reason, and a key is imported once. ChaCha20-Poly1305 seals nine lengths as OpenSSL does, and it and XChaCha20-Poly1305 read only what they wrote: not with another tag, nonce, key or additional data.",
+      "notShown": "The cryptography of WebCrypto, which is a stub here. XChaCha20 isn't compared with another implementation."
+    },
+    "crypto/Cipher": {
+      "specs": [
+        "CryptoCalls",
+        "KeyMaterial"
+      ],
+      "shown": "The length of the IV is checked first, and a CBC text of a bad length is the same error as bad padding.",
+      "notShown": "The cryptography of WebCrypto, which is a stub here."
+    },
+    "crypto/Digest": {
+      "specs": [
+        "PureCrypto"
+      ],
+      "shown": "MD5 is that of OpenSSL at each length where its padding changes, also for a view into a larger buffer.",
+      "notShown": "The digests of WebCrypto."
+    },
+    "crypto/Kdf": {
+      "specs": [
+        "CryptoCalls"
+      ],
+      "shown": "Lengths, iterations, hashes and `info` that an algorithm doesn't take never reach WebCrypto, and Argon2id is unsupported there.",
+      "notShown": "The cryptography of WebCrypto, which is a stub here."
+    },
+    "crypto/KeyFormat": {
+      "specs": [
+        "KeyMaterial"
+      ],
+      "shown": "A JWK of another algorithm, length or kind isn't read, and a private member never reaches the import of a public key. PKCS#1 and SEC1 get their envelope at every length of DER, and PEM takes one block with the right label.",
+      "notShown": "Export, and the cryptography of WebCrypto, which is a stub here."
+    },
+    "crypto/KeyWrap": {
+      "specs": [
+        "CryptoCalls",
+        "KeyMaterial"
+      ],
+      "shown": "Only blocks of 8 bytes reach WebCrypto, at least two and one more when wrapped, and a failure to unwrap is `DecryptionFailed`.",
+      "notShown": "The cryptography of WebCrypto, which is a stub here."
+    },
+    "crypto/Mac": {
+      "specs": [
+        "CryptoCalls",
+        "KeyMaterial",
+        "JoseTokens"
+      ],
+      "shown": "A key keeps its own bytes and shows none of them, and an empty one is refused. JoseTokens signs and verifies through it.",
+      "notShown": "The cryptography of WebCrypto, which is a stub here."
+    },
+    "crypto/Password": {
+      "specs": [
+        "PasswordHashes"
+      ],
+      "shown": "A hash verifies its password under any current cost and no other password, and needs a new hash only if the cost changed. Only the text that `encode` writes is read: no padding, spare bits, leading zeros or other order.",
+      "notShown": "The key derivation, which is a stub here, and that comparing takes the same time for every password."
+    },
+    "crypto/SecureRandom": {
+      "specs": [
+        "MonotonicIds",
+        "MonotonicIdsUlid",
+        "RandomChoices"
+      ],
+      "shown": "Proved: the state behind UUIDv7 and ULID always goes up, also when the clock stands still or goes back. The real generators follow it, also at a full counter and the last timestamp. Integers are uniform, a shuffle has every order equally often, and bad sizes and empty ranges die.",
+      "notShown": "That the bytes of the host are random."
+    },
+    "graphql/GraphQL": {
+      "specs": [
+        "GraphqlBatches",
+        "MiddlewareOrder"
+      ],
+      "shown": "Operations as text and as parts encode their variables and decode their result.",
+      "notShown": "The types, and a document that doesn't match its schemas."
+    },
+    "graphql/GraphQLClient": {
+      "specs": [
+        "GraphqlBatches",
+        "GraphqlSocket",
+        "MiddlewareOrder"
+      ],
+      "shown": "Data comes only from a good response: an error, a status or no data fails the call, and `partial` gives both. Pages follow the cursors and stop at the end, or with an error when a cursor repeats.",
+      "notShown": "A longer loop of cursors goes on for ever. The retries of subscriptions."
+    },
+    "graphql/GraphQLGroup": {
+      "specs": [
+        "MiddlewareOrder"
+      ],
+      "shown": "Middleware of the group runs outside that of the operation, in the order attached.",
+      "notShown": "The types."
+    },
+    "graphql/GraphQLMiddleware": {
+      "specs": [
+        "MiddlewareOrder"
+      ],
+      "shown": "Queries and subscriptions run it in the order attached, and one that answers itself keeps the ones inside from running.",
+      "notShown": "`mapRequest`."
+    },
+    "graphql/GraphQLProtocol": {
+      "specs": [
+        "GraphqlSocket",
+        "GraphqlSocketTwo"
+      ],
+      "shown": "Proved: an operation subscribes only on an acknowledged connection, an ended one never comes back, and a waiting one is answered or fails. The real protocol follows it with two operations that share a socket, a server that is late, closes or breaks the protocol, and interrupts, and leaves no operation at the server.",
+      "notShown": "`layerHttp`, with its GET requests and event streams."
+    },
+    "graphql/GraphQLResolver": {
+      "specs": [
+        "GraphqlBatches"
+      ],
+      "shown": "Each caller gets the item of its key: by place, by ID or by alias. Equal keys are asked for once, and one error is of one item. A list of another length fails all.",
+      "notShown": "Batches over several URLs."
+    },
+    "http-api/HttpApi": {
+      "specs": [
+        "HttpApiRequests",
+        "MiddlewareOrder"
+      ],
+      "shown": "Middleware gets to the endpoints that are there when it is attached, and to none that come later.",
+      "notShown": "Annotations and prefixes."
+    },
+    "http-api/HttpApiBuilder": {
+      "specs": [
+        "HttpApiRequests",
+        "SecuritySchemes",
+        "MiddlewareOrder"
+      ],
+      "shown": "The handler gets the path parameters that the client sent, and a body by its content type. Proved for any number of security schemes: they are tried in order, the handler runs at most once and only inside one that accepts, and its failure doesn't try the next. The last middleware attached is the outermost.",
+      "notShown": "Several security middlewares on one endpoint. `::` in a path: services-api-path-escaped-colon. Streams, uploads and WebSockets."
+    },
+    "http-api/HttpApiClient": {
+      "specs": [
+        "HttpApiRequests",
+        "MiddlewareOrder",
+        "AtomClients"
+      ],
+      "shown": "URLs with any text in their parameters come back as that text, dot segments are refused, and credentials arrive. The last middleware attached is the outermost.",
+      "notShown": "`::` in a path: services-api-path-escaped-colon. Streams and uploads."
+    },
+    "http-api/HttpApiEndpoint": {
+      "specs": [
+        "HttpApiRequests",
+        "MiddlewareOrder"
+      ],
+      "shown": "The parameters of a path are the same for the router, the client and the document.",
+      "notShown": "The types."
+    },
+    "http-api/HttpApiGroup": {
+      "specs": [
+        "HttpApiRequests",
+        "MiddlewareOrder"
+      ],
+      "shown": "Middleware gets to the endpoints that are there when it is attached, inside that of the API.",
+      "notShown": "Prefixes and annotations."
+    },
+    "http-api/HttpApiMiddleware": {
+      "specs": [
+        "SecuritySchemes",
+        "HttpApiRequests",
+        "MiddlewareOrder"
+      ],
+      "shown": "Three middlewares on the endpoint, the group or the API run in order on the server and in the client, and one that answers itself keeps the ones inside from running.",
+      "notShown": "`layerSchemaErrorTransform`."
+    },
+    "http-api/HttpApiSecurity": {
+      "specs": [
+        "HttpApiRequests"
+      ],
+      "shown": "Bearer, basic, header, query and cookie credentials that the client sends are those that the server reads. Only the first colon ends a user name, and a header of another scheme has no credential.",
+      "notShown": "Custom schemes."
+    },
+    "http-api/OpenApi": {
+      "specs": [
+        "HttpApiRequests"
+      ],
+      "shown": "The document names every path of the router with its parameters.",
+      "notShown": "All else in the document. `::` in a path: services-api-path-escaped-colon."
+    },
+    "http/MultipartParser/HeadersParser": {
+      "specs": [
+        "MultipartHeaders"
+      ],
+      "shown": "Headers are read as RFC 7230 says, the same for up to three chunks that end anywhere, up to the limit of pairs. A parser starts again after a block or an error.",
+      "notShown": "Values with a carriage return. An empty chunk in a line break: services-multipart-empty-chunk. Spaces after the colon at the end of a chunk: services-multipart-header-space."
+    },
+    "jose/Jwe": {
+      "specs": [
+        "JoseTokens"
+      ],
+      "shown": "A token decrypts to its text, and with any part changed it doesn't.",
+      "notShown": "The cryptography, which is a stub here."
+    },
+    "jose/Jwk": {
+      "specs": [
+        "KeyMaterial",
+        "JoseTokens"
+      ],
+      "shown": "Keys of a set are selected by the members that they have, and a key that several members fit is an error.",
+      "notShown": "Thumbprints and the generation of keys."
+    },
+    "jose/Jwks": {
+      "specs": [
+        "JwksRemote",
+        "JwksRemoteTimes",
+        "JoseTokens"
+      ],
+      "shown": "Proved: callers share one request, requests are a cooldown apart unless the set expired after a success, no answer comes from an expired set, and every call ends. The real key set follows it with two callers, a failure, a timeout, an interrupt, and a scope that closes.",
+      "notShown": "More than two calls, a clock after the first expiry, and a body that is too large."
+    },
+    "jose/Jws": {
+      "specs": [
+        "JoseTokens"
+      ],
+      "shown": "The key and the list decide the algorithm, not the token. No changed text, other key or other number of parts verifies, and `crit`, `b64` and `zip` are refused on both sides.",
+      "notShown": "The cryptography, which is a tag over every byte here."
+    },
+    "jose/Jwt": {
+      "specs": [
+        "JoseTokens",
+        "JwtTime"
+      ],
+      "shown": "Proved for claims and durations in whole seconds: a token is accepted exactly inside its window, and one that is too old stays so. The real check agrees at each edge, and checks names, types and `typ`, also claims that nobody asks for. A duration that isn't a time is refused.",
+      "notShown": "Fractions of a second: services-jwt-whole-seconds."
+    },
+    "reactivity/AtomHttpApi": {
+      "specs": [
+        "AtomClients"
+      ],
+      "shown": "Equal queries are one atom and any other query is another. A declared error is a failure of the atom, and one of the transport a defect.",
+      "notShown": "Mutations, streams and the time to live. Equal `serializationKey`s in two services: services-atom-query-key-collision."
+    },
+    "reactivity/AtomRpc": {
+      "specs": [
+        "AtomClients"
+      ],
+      "shown": "Equal queries are one atom and any other query is another. A mutation runs the queries with one of its keys again, and only if it succeeds.",
+      "notShown": "Streams and the time to live. Equal `serializationKey`s in two services: services-atom-query-key-collision."
+    }
+  },
+  "blocked": {
+    "Terminal": "Types, schemas, error classes or constants without behaviour of its own",
+    "ai/AgUiSchema": "Types, schemas, error classes or constants without behaviour of its own",
+    "ai/AgUiServer": "Connects AgUi, Toolkit and HttpApi, which have their own checks",
+    "ai/AiError": "Types, schemas, error classes or constants without behaviour of its own",
+    "ai/AnthropicStructuredOutput": "Turns schemas into the JSON schemas that one provider takes, which tla-ts has nothing to compare with",
+    "ai/McpClientError": "Types, schemas, error classes or constants without behaviour of its own",
+    "ai/McpProtocol": "Types, schemas, error classes or constants without behaviour of its own",
+    "ai/McpSchema": "Types, schemas, error classes or constants without behaviour of its own",
+    "ai/McpTest": "Connects the client and the server that McpPipe and McpSession check",
+    "ai/OpenAiStructuredOutput": "Turns schemas into the JSON schemas that one provider takes, which tla-ts has nothing to compare with",
+    "ai/Response": "Types, schemas, error classes or constants without behaviour of its own",
+    "ai/index": "Types, schemas, error classes or constants without behaviour of its own",
+    "chat/ChatError": "Types, schemas, error classes or constants without behaviour of its own",
+    "chat/ChatMessage": "Types, schemas, error classes or constants without behaviour of its own",
+    "chat/ChatUi": "Types, schemas, error classes or constants without behaviour of its own",
+    "chat/index": "Types, schemas, error classes or constants without behaviour of its own",
+    "cli/CliConfig": "Types, schemas, error classes or constants without behaviour of its own",
+    "cli/CliError": "Types, schemas, error classes or constants without behaviour of its own",
+    "cli/Completions": "Writes scripts for shells, which tla-ts can't run. A fuzz of 724 commands with quotes, line ends and substitutions in bash, zsh and fish found no error and nothing that was run",
+    "cli/index": "Types, schemas, error classes or constants without behaviour of its own",
+    "devtools/DevTools": "Connects DevToolsClient to a WebSocket",
+    "devtools/DevToolsSchema": "Types, schemas, error classes or constants without behaviour of its own",
+    "devtools/index": "Types, schemas, error classes or constants without behaviour of its own",
+    "http/FetchHttpClient": "Wraps `fetch` of the host in HttpClient.make, which HttpClientCall checks",
+    "http/HttpClientError": "Types, error classes or constants without behaviour of its own",
+    "http/HttpIncomingMessage": "Types, error classes or constants without behaviour of its own",
+    "http/HttpMethod": "Types, error classes or constants without behaviour of its own",
+    "http/HttpPlatform": "Types, error classes or constants without behaviour of its own",
+    "http/HttpServer": "Connects a server of a platform to HttpEffect",
+    "http/HttpServerError": "Types, error classes or constants without behaviour of its own",
+    "http/HttpServerRequest": "Reads headers, forms and bodies through UrlParams, Headers, Multipart and Schema, which have their own checks",
+    "http/HttpServerRespondable": "Types, error classes or constants without behaviour of its own",
+    "http/HttpStatus": "Types, error classes or constants without behaviour of its own",
+    "http/Multipart": "Its parser is in http/MultipartParser; the rest needs files and streams of the host, which tla-ts can't run",
+    "http/ProblemDetails": "Only a schema and a function that builds a response from it",
+    "http/Url": "Its calls to `URL` can't run in tla-ts; the helpers of WebGlobals.ts would check themselves",
+    "http/index": "Types, error classes or constants without behaviour of its own",
+    "net/index": "Types, error classes or constants without behaviour of its own",
+    "process/index": "Types, schemas, error classes or constants without behaviour of its own",
+    "rpc/OpenRpc": "Turns schemas into an OpenRPC document, which has no state and no inverse to compare with",
+    "rpc/Rpc": "Builds descriptions of requests from schemas; the session specs run them",
+    "rpc/RpcClientError": "Builds descriptions of requests from schemas; the session specs run them",
+    "rpc/RpcMessage": "Builds descriptions of requests from schemas; the session specs run them",
+    "rpc/RpcMiddleware": "Services and types only; the server applies them",
+    "rpc/RpcTest": "Connects the client and the server that RpcSession checks",
+    "rpc/RpcWorker": "Sends one value that a schema encodes; the rest is in RpcClient",
+    "socket/SocketServer": "Types, error classes or a service tag without behaviour of its own",
+    "socket/index": "Types, error classes or a service tag without behaviour of its own",
+    "sql/MigratorFileSystem": "It reads migrations from a directory with a dynamic import, and gives them to Migrator, which is covered",
+    "testing/index": "Types, schemas, error classes or constants without behaviour of its own",
+    "workers/SharedMemory": "Needs SharedArrayBuffer of the host, which tla-ts can't run",
+    "workers/WorkerError": "Types, error classes or a service tag without behaviour of its own",
+    "workers/WorkerRunner": "Types, error classes or a service tag without behaviour of its own",
+    "workers/index": "Types, error classes or a service tag without behaviour of its own",
+    "crypto/CryptoError": "Types, error classes or constants without behaviour of its own",
+    "crypto/KeyAgreement": "Native cryptography: the wrapper imports keys like Signature, which KeyMaterial checks, and calls `deriveBits` once",
+    "crypto/Signature": "Native cryptography: KeyMaterial checks how its keys are read, and JoseTokens how a signature is used",
+    "crypto/WebCrypto": "The `crypto` of the host as a service",
+    "crypto/index": "Only exports the modules of the directory",
+    "graphql/GraphQLClientError": "Types, error classes or constants without behaviour of its own",
+    "graphql/index": "Only exports the modules of the directory",
+    "http-api/HttpApiError": "Types, error classes or constants without behaviour of its own",
+    "http-api/HttpApiScalar": "A page of HTML around the document",
+    "http-api/HttpApiSchema": "Annotations on schemas, which HttpApiRequests uses for its bodies",
+    "http-api/HttpApiSwagger": "A page of HTML around the document",
+    "http-api/HttpApiTest": "Connects HttpApiBuilder to HttpApiClient for tests",
+    "http-api/index": "Only exports the modules of the directory",
+    "jose/JoseError": "Types, error classes or constants without behaviour of its own",
+    "jose/index": "Only exports the modules of the directory"
+  },
+  "bugs": [
+    {
+      "title": "Reading an atom two steps from the written one inside `Atom.batch` returns its old value",
+      "module": "reactivity/AtomRegistry",
+      "repro": "repros/bugs/services-atom-batch-stale-read.ts"
+    },
+    {
+      "title": "The multipart byte search loses a match that is split between two writes when the needle repeats its first byte",
+      "module": "http/MultipartParser/Search",
+      "repro": "repros/bugs/services-multipart-search-split.ts"
+    },
+    {
+      "title": "Cookies.makeCookie throws a URIError instead of returning a CookiesError",
+      "module": "http/Cookies",
+      "repro": "repros/bugs/services-cookie-lone-surrogate.ts"
+    },
+    {
+      "title": "A cookie with a very large Max-Age is stored with an invalid date and never sent",
+      "module": "http/Cookies",
+      "repro": "repros/bugs/services-cookie-large-max-age.ts"
+    },
+    {
+      "title": "The router cuts parameters at the wrong place after İ, because it is longer in lower case",
+      "module": "http/FindMyWay",
+      "repro": "repros/bugs/services-router-lowercase-length.ts"
+    },
+    {
+      "title": "`sql.in` binds a fragment itself instead of its value",
+      "module": "sql/Statement",
+      "repro": "repros/bugs/services-sql-in-fragment.ts"
+    },
+    {
+      "title": "An empty `sql.in` compiles to `IN ()` after a string with `--`",
+      "module": "sql/Statement",
+      "repro": "repros/bugs/services-sql-empty-in-comment.ts"
+    },
+    {
+      "title": "Inserts that run at once lose a column that the first one leaves out",
+      "module": "sql/SqlModel",
+      "repro": "repros/bugs/services-sql-insert-batch-drops-column.ts"
+    },
+    {
+      "title": "An atom with an idle TTL is lost after a millisecond when the registry has `defaultIdleTTL: 0`, or when the TTL is above 2^31 ms",
+      "module": "reactivity/AtomRegistry",
+      "repro": "repros/bugs/services-atom-idle-ttl-timer.ts"
+    },
+    {
+      "title": "A derived atom that reaches its idle TTL takes the atoms it read along, even if they were in use a moment ago",
+      "module": "reactivity/AtomRegistry",
+      "repro": "repros/bugs/services-atom-idle-ttl-shared.ts"
+    },
+    {
+      "title": "`useAtomRef` of a collection never renders its changes in Vue and Solid, because the collection changes its array in place",
+      "module": "reactivity/AtomRef",
+      "repro": "repros/bugs/services-atom-ref-collection-view.ts"
+    },
+    {
+      "title": "A pre-response handler that fails leaves the request without an answer when there is no middleware",
+      "module": "http/HttpEffect",
+      "repro": "repros/bugs/services-pre-response-hook-hangs.ts"
+    },
+    {
+      "title": "The static server sends a function's text as `Content-Type` for `file.constructor`",
+      "module": "http/HttpStaticServer",
+      "repro": "repros/bugs/services-static-mime-prototype.ts"
+    },
+    {
+      "title": "When a datagram socket fails, a waiting fiber that another one interrupts is resumed in the middle of its cleanup, so its finalizer is cut off",
+      "module": "socket/DatagramSocket",
+      "repro": "repros/bugs/services-datagram-cleanup-cut.ts"
+    },
+    {
+      "title": "After a chat is forked, the second branch goes on from the response of the first one, so the provider sees the other branch too",
+      "module": "ai/ResponseIdTracker",
+      "repro": "repros/bugs/services-response-id-other-branch.ts"
+    },
+    {
+      "title": "`ChatMarkdown` reports a blank end of the text both as posted and as remaining when the upstream fails",
+      "module": "chat/ChatMarkdown",
+      "repro": "repros/bugs/services-chat-markdown-error-repeats-blank.ts"
+    },
+    {
+      "title": "`ChatMarkdown.post` posts a blank message when a text starts with an empty line and its first paragraph doesn't fit",
+      "module": "chat/ChatMarkdown",
+      "repro": "repros/bugs/services-chat-markdown-blank-message.ts"
+    },
+    {
+      "title": "`ChatMarkdown.stream` drops text that was received when it is interrupted after the upstream failed",
+      "module": "chat/ChatMarkdown",
+      "repro": "repros/bugs/services-chat-markdown-interrupt-after-failure.ts"
+    },
+    {
+      "title": "Backspace in `Prompt.String` removes half an emoji and the prompt returns a lone surrogate",
+      "module": "cli/Prompt",
+      "repro": "repros/bugs/services-cli-prompt-backspace-half-emoji.ts"
+    },
+    {
+      "title": "`Prompt.Int` returns 1 for a number of 22 digits, past its maximum",
+      "module": "cli/Prompt",
+      "repro": "repros/bugs/services-cli-prompt-long-integer.ts"
+    },
+    {
+      "title": "The space key doesn't switch `Prompt.Toggle` on a real terminal",
+      "module": "cli/Prompt",
+      "repro": "repros/bugs/services-cli-toggle-space-key.ts"
+    },
+    {
+      "title": "An error with a blank line makes a prompt erase the line above it and leave a part of the error",
+      "module": "cli/Prompt",
+      "repro": "repros/bugs/services-cli-prompt-blank-error-line.ts"
+    },
+    {
+      "title": "`::` in the path of an endpoint is a colon for the router, but stays `::` in the client and in the OpenAPI document",
+      "module": "http-api/HttpApiClient",
+      "repro": "repros/bugs/services-api-path-escaped-colon.ts"
+    },
+    {
+      "title": "An empty chunk inside a line break makes a multipart header swallow the lines after it",
+      "module": "http/MultipartParser/HeadersParser",
+      "repro": "repros/bugs/services-multipart-empty-chunk.ts"
+    }
+  ],
+  "gaps": [
+    {
+      "title": "`@refines` can't resolve `CONSTANT X <- Defined` in the sibling cfg",
+      "repro": "repros/gaps/services-refines/cfg-substitution.tla.ts",
+      "workaround": "Define the constant in a module of its own and use a named INSTANCE"
+    },
+    {
+      "title": "`@refines` doesn't find a `Spec` that comes from an unnamed INSTANCE",
+      "repro": "repros/gaps/services-refines/unnamed-instance.tla.ts",
+      "workaround": "`M == INSTANCE Other` and `Spec == M!Spec`"
+    },
+    {
+      "title": "`@refines` stops with an internal error when a constant of the sibling cfg has strings",
+      "repro": "repros/gaps/services-refines/string-constant.tla.ts",
+      "workaround": "Use numbers in the cfg"
+    },
+    {
+      "title": "`tla tlapm` proves a true PTL step under `NEW v \\in S` that tlapm fails",
+      "repro": "repros/gaps/services-ptl/NewConstant.tla",
+      "workaround": "`NEW v, v \\in S`"
+    },
+    {
+      "title": "An action that changes the state through a method and has a `return false` is taken for a check, and its changes are dropped without a word",
+      "repro": "repros/gaps/services-return-false.tla.ts",
+      "workaround": "Call the method without a `return false`, or assign a variable of the module in the action."
+    }
+  ],
+  "undecided": [
+    {
+      "title": "Messages sent while a worker posts its buffer overtake the buffered ones",
+      "module": "workers/Worker",
+      "repro": "repros/undecided/services-worker-buffer-overtaken.ts"
+    },
+    {
+      "title": "Unsubscribing from an AtomRef twice, or while listeners are told about a change, calls a listener that had unsubscribed",
+      "module": "reactivity/AtomRef",
+      "repro": "repros/undecided/services-atom-ref-unsubscribe.ts"
+    },
+    {
+      "title": "A multipart header value keeps its leading space when a chunk ends after the colon",
+      "module": "http/MultipartParser",
+      "repro": "repros/undecided/services-multipart-header-space.ts"
+    },
+    {
+      "title": "`retryTransient({ times })` sends up to (times + 1)² requests when 503s and connection errors mix",
+      "module": "http/HttpClient",
+      "repro": "repros/undecided/services-retry-transient-times.ts"
+    },
+    {
+      "title": "HEAD doesn't fall back to the GET route when a catch-all route for every method exists",
+      "module": "http/HttpRouter",
+      "repro": "repros/undecided/services-router-head-catch-all.ts"
+    },
+    {
+      "title": "Interrupting a `streamText` that waits for its turn takes as long as the call before it, and adds a question that was never asked",
+      "module": "ai/Chat",
+      "repro": "repros/undecided/services-chat-stream-interrupt-waits.ts"
+    },
+    {
+      "title": "`ChatMarkdown.stream` succeeds and says that all is posted when the adapter's last write died",
+      "module": "chat/ChatMarkdown",
+      "repro": "repros/undecided/services-chat-markdown-hidden-defect.ts"
+    },
+    {
+      "title": "A streamed answer that was cut off ends well and drops the defect of a tool handler that crashed before",
+      "module": "ai/LanguageModel",
+      "repro": "repros/undecided/services-tool-defect-after-truncation.ts"
+    },
+    {
+      "title": "`Jwt.verify` cuts the clock to whole seconds, so a token with a fraction in `exp` lives up to a second longer",
+      "module": "jose/Jwt",
+      "repro": "repros/undecided/services-jwt-whole-seconds.ts"
+    },
+    {
+      "title": "Queries of two client services with the same tag and `serializationKey` hydrate each other's result",
+      "module": "reactivity/AtomRpc",
+      "repro": "repros/undecided/services-atom-query-key-collision.ts"
+    }
+  ]
+}
