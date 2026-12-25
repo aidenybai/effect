@@ -119,5 +119,7 @@ export class World {
  * @since 4.0.0
  */
 export const check = (condition: boolean, message: string): void => {
-  if (!condition) throw new Error(message)
+  if (condition) return
+  // tla-ts can't show every character, and a message that it can't show hides the failure.
+  throw new Error(message.replace(/[^\x20-\x7e]/g, (unit) => `\\u${unit.charCodeAt(0).toString(16).padStart(4, "0")}`))
 }
