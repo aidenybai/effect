@@ -56,6 +56,9 @@ jobs:
           persist-credentials: false
       - name: Install dependencies
         uses: ./.github/actions/setup
+        with:
+          # tla-ts can't run some checks with another version, not even with 26.15.0.
+          node-version: 26.15.1
       - name: Check
         working-directory: packages/formal
         # `reference` runs `prove` and `model` too. It isn't optional: `tla tlapm` accepts a false theorem,

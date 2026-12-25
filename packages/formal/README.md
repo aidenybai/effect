@@ -7,7 +7,7 @@ eval "$(packages/formal/scripts/setup.sh)"
 pnpm --filter @effect/formal formal
 ```
 
-`setup.sh` downloads the TLA+ Proof System for x86-64 Linux, and the Java TLC. The runner needs Node 26: on an older Node, tla-ts prepares its JavaScript semantics on every run.
+`setup.sh` downloads the TLA+ Proof System for x86-64 Linux, and the Java TLC. The runner needs Node 26.15.1: with another version, tla-ts can't run some checks that use `Buffer`, and prepares its JavaScript semantics on every run.
 
 ## The three kinds of check
 
