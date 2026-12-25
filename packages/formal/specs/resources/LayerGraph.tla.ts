@@ -8,10 +8,10 @@ import { World } from "../../src/World.ts"
 
 type Phase = "new" | "open" | "released"
 
-const One = Context.Service<number>("One")
-const Two = Context.Service<number>("Two")
-const Three = Context.Service<number>("Three")
-const Four = Context.Service<number>("Four")
+const One = Context.Service<"One", number>("One")
+const Two = Context.Service<"Two", number>("Two")
+const Three = Context.Service<"Three", number>("Three")
+const Four = Context.Service<"Four", number>("Four")
 
 // Four uses Two and Three, which both use One. Every acquisition and every release takes a turn.
 const world = new World()
@@ -24,9 +24,9 @@ const model = {
 }
 let isExact = true
 
-const resource = Effect.fnUntraced(function*(
+const resource = Effect.fnUntraced(function*<R>(
   id: number,
-  needs: Effect.Effect<ReadonlyArray<number>, never, number>,
+  needs: Effect.Effect<ReadonlyArray<number>, never, R>,
   given: ReadonlyArray<number>
 ) {
   const services = yield* needs

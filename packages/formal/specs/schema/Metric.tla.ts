@@ -25,7 +25,15 @@ const level = Metric.gauge("level")
 const words = Metric.frequency("words", { preregisteredWords: ["1"] })
 const histogram = Metric.histogram("histogram", { boundaries: [2, -1, 1] })
 const summary = Metric.summary("summary", { maxAge, maxSize, quantiles: [1, 0, 0.5] })
-const metrics = [counter, incremental, gauge, level, words, histogram, summary]
+const removals = [
+  Metric.remove(counter),
+  Metric.remove(incremental),
+  Metric.remove(gauge),
+  Metric.remove(level),
+  Metric.remove(words),
+  Metric.remove(histogram),
+  Metric.remove(summary)
+]
 
 const world = new World()
 
@@ -92,7 +100,7 @@ export const wait = () => {
 
 /** Removes the series of the attributes, and no other one. */
 export const remove = (series: "x") => {
-  for (const metric of metrics) world.sync(within(series)(Metric.remove(metric)))
+  for (const removal of removals) world.sync(within(series)(removal))
   history = history.filter((observation) => observation.series !== series)
   readAgain()
 }

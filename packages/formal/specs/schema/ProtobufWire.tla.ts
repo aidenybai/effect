@@ -82,7 +82,7 @@ const readBack = <A>(
   for (const input of [bytes, followed]) {
     const reader = ProtobufReader.make(input)
     check(isSame(read(reader)), "the reader gives another value")
-    check(reader.pos === bytes.length, "the reader stops at another byte")
+    check(reader["pos"] === bytes.length, "the reader stops at another byte")
   }
   for (let length = 0; length < bytes.length; length++) {
     // The middle of a long text is like its start.

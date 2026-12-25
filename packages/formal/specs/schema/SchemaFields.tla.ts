@@ -19,7 +19,7 @@ type Field =
   | "omitted"
   | "constructorDefault"
 
-const fields: Record<Field, () => Schema.Struct.Field> = {
+const fields: Record<Field, () => Schema.Struct.Fields[string]> = {
   required: () => Schema.FiniteFromString,
   optionalKey: () => Schema.optionalKey(Schema.FiniteFromString),
   optional: () => Schema.optional(Schema.FiniteFromString),

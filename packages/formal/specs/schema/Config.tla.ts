@@ -4,7 +4,6 @@ import * as Config from "effect/Config"
 import * as ConfigProvider from "effect/ConfigProvider"
 import * as Effect from "effect/Effect"
 import * as Exit from "effect/Exit"
-import * as Schema from "effect/Schema"
 import { check } from "../../src/World.ts"
 import { show } from "./schemas.ts"
 
@@ -102,7 +101,7 @@ export const groupsAreAbsentTogether = (a: Entry, b: Entry, inner: Combinator) =
   matches(Config.all(new Set([first, y])), provider, hasValue(whole) ? { value: values } : whole)
   const record = hasValue(whole) ? { value: { first: values[0], second: { y: values[1] } } } : whole
   matches(Config.all({ first, second: Config.all({ y }) }), provider, record)
-  matches(Config.unwrap<any>({ first, second: { y } }), provider, record)
+  matches(Config.unwrap<{ first: any; second: { y: any } }>({ first, second: { y } }), provider, record)
 }
 
 /**
