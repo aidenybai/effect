@@ -32,6 +32,8 @@ export interface Result {
   readonly proved?: number | undefined
   readonly failed?: number | undefined
   readonly detail?: string | undefined
+  /** Why a mutant counts as caught. */
+  readonly killedBy?: string | undefined
 }
 
 interface Output {
@@ -94,7 +96,11 @@ const countStates = (text: string) => {
 /** The last lines, after the errors above them: a long trace would hide which property is violated. */
 const getError = (text: string): string => {
   const lines = text.split("\n").filter((line) => !/^(Parsing|Semantic|Linting|Progress)/.test(line))
-  return [...lines.slice(0, -60).filter((line) => line.startsWith("Error:")), ...lines.slice(-60)].join("\n")
+  return [
+    // The message of an `Assert` is on the line after the error.
+    ...lines.slice(0, -60).filter((line, index, all) => line.startsWith("Error:") || all[index - 1]?.endsWith("was:")),
+    ...lines.slice(-60)
+  ].join("\n")
 }
 
 const scratch = () => fs.mkdtempSync(path.join(os.tmpdir(), "formal-"))
@@ -217,12 +223,16 @@ const checkMutant = async (file: string, mutant: string): Promise<Partial<Result
   const result = await checkCode(file, target)
   fs.rmSync(directory, { recursive: true, force: true })
   // Only a violated property counts. A mutant that doesn't compile proves nothing.
-  const isKilled = !result.ok && /(is|was|were) violated|Assert evaluated to FALSE|Deadlock reached/.test(
-    result.detail ?? ""
+  // Neither does one that uses something that tla-ts can't check.
+  const lines = (result.detail ?? "").split("\n")
+  const reason = lines.findIndex((line) =>
+    /(is|was|were) violated|Assert evaluated to FALSE|Deadlock reached/.test(line)
   )
+  const isKilled = !result.ok && reason !== -1 && !/"tla-ts can't /.test(result.detail ?? "")
   return {
     ...result,
     ok: isKilled,
+    killedBy: isKilled ? lines.slice(reason, reason + 2).join(" ").slice(0, 400) : undefined,
     detail: isKilled ? undefined : `The check didn't notice this mutant.\n${result.detail ?? ""}`
   }
 }
