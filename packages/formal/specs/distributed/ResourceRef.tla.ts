@@ -132,7 +132,7 @@ export const failsForAReason = () =>
 /**
  * No request waits for ever, and the ref is usable again after every defect.
  *
- * @eventually
+ * @eventuallyAlways
  */
 export const settles = () =>
   world.tasks.length === 0 && waiters.every((waiter) => waiter.pollUnsafe() !== undefined) &&

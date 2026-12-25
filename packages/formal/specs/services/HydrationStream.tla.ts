@@ -68,7 +68,7 @@ export const hasTheNewest = () => {
   return node === undefined || node._value === undefined || getTime(node._value) === expected
 }
 
-/** @eventually */
+/** @eventuallyAlways */
 export const theUserArrives = () => isResolved || !isSent
 
 /** @view */
