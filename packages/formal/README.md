@@ -41,6 +41,7 @@ An order that only `runTask` reaches needs a custom scheduler, which the type `S
 node src/run.ts                     # prove, model and code
 node src/run.ts code Queue          # one mode, and files whose path has "Queue"
 node src/run.ts prove --cold        # ignore the proofs of earlier runs
+node src/run.ts code --part=2/3     # the second third of the checks, for CI
 node src/run.ts mutants             # break the source and expect a failure
 node src/run.ts reference           # compare with the OCaml tlapm and the Java TLC
 node src/coverage.ts                # write COVERAGE.md

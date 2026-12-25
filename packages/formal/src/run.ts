@@ -9,8 +9,8 @@
  * - `reference` compares the results of `prove` and `model` with the OCaml
  *   tlapm and the Java TLC. It needs `tlapm` on the PATH and `TLA2TOOLS_JAR`.
  *
- * Without a mode it runs the first three. A filter is a part of a path. The
- * results go to `.results`, where `src/coverage.ts` reads them.
+ * Without a mode it runs the first three. A filter is a part of a path, and
+ * `--part=2/3` runs the second third of what is left. The results go to `.results`, where `src/coverage.ts` reads them.
  */
 import { spawn } from "node:child_process"
 import * as fs from "node:fs"
@@ -60,6 +60,12 @@ const active: ReadonlyArray<Mode> = selected.length > 0 ? selected : ["prove", "
 /** Proves again instead of reading the results of earlier runs. */
 const isCold = args.includes("--cold")
 const filters = args.filter((arg) => !isMode(arg) && !arg.startsWith("--"))
+/** `--part=2/3`: which part of the jobs to run, and how many parts there are. */
+const [part, partCount] = (args.find((arg) => arg.startsWith("--part="))?.slice("--part=".length) ?? "1/1")
+  .split("/").map(Number)
+if (!(Number.isInteger(part) && Number.isInteger(partCount) && part >= 1 && part <= partCount)) {
+  throw new Error("--part needs a number and a count, such as --part=2/3")
+}
 const jobCount = Number(process.env.FORMAL_JOBS ?? Math.max(1, Math.floor(os.availableParallelism() / 2)))
 
 const execute = (
@@ -279,9 +285,11 @@ const allJobs: Array<Job> = files.flatMap((file): Array<Job> => {
   }
   return []
 })
-const jobs = allJobs.filter((job) =>
-  active.includes(job.mode) && (filters.length === 0 || filters.some((filter) => job.file.includes(filter)))
-)
+const jobs = allJobs
+  .filter((job) =>
+    active.includes(job.mode) && (filters.length === 0 || filters.some((filter) => job.file.includes(filter)))
+  )
+  .filter((_, index) => index % partCount === part - 1)
 
 const results: Array<Result> = []
 const queue = [...jobs]

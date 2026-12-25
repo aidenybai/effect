@@ -22,17 +22,24 @@ jobs:
       contents: read
     timeout-minutes: 5
     outputs:
-      names: ${{ steps.list.outputs.names }}
+      jobs: ${{ steps.list.outputs.jobs }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
       - id: list
         working-directory: packages/formal/specs
-        run: echo "names=$(printf '%s\n' */ | jq -Rnc '[inputs | rtrimstr("/")]')" >> "$GITHUB_OUTPUT"
+        # The checks of `services` and `schema` take longer than one job may, so each has three.
+        run: |
+          jobs="$(printf '%s\n' */ | jq -Rnc '[
+            inputs | rtrimstr("/") as $area
+            | (if $area == "services" or $area == "schema" then 3 else 1 end) as $count
+            | range(1; $count + 1) | {area: $area, part: "\(.)/\($count)"}
+          ]')"
+          echo "jobs=$jobs" >> "$GITHUB_OUTPUT"
 
   check:
-    name: Formal (${{ matrix.area }})
+    name: Formal (${{ matrix.area }} ${{ matrix.part }})
     needs: areas
     runs-on: ubuntu-latest
     permissions:
@@ -42,7 +49,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        area: ${{ fromJSON(needs.areas.outputs.names) }}
+        include: ${{ fromJSON(needs.areas.outputs.jobs) }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -55,9 +62,10 @@ jobs:
         # see packages/formal/repros/gaps/concurrency-ptl-unsound.
         env:
           AREA: ${{ matrix.area }}
+          PART: ${{ matrix.part }}
           MODES: ${{ github.event_name == 'workflow_dispatch' && 'prove model code mutants reference' || 'code reference' }}
         run: |
           environment="$(bash scripts/setup.sh)"
           eval "$environment"
           read -ra modes <<< "$MODES"
-          node src/run.ts "${modes[@]}" "specs/$AREA/"
+          node src/run.ts "${modes[@]}" "specs/$AREA/" "--part=$PART"
