@@ -1,0 +1,210 @@
+{
+  "modules": {
+    "Scope": {
+      "specs": [
+        "Scope",
+        "ScopeTree"
+      ],
+      "shown": "Proved for any number of finalizers: a closing scope runs each finalizer once, the last registered first, or all at once when it is parallel, and one that joins a closed scope runs at once. The source refines this with two closers and an interruption. A closed parent closes its child, its close waits for the whole tree, and an open parent forgets a closed child",
+      "notShown": "Finalizers that fail"
+    },
+    "Pool": {
+      "specs": [
+        "Pool",
+        "PoolClose",
+        "PoolCreationTTL",
+        "PoolFailure",
+        "PoolHandover",
+        "PoolShared",
+        "PoolTTL",
+        "PoolWake"
+      ],
+      "shown": "Proved for any number of items and borrowers: nobody holds an item that is released or not yet acquired, broken items aren't lent again, and a sleeping borrower beside a free slot has a wake coming. The source refines this for borrowing, interruption, invalidation, closing and items that several borrowers share. Items expire by age and by idle time, the pool keeps its minimum size, and a failed acquisition fails at most one borrower",
+      "notShown": "Six bugs. The specs name the ones that they leave out: an invalidation beside a failed acquisition, a close beside a failed acquisition, and a fiber that yields inside an operation of the pool"
+    },
+    "RcRef": {
+      "specs": [
+        "RcRef",
+        "RcRefIdle",
+        "RcRefPreempted",
+        "RefCount"
+      ],
+      "shown": "Proved for any number of users: nobody holds a released resource, and an invalidated one is not lent again. The source refines this with interruption, invalidation and closing. Everything is released in the end, an idle resource stays for its idle time, and the properties also hold when one turn ends early, before any of its first twelve operations",
+      "notShown": "An `invalidate` while the resource is being acquired, whose docs are undecided"
+    },
+    "RcMap": {
+      "specs": [
+        "RcMap",
+        "RcMapCapacity",
+        "RcMapIdle",
+        "RefCount",
+        "IdleTimer"
+      ],
+      "shown": "The same as `RcRef` for one key. A map at its capacity refuses a new key and has room again later. Proved: an idle entry is released when its deadline has passed, and a use or a touch moves the deadline",
+      "notShown": "A timer that yields when it wakes: the bug resources-rcmap-idle-timer-lost"
+    },
+    "LayerRef": {
+      "specs": [
+        "LayerRef",
+        "RefCount"
+      ],
+      "shown": "The source refines `RefCount` with two users, interruption, invalidation and closing. Users share one build, and everything is released in the end",
+      "notShown": "An `invalidate` during the build, as for `RcRef`"
+    },
+    "LayerMap": {
+      "specs": [
+        "LayerMap",
+        "RefCount"
+      ],
+      "shown": "The source refines `RefCount` for one key with two users, interruption, invalidation and closing. Users share one build, and everything is released in the end",
+      "notShown": "Several keys, and the idle time"
+    },
+    "Layer": {
+      "specs": [
+        "LayerGraph",
+        "LayerGraphFour",
+        "LayerMemo",
+        "MemoMap",
+        "LayerLaws"
+      ],
+      "shown": "Proved for any graph: a layer opens after the layers that it needs, and is released once, before them. Proved for any number of scopes: a memo map shares one build of a layer, and what the build opened is released when the last scope that owns it closes. The source refines both, with failures and interruption. Laws cover `merge`, `provide`, `provideMerge`, `fresh`, failures, forked memo maps and closed scopes",
+      "notShown": "Other combinators than those of the laws"
+    },
+    "ManagedRuntime": {
+      "specs": [
+        "ManagedRuntime"
+      ],
+      "shown": "Proved for any number of runs: the layer is built once for all of them, and released once, after the last run has ended. The source refines this with a failing layer, interruption and disposal",
+      "notShown": "A disposal that yields while the layer is built: the bug resources-managedruntime-runs-after-dispose"
+    },
+    "Cache": {
+      "specs": [
+        "Cache",
+        "CacheLookup",
+        "CacheLru",
+        "CacheTtl",
+        "Lru"
+      ],
+      "shown": "Proved for any number of callers: they share one lookup, which runs until it ends or its last caller is interrupted, and every caller gets an answer. Proved for any number of keys: a full cache evicts the key that was used least recently. The source refines both. An answer stays exactly for its time to live, and a failed lookup isn't kept",
+      "notShown": "A `set` whose fiber yields: the bug resources-cache-set-poisoned. Whether `set` counts as a use of a key is undecided"
+    },
+    "ScopedCache": {
+      "specs": [
+        "ScopedCache",
+        "ScopedCacheClose",
+        "ScopedCacheLru",
+        "CacheLookup",
+        "Lru"
+      ],
+      "shown": "The same lookups and evictions as `Cache`. A resource is released once, and stays open only for the cache or for a lookup that runs, also when the cache closes",
+      "notShown": "Three bugs: an abandoned lookup, `getOption` beside an interrupted caller, and a `timeToLive` that throws in `refresh`"
+    }
+  },
+  "blocked": {},
+  "bugs": [
+    {
+      "title": "Cache.set leaves a key that interrupts every later get when a get of the same key is interrupted",
+      "module": "Cache",
+      "repro": "repros/bugs/resources-cache-set-poisoned.ts"
+    },
+    {
+      "title": "ManagedRuntime runs effects on released services after its disposal when the layer is built meanwhile",
+      "module": "ManagedRuntime",
+      "repro": "repros/bugs/resources-managedruntime-runs-after-dispose.ts"
+    },
+    {
+      "title": "Pool.get waits forever beside a failed item when the pool shrinks before its resize runs",
+      "module": "Pool",
+      "repro": "repros/bugs/resources-pool-borrower-hangs-beside-failed-item.ts"
+    },
+    {
+      "title": "Pool never releases an expired item when it closes between the removal and the finalizer",
+      "module": "Pool",
+      "repro": "repros/bugs/resources-pool-close-leaks-expired-item.ts"
+    },
+    {
+      "title": "Pool leaks what a failed acquisition opened when the pool is closing",
+      "module": "Pool",
+      "repro": "repros/bugs/resources-pool-close-leaks-failed-acquisition.ts"
+    },
+    {
+      "title": "Pool releases an item that a borrower holds when it closes while the item is allocated",
+      "module": "Pool",
+      "repro": "repros/bugs/resources-pool-close-releases-borrowed-item.ts"
+    },
+    {
+      "title": "Borrowers of a Pool whose acquisitions failed keep each other busy forever",
+      "module": "Pool",
+      "repro": "repros/bugs/resources-pool-failed-borrowers-spin.ts"
+    },
+    {
+      "title": "Pool.get sleeps beside an idle item when a borrower that was woken goes back to sleep",
+      "module": "Pool",
+      "repro": "repros/bugs/resources-pool-lost-wake.ts"
+    },
+    {
+      "title": "RcMap never releases an idle resource when its timer wakes while the last borrower returns",
+      "module": "RcMap",
+      "repro": "repros/bugs/resources-rcmap-idle-timer-lost.ts"
+    },
+    {
+      "title": "ScopedCache leaks the resource of a lookup that succeeds while its last caller is interrupted",
+      "module": "ScopedCache",
+      "repro": "repros/bugs/resources-scopedcache-abandoned-lookup-leaks.ts"
+    },
+    {
+      "title": "ScopedCache.getOption ends with the interrupt of another caller",
+      "module": "ScopedCache",
+      "repro": "repros/bugs/resources-scopedcache-getoption-foreign-interrupt.ts"
+    },
+    {
+      "title": "ScopedCache.refresh leaks the resource of its lookup when timeToLive throws",
+      "module": "ScopedCache",
+      "repro": "repros/bugs/resources-scopedcache-refresh-ttl-defect-leaks.ts"
+    }
+  ],
+  "undecided": [
+    {
+      "title": "Cache.set of a key that is in the cache keeps the age of the key, so its new value can be evicted first",
+      "module": "Cache",
+      "repro": "repros/undecided/resources-cache-set-keeps-age.ts"
+    },
+    {
+      "title": "RcRef.invalidate does nothing while the resource is being acquired",
+      "module": "RcRef",
+      "repro": "repros/undecided/resources-rcref-invalidate-while-acquiring.ts"
+    }
+  ],
+  "gaps": [
+    {
+      "title": "`tla tlapm` accepts `\\/` and `/\\` without parentheses",
+      "repro": "repros/gaps/resources-ambiguous-precedence/Precedence.tla",
+      "workaround": "Write the parentheses"
+    },
+    {
+      "title": "A constant of a refined spec clashes with a name of a module of tla-ts",
+      "repro": "repros/gaps/resources-constant-named-slots/counter.tla.ts",
+      "workaround": "Rename the constant"
+    },
+    {
+      "title": "`tla tlapm` doesn't know the prover ENABLEDrules",
+      "repro": "repros/gaps/resources-enabledrules/Enabled.tla",
+      "workaround": "Avoid ENABLED in proofs"
+    },
+    {
+      "title": "`@refines` rejects a constant that the .cfg replaces with an operator of the spec",
+      "repro": "repros/gaps/resources-refine-cfg-operator/steps.tla.ts",
+      "workaround": "Write a module that extends the spec and defines the value"
+    },
+    {
+      "title": "`@refines` fails on records whose keys are single letters",
+      "repro": "repros/gaps/resources-refine-letter-keys/chars.tla.ts",
+      "workaround": "Use longer keys"
+    },
+    {
+      "title": "`@fair` ignores an action that only changes the heap when the program has no `let`",
+      "repro": "repros/gaps/resources-fairness-without-let.tla.ts",
+      "workaround": "Add a `let` that an action changes"
+    }
+  ]
+}

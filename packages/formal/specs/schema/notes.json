@@ -1,0 +1,310 @@
+{
+  "modules": {
+    "Schema": {
+      "specs": [
+        "SchemaLaws",
+        "SchemaFields",
+        "SchemaDerived",
+        "CompiledClasses",
+        "CompiledCollections",
+        "CompiledEncodings",
+        "CompiledJit",
+        "CompiledObjects",
+        "CompiledStructs"
+      ],
+      "shown": "An encoded value decodes to the value for each shape of a table, and missing, optional and unexpected keys, unions and checks follow the docs. The compiled decoders, ahead of time and on first use, agree with the interpreter on every shape",
+      "notShown": "Shapes outside the table, and `Arbitrary`. `UniqueArray` with its own equivalence: the bug schema-unique-array"
+    },
+    "SchemaRepresentation": {
+      "specs": [
+        "SchemaDerived"
+      ],
+      "shown": "A schema that goes through the JSON text of its representation decides like the original",
+      "notShown": "Shapes outside the table"
+    },
+    "SchemaIssue": {
+      "specs": [
+        "SchemaIssue"
+      ],
+      "shown": "`errors: \"all\"` reports every mistake once at its path, `\"first\"` only the first, and messages quote the input only when `reportInput` asks for it",
+      "notShown": "Shapes outside the table"
+    },
+    "SchemaGetter": {
+      "specs": [
+        "SchemaGetter",
+        "Getters"
+      ],
+      "shown": "Proved for any getters: `compose` gives what the getters give one after the other, and is associative. Laws check this and the getters for trees, lists and pairs on the source",
+      "notShown": "Getters with services"
+    },
+    "SchemaTransformation": {
+      "specs": [
+        "SchemaTransformation",
+        "Getters"
+      ],
+      "shown": "Proved: `flip` swaps the two ways and reverses a composition. Laws check that values, text, options and names come back from each transformation",
+      "notShown": "Durations of 1e21 ms and more: the bug schema-duration-string"
+    },
+    "Optic": {
+      "specs": [
+        "Optic"
+      ],
+      "shown": "Proved for any sets of values: isos, lenses, prisms and optionals keep their laws when they are composed, and composition is associative. Laws check the source, with traversals",
+      "notShown": ""
+    },
+    "Config": {
+      "specs": [
+        "Config"
+      ],
+      "shown": "Absence and failure go through each combinator, and through two of them, as the docs say",
+      "notShown": "Sources that load asynchronously"
+    },
+    "ConfigProvider": {
+      "specs": [
+        "ConfigProvider",
+        "Providers"
+      ],
+      "shown": "Proved for any source: `orElse` decides for each path, and `mapInput` and `nested` compose. Laws check the environment and `.env` files",
+      "notShown": "Reading directories"
+    },
+    "LogLevel": {
+      "specs": [
+        "LogLevel"
+      ],
+      "shown": "The order is total and follows the severity, and a level is enabled from the minimum level on",
+      "notShown": ""
+    },
+    "Metric": {
+      "specs": [
+        "Metric",
+        "Histogram"
+      ],
+      "shown": "Proved for any boundaries and values: each bucket of a histogram counts the values up to its boundary. Checked on the source: counters add up, gauges keep the last value, frequencies count each word, and quantiles use the recent samples",
+      "notShown": "Timers and the runtime metrics"
+    },
+    "observability/PrometheusMetrics": {
+      "specs": [
+        "Prometheus"
+      ],
+      "shown": "Labels read back, and the samples of each family match the state of the metric",
+      "notShown": "Names without an ASCII letter, digit or colon: the bug schema-prometheus-name"
+    },
+    "observability/OtlpExporter": {
+      "specs": [
+        "OtlpExporter",
+        "OtlpConcurrent",
+        "OtlpOffsets"
+      ],
+      "shown": "Proved for any number of items and flushes: a flush returns once every batch that starts before its target has settled. The source refines this, with failures, interruption and shutdown. It loses only what a failed batch drops, and everything settles in the end",
+      "notShown": "The bodies of the requests"
+    },
+    "encoding/Base64": {
+      "specs": [
+        "Base64"
+      ],
+      "shown": "Proved for any bytes: the digits decode to the same bytes. The source writes these digits, and accepts exactly the texts with a valid alphabet and padding",
+      "notShown": ""
+    },
+    "encoding/Base64Url": {
+      "specs": [
+        "Base64"
+      ],
+      "shown": "As `Base64`",
+      "notShown": ""
+    },
+    "encoding/Hex": {
+      "specs": [
+        "Base64"
+      ],
+      "shown": "As `Base64`, with digits of 4 bits",
+      "notShown": ""
+    },
+    "encoding/Csv": {
+      "specs": [
+        "Csv",
+        "Scan"
+      ],
+      "shown": "Decoding gives the same rows for every split of the text, and gives back what was encoded",
+      "notShown": "Long texts"
+    },
+    "encoding/Ndjson": {
+      "specs": [
+        "Ndjson",
+        "Bytes",
+        "Scan"
+      ],
+      "shown": "Decoding gives the same values for every split of the text or the bytes, and gives back what was encoded",
+      "notShown": "Long texts"
+    },
+    "encoding/JsonArray": {
+      "specs": [
+        "JsonArray",
+        "Scan"
+      ],
+      "shown": "Decoding gives the same elements for every split, and accepts the arrays that `JSON.parse` accepts",
+      "notShown": "Long texts"
+    },
+    "encoding/Sse": {
+      "specs": [
+        "Sse",
+        "SseLaws",
+        "SseSample",
+        "Scan"
+      ],
+      "shown": "Proved for any text: the events depend on the text alone, not on its chunks. The source refines this, and gives back what was encoded",
+      "notShown": "A `retry` line followed by events in one chunk: the bug schema-sse-retry"
+    },
+    "encoding/Xml": {
+      "specs": [
+        "Xml",
+        "Scan"
+      ],
+      "shown": "Decoding gives the same events and positions for every split, and gives back what was encoded",
+      "notShown": "Long texts"
+    },
+    "encoding/Tar": {
+      "specs": [
+        "Tar",
+        "TarSizes"
+      ],
+      "shown": "Proved for any size: the padding, the length of a PAX record and the octal digits. Checked on the source: entries come back from any chunks, and cut or changed archives fail",
+      "notShown": "Every kind of entry"
+    },
+    "encoding/Zip": {
+      "specs": [
+        "Zip"
+      ],
+      "shown": "Stored and deflated entries come back for every cut in two, and damaged entries fail",
+      "notShown": "Archives above 4 GB"
+    },
+    "encoding/Yaml": {
+      "specs": [
+        "Yaml",
+        "YamlStrings"
+      ],
+      "shown": "Values, documents and strings read back, and the ways to write one string agree",
+      "notShown": "Anchors, and texts beyond the table. Plain scalars that start with an indicator: the bug schema-yaml-indicators"
+    },
+    "encoding/Toml": {
+      "specs": [
+        "TextFormats"
+      ],
+      "shown": "Tables, numbers and strings agree with the ways to write them, and a redefinition is rejected",
+      "notShown": "Dates"
+    },
+    "encoding/Ini": {
+      "specs": [
+        "TextFormats"
+      ],
+      "shown": "Sections nest as their names say",
+      "notShown": ""
+    },
+    "encoding/Json5": {
+      "specs": [
+        "TextFormats"
+      ],
+      "shown": "Reads what `JSON.parse` reads",
+      "notShown": "The texts of a table"
+    },
+    "encoding/Jsonc": {
+      "specs": [
+        "TextFormats"
+      ],
+      "shown": "Reads what `JSON.parse` reads, and a comment counts as a space",
+      "notShown": "The texts of a table"
+    },
+    "encoding/SchemaBinary": {
+      "specs": [
+        "SchemaBinary",
+        "Dictionary"
+      ],
+      "shown": "Proved for any frames: the reader's table of strings agrees with the writer's, and a frame that fails to encode leaves no trace. Laws check that frames come back from any chunks, that versions read each other, and that a damaged frame never gives a value of another schema",
+      "notShown": "Shapes outside the table"
+    },
+    "protobuf/ProtobufReader": {
+      "specs": [
+        "ProtobufWire",
+        "Varint"
+      ],
+      "shown": "Proved for any numbers: a stream of varints is read back. Laws check integers, floats, text and skipped fields on the source",
+      "notShown": "Every number of 64 bits"
+    },
+    "protobuf/ProtobufWriter": {
+      "specs": [
+        "ProtobufWire",
+        "Varint"
+      ],
+      "shown": "Proved with `ProtobufReader`",
+      "notShown": "Every number of 64 bits"
+    },
+    "protobuf/ProtobufMessage": {
+      "specs": [
+        "ProtobufMessages"
+      ],
+      "shown": "Messages come back, joining two encodings merges them, and packed and unpacked lists are read alike",
+      "notShown": "Messages outside the table"
+    },
+    "protobuf/ProtobufDescriptor": {
+      "specs": [
+        "ProtobufMessages"
+      ],
+      "shown": "Describes the messages of `ProtobufMessage`",
+      "notShown": ""
+    }
+  },
+  "blocked": {},
+  "bugs": [
+    {
+      "title": "Schema.DurationFromString writes a duration of 1e21 ms or more that it can't read",
+      "module": "SchemaTransformation",
+      "repro": "repros/bugs/schema-duration-string.ts"
+    },
+    {
+      "title": "PrometheusMetrics writes an empty metric name for an id without ASCII letters, digits or colons",
+      "module": "observability/PrometheusMetrics",
+      "repro": "repros/bugs/schema-prometheus-name.ts"
+    },
+    {
+      "title": "Sse.decode fails with an older last event id when events follow a retry line in one chunk",
+      "module": "encoding/Sse",
+      "repro": "repros/bugs/schema-sse-retry.ts"
+    },
+    {
+      "title": "Schema.UniqueArray ignores the equivalence of its item schema",
+      "module": "Schema",
+      "repro": "repros/bugs/schema-unique-array.ts"
+    },
+    {
+      "title": "Yaml.parse reads plain scalars that start with a reserved indicator",
+      "module": "encoding/Yaml",
+      "repro": "repros/bugs/schema-yaml-indicators.ts"
+    }
+  ],
+  "gaps": [
+    {
+      "title": "`tla tlapm` accepts `/\\` and `\\/` without parentheses",
+      "repro": "repros/gaps/schema_mixed_junctions.tla",
+      "workaround": "Write the parentheses"
+    },
+    {
+      "title": "`tla tlapm` accepts `x % 128 + 128`, whose operators have no relative precedence",
+      "repro": "repros/gaps/schema_mixed_operators.tla",
+      "workaround": "Write the parentheses"
+    },
+    {
+      "title": "`@refines` rejects a constant that the .cfg replaces with an operator of the spec",
+      "repro": "repros/gaps/schema-refines-substitution.tla.ts",
+      "workaround": "Write a module that extends the spec and defines the value"
+    },
+    {
+      "title": "`@fair` ignores an action that only changes the heap when the program has no `let`",
+      "repro": "repros/gaps/schema-fair-heap.tla.ts",
+      "workaround": "Add a `let` that an action changes"
+    },
+    {
+      "title": "tla-ts can't run the TextDecoder of the host",
+      "repro": "repros/gaps/schema-text-decoder.tla.ts",
+      "workaround": "Import `specs/schema/utf8.ts` first"
+    }
+  ]
+}

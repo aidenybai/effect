@@ -1,0 +1,412 @@
+{
+  "modules": {
+    "BigInt": {
+      "specs": [
+        "BigIntLaws",
+        "Euclid",
+        "IntegerRoot"
+      ],
+      "shown": "Proved for all integers: the loop of `gcd` ends with the greatest common divisor, `lcm` follows from it, and Newton's method gives the integer root from any start. Laws check division, order, roots and conversions on the source",
+      "notShown": "The laws use a table of values, so the source isn't checked on every integer"
+    },
+    "Number": {
+      "specs": [
+        "NumberLaws",
+        "Numbers"
+      ],
+      "shown": "Proved without the limits of doubles: `round` gives the nearest number, the remainder of decimals is exact, and `nextPow2` is the smallest power. The source refines this on small numbers. Laws check `parse`, `clamp` and the reducers",
+      "notShown": "`round` where the factor `10 ** precision` overflows or loses digits: the bug data-number-round-factor"
+    },
+    "BigDecimal": {
+      "specs": [
+        "DecimalDivision",
+        "DecimalLaws",
+        "Decimals",
+        "Rounding",
+        "RoundingLaws"
+      ],
+      "shown": "Proved for all decimals: sums, products and comparisons are exact at every scale, normal forms are unique, division gives the asked digits, and each of the ten rounding modes gives the one correct result. The source refines the arithmetic and the rounding",
+      "notShown": "Texts beyond the table of the laws"
+    },
+    "Rational": {
+      "specs": [
+        "FractionLaws",
+        "Fractions",
+        "ToDouble",
+        "Euclid",
+        "Rounding",
+        "RoundingLaws"
+      ],
+      "shown": "Proved for all fractions: every result is in lowest terms, the order is total, and `toNumberUnsafe` rounds once, to the nearest double. The source refines the arithmetic. Laws check doubles next to every change of the format, subnormal numbers and overflow",
+      "notShown": "Texts beyond the table of the laws"
+    },
+    "Duration": {
+      "specs": [
+        "DurationLaws",
+        "Durations"
+      ],
+      "shown": "Proved: sums, multiples, parts and the order are exact in nanoseconds, with both infinities. The source refines this. Laws check the inputs, the units and values that no double holds",
+      "notShown": "`times` with a fraction near 2^52 nanoseconds: the bug data-duration-times-rounding. Two undecided cases of `Duration.Input`"
+    },
+    "DateTime": {
+      "specs": [
+        "Calendar",
+        "DateTimeLaws",
+        "Gap",
+        "Zones"
+      ],
+      "shown": "Proved for every year: adding months and years, and the start, the end and the nearest start of weeks, months and years. Proved for any change of an offset: a wall clock becomes an instant and back as each `disambiguation` promises. The source refines both",
+      "notShown": "Real time zones, which have more than one change. Two bugs: `startOf` when the clocks skip the start, and `nearest` in a repeated hour"
+    },
+    "ByteSize": {
+      "specs": [
+        "ByteLaws",
+        "Sizes"
+      ],
+      "shown": "Proved: `format` picks the right unit and rounds to the nearest, and scaling a decimal by a unit is exact. The source refines this, and reads every unit that it writes",
+      "notShown": "Texts beyond the table of the laws"
+    },
+    "Bytes": {
+      "specs": [
+        "ByteLaws"
+      ],
+      "shown": "Byte arrays compare and combine as the lists of their bytes do",
+      "notShown": "Long arrays"
+    },
+    "Cause": {
+      "specs": [
+        "Causes",
+        "CausesLaws",
+        "DerivedLaws"
+      ],
+      "shown": "Proved for any causes: `combine` is an idempotent monoid that keeps each reason once, `map` is a functor, and `squash` picks the first error, then the first defect. The source refines this. Laws check annotations",
+      "notShown": "The text of `pretty`. `prettyErrors` of a primitive: the bug data-cause-prettyerrors-primitive"
+    },
+    "Exit": {
+      "specs": [
+        "Causes",
+        "CausesLaws",
+        "DerivedLaws"
+      ],
+      "shown": "The laws of `Cause` for failures, and an exit is an effect that ends with itself",
+      "notShown": "`asVoidAll` with an empty cause: the bug data-exit-asvoidall-empty-cause"
+    },
+    "Option": {
+      "specs": [
+        "Options",
+        "OptionsLaws"
+      ],
+      "shown": "Proved for any values: the functor, monad, applicative, alternative and filter laws, and the order. The source refines this, and keeps values that a truthiness test would confuse",
+      "notShown": "Generators"
+    },
+    "Result": {
+      "specs": [
+        "Options",
+        "OptionsLaws"
+      ],
+      "shown": "Proved for any values: the bifunctor and monad laws, and that `flip` swaps the sides. The source refines this",
+      "notShown": "Generators"
+    },
+    "UndefinedOr": {
+      "specs": [
+        "Options",
+        "OptionsLaws"
+      ],
+      "shown": "Does the same as `Option` on values that are never undefined",
+      "notShown": ""
+    },
+    "Filter": {
+      "specs": [
+        "Options",
+        "OptionsLaws",
+        "DerivedLaws"
+      ],
+      "shown": "Proved: filters compose as an intersection. The source refines this",
+      "notShown": "Filters that run effects"
+    },
+    "Order": {
+      "specs": [
+        "Orders",
+        "OrdersLaws",
+        "ComparisonLaws"
+      ],
+      "shown": "Proved for any orders: `combine`, `mapInput`, `flip`, arrays and structs of orders are total orders, and `min`, `max` and `clamp` are a lattice. The source refines this on every order of three elements. Laws check the orders of each data type",
+      "notShown": ""
+    },
+    "Ordering": {
+      "specs": [
+        "Orders",
+        "OrdersLaws"
+      ],
+      "shown": "Proved: orderings are a monoid, whose first decision counts",
+      "notShown": ""
+    },
+    "Equivalence": {
+      "specs": [
+        "Orders",
+        "OrdersLaws"
+      ],
+      "shown": "Proved: `combine`, `mapInput`, and equivalences of arrays and structs are equivalences. The source refines this on every equivalence of three elements",
+      "notShown": ""
+    },
+    "Combiner": {
+      "specs": [
+        "Orders",
+        "OrdersLaws",
+        "DerivedLaws"
+      ],
+      "shown": "Proved: the combiners of orders are associative. The source refines this",
+      "notShown": ""
+    },
+    "Reducer": {
+      "specs": [
+        "Orders",
+        "OrdersLaws",
+        "Folds"
+      ],
+      "shown": "Proved: a fold over joined lists is the combination of the folds",
+      "notShown": ""
+    },
+    "Boolean": {
+      "specs": [
+        "Logic",
+        "FunctionLaws"
+      ],
+      "shown": "Proved: the algebra of booleans, and that the loops of `every` and `some` stop at the right element. The source refines this",
+      "notShown": ""
+    },
+    "Predicate": {
+      "specs": [
+        "Logic",
+        "FunctionLaws",
+        "GuardLaws"
+      ],
+      "shown": "Predicates combine as the booleans do. One value of each kind tells every guard apart",
+      "notShown": "Values of kinds that the table lacks"
+    },
+    "Function": {
+      "specs": [
+        "FunctionLaws",
+        "Memo"
+      ],
+      "shown": "`pipe` and `flow` call their steps in order, and `dual` takes the data last. Proved for any function: `memoize` runs it once for each object and gives its result",
+      "notShown": "The proof is about the results of a pure function"
+    },
+    "Match": {
+      "specs": [
+        "Matchers",
+        "MatchLaws"
+      ],
+      "shown": "Proved for any cases: `Match.type` and `Match.value` give the handler of the first case that matches. The source refines this, and laws check each pattern",
+      "notShown": ""
+    },
+    "Equal": {
+      "specs": [
+        "EqualLaws",
+        "Matching"
+      ],
+      "shown": "Proved for any equivalence: comparing sets and maps finds a partner for each item exactly when there is one. Laws check reflexivity, symmetry, hashes and each kind of value",
+      "notShown": "Values whose hash is random, which tla-ts doesn't model. A typed array with a NaN: the bug data-equal-typed-array-nan"
+    },
+    "Hash": {
+      "specs": [
+        "EqualLaws"
+      ],
+      "shown": "Equal values have the same hash, for one value of each kind",
+      "notShown": "That different values rarely have the same hash. Random hashes"
+    },
+    "String": {
+      "specs": [
+        "Lines",
+        "TextLaws"
+      ],
+      "shown": "Proved for any text: `linesIterator` and `linesWithSeparators` split at CR, LF and CR LF, and lose nothing. The source refines this. Laws check the other functions on a table of texts",
+      "notShown": "Letters outside the basic plane in `pascalCase`, which is undecided"
+    },
+    "RegExp": {
+      "specs": [
+        "TextLaws"
+      ],
+      "shown": "An escaped text matches itself and nothing else",
+      "notShown": "Texts beyond the table"
+    },
+    "Symbol": {
+      "specs": [
+        "TextLaws"
+      ],
+      "shown": "The guard accepts symbols only",
+      "notShown": ""
+    },
+    "Struct": {
+      "specs": [
+        "StructLaws",
+        "Structs"
+      ],
+      "shown": "Proved for any struct: the loop behind `pick`, `omit`, `map`, `evolve` and `renameKeys` gives the asked entries. The source refines this",
+      "notShown": ""
+    },
+    "Tuple": {
+      "specs": [
+        "StructLaws"
+      ],
+      "shown": "`pick`, `omit`, `map` and `evolve` keep the order of the elements",
+      "notShown": ""
+    },
+    "Data": {
+      "specs": [
+        "StructLaws"
+      ],
+      "shown": "Instances compare by their fields, and tagged errors are effects that fail with themselves",
+      "notShown": ""
+    },
+    "PrimaryKey": {
+      "specs": [
+        "StructLaws"
+      ],
+      "shown": "`value` gives the key of the object",
+      "notShown": ""
+    },
+    "Utils": {
+      "specs": [
+        "StructLaws"
+      ],
+      "shown": "The helpers for generators give back what they get",
+      "notShown": ""
+    },
+    "Brand": {
+      "specs": [
+        "BrandLaws"
+      ],
+      "shown": "A brand accepts what its filter accepts, and combined brands need both",
+      "notShown": "Brands that schemas make"
+    },
+    "Newtype": {
+      "specs": [
+        "BrandLaws"
+      ],
+      "shown": "Wrapping and unwrapping change nothing, and derived instances agree with those of the value",
+      "notShown": ""
+    },
+    "Formatter": {
+      "specs": [
+        "FormatLaws",
+        "Ancestors"
+      ],
+      "shown": "Proved for any tree: `formatJson` leaves out exactly the objects that are around themselves. Laws check the text of each kind of value",
+      "notShown": "A circle through `toJSON`, and redaction inside a redacted value, which are undecided"
+    },
+    "Inspectable": {
+      "specs": [
+        "FormatLaws"
+      ],
+      "shown": "`toJSON` and the string form agree with the formatter",
+      "notShown": ""
+    },
+    "Redactable": {
+      "specs": [
+        "FormatLaws"
+      ],
+      "shown": "A redactable value shows only its redacted form, except in the undecided case of `formatJson`",
+      "notShown": ""
+    },
+    "Redacted": {
+      "specs": [
+        "FormatLaws"
+      ],
+      "shown": "A redacted value never shows its content, and compares by it",
+      "notShown": ""
+    }
+  },
+  "blocked": {},
+  "bugs": [
+    {
+      "title": "Cause.prettyErrors leaves out \"Unknown error\" for numbers and booleans",
+      "module": "Cause",
+      "repro": "repros/bugs/data-cause-prettyerrors-primitive.ts"
+    },
+    {
+      "title": "DateTime.nearest moves an hour when it rounds up to the change of the clocks",
+      "module": "DateTime",
+      "repro": "repros/bugs/data-datetime-nearest-repeated-hour.ts"
+    },
+    {
+      "title": "DateTime.startOf gives a later time when the clocks skip the start of the part",
+      "module": "DateTime",
+      "repro": "repros/bugs/data-datetime-startof-gap.ts"
+    },
+    {
+      "title": "Duration.times rounds a tie toward zero above 2^52 nanoseconds",
+      "module": "Duration",
+      "repro": "repros/bugs/data-duration-times-rounding.ts"
+    },
+    {
+      "title": "Equal.equals says that a typed array with a NaN differs from its copy",
+      "module": "Equal",
+      "repro": "repros/bugs/data-equal-typed-array-nan.ts"
+    },
+    {
+      "title": "Exit.asVoidAll counts a failure with an empty cause as a success",
+      "module": "Exit",
+      "repro": "repros/bugs/data-exit-asvoidall-empty-cause.ts"
+    },
+    {
+      "title": "Number.round changes numbers that need no rounding when the factor overflows or loses digits",
+      "module": "Number",
+      "repro": "repros/bugs/data-number-round-factor.ts"
+    }
+  ],
+  "undecided": [
+    {
+      "title": "Duration.Input refuses the text of a number that is printed with an exponent",
+      "module": "Duration",
+      "repro": "repros/undecided/data-duration-exponent-text.ts"
+    },
+    {
+      "title": "A Duration.Input with nanoseconds loses them beside a fraction of a larger unit",
+      "module": "Duration",
+      "repro": "repros/undecided/data-duration-input-nanoseconds.ts"
+    },
+    {
+      "title": "Equal.equals says that two objects with only private state are equal",
+      "module": "Equal",
+      "repro": "repros/undecided/data-equal-opaque-objects.ts"
+    },
+    {
+      "title": "Formatter.formatJson runs out of stack on a circle through toJSON",
+      "module": "Formatter",
+      "repro": "repros/undecided/data-formatjson-circle-through-tojson.ts"
+    },
+    {
+      "title": "Formatter.formatJson shows what a redactable value inside a redacted form hides",
+      "module": "Formatter",
+      "repro": "repros/undecided/data-formatjson-redacted-twice.ts"
+    },
+    {
+      "title": "String.pascalCase leaves a letter of two code units in lower case",
+      "module": "String",
+      "repro": "repros/undecided/data-string-astral-case.ts"
+    }
+  ],
+  "gaps": [
+    {
+      "title": "A constant of a refined spec clashes with a name of a module of tla-ts",
+      "repro": "repros/gaps/data-constant-names.tla.ts",
+      "workaround": "Rename the constant"
+    },
+    {
+      "title": "`@refines` rejects a constant that the .cfg replaces with an operator of the spec",
+      "repro": "repros/gaps/data-derived-constant.tla.ts",
+      "workaround": "Write the value in the .cfg, or in a module that extends the spec"
+    },
+    {
+      "title": "A parameter can't have literals above 32 bits",
+      "repro": "repros/gaps/data-large-literals.tla.ts",
+      "workaround": "Take an index and look the number up"
+    },
+    {
+      "title": "`tla tlapm` accepts `1 + 3 % 2`, whose operators have no relative precedence, and proves two results",
+      "repro": "repros/gaps/data-specs/PrecedenceProofs.tla",
+      "workaround": "Write the parentheses"
+    }
+  ]
+}
