@@ -1,0 +1,241 @@
+{
+  "modules": {
+    "Cache": {
+      "specs": [
+        "CacheLookup",
+        "Cache",
+        "CacheTtl",
+        "Lru",
+        "CacheLru",
+        "CacheOperations"
+      ],
+      "shown": "For any number of callers, the callers of a key share one lookup, which stops only when its last caller is interrupted, and nobody after an invalidation gets an answer from before it. An answer is kept exactly as long as its time to live. For any capacity, a full cache evicts the key that was used least recently. The source refines both specs. Every order of three operations on two keys, one of which fails, gives what a plain object with expiry times says, for all of get, getOption, getSuccess, set, has, invalidate, invalidateWhen, refresh, invalidateAll, size, keys, values and entries, and no read starts a lookup",
+      "notShown": "A `set` that yields while a `get` waits for it (a bug comes from there). A refresh that runs beside other operations on its key: undecided. The services of `requireServicesAt`. The `size` of a cache with expired entries is only bounded, as its docs say"
+    },
+    "ScopedCache": {
+      "specs": [
+        "CacheLookup",
+        "ScopedCache",
+        "ScopedCacheClose",
+        "Lru",
+        "ScopedCacheLru",
+        "ScopedCacheOperations"
+      ],
+      "shown": "What is shown for Cache, and that the resource of a lookup is open exactly while the lookup runs or the cache holds its result, is released once, and is released when the cache closes, also in the middle of a lookup",
+      "notShown": "A caller that yields between two steps of getOption or of its own interruption, and a `timeToLive` that throws (three bugs come from there). A refresh that runs beside other operations"
+    },
+    "Pool": {
+      "specs": [
+        "Pool",
+        "PoolWake",
+        "PoolClose",
+        "PoolCreationTTL",
+        "PoolFailure",
+        "PoolHandover",
+        "PoolShared",
+        "PoolTTL",
+        "PoolReserve"
+      ],
+      "shown": "For any number of borrowers and items: no item is used after its release or by more borrowers than its concurrency, none is lent after an invalidation or the close, each is released once, the size stays within its limit, and nobody sleeps beside a free slot without a wake on its way. The source refines this with invalidation, interruption and close. Borrowers are served in order, a failed acquisition fails one borrower at most, both kinds of time to live end on time, a reserved item goes to nobody else, and `stats` counts what is idle, used and waited for",
+      "notShown": "Fibers that yield inside an operation of the pool, a close while an acquisition fails or items expire, and an invalidation beside a failed acquisition (six bugs come from there). A custom strategy of `makeWithStrategy`. That every borrower is served in the end is model-checked, not proved without bounds"
+    },
+    "RcRef": {
+      "specs": [
+        "RefCount",
+        "RcRef",
+        "RcRefIdle",
+        "RcRefPreempted"
+      ],
+      "shown": "For any number of users: all share one resource, which is released once, after its last user, after the idle time, or when its owner closes, and never while somebody holds it. Whoever comes after an invalidation gets a new one. The source refines this with an interruption, and keeps its promises when one turn ends early at any of its first twelve operations",
+      "notShown": "`invalidate` during the first acquisition: undecided. More than one early end of a turn"
+    },
+    "RcMap": {
+      "specs": [
+        "RefCount",
+        "RcMap",
+        "RcMapCapacity",
+        "IdleTimer",
+        "RcMapIdle",
+        "MapLaws"
+      ],
+      "shown": "What is shown for RcRef, for the resource of a key. A full map fails a new key at once and has room again after a release. The idle timer never releases too early or too late, for any idle time, any uses and any touches. `has`, `keys` and `getOption` start no lookup and say what is stored, also after a failure, after the idle time and after the close",
+      "notShown": "An idle timer that yields between its last look and its end (a bug comes from there). An idle time that depends on the key"
+    },
+    "LayerRef": {
+      "specs": [
+        "RefCount",
+        "LayerRef",
+        "MapLaws"
+      ],
+      "shown": "What is shown for RcRef, for the built context of a layer. `LayerRef.Service` shares one build until it is invalidated",
+      "notShown": "`invalidationSchedule`, `preload` and the `dependencies` of a service"
+    },
+    "LayerMap": {
+      "specs": [
+        "RefCount",
+        "LayerMap",
+        "MapLaws"
+      ],
+      "shown": "What is shown for RcRef, for the layer of a key. `fromRecord` and `Service` give the layer of each key, and preloading builds exactly the keys whose idle time isn't zero",
+      "notShown": "The `dependencies` of a service, and inherited or symbol keys of a record"
+    },
+    "Layer": {
+      "specs": [
+        "MemoMap",
+        "LayerMemo",
+        "LayerGraph",
+        "LayerGraphFour",
+        "LayerLaws",
+        "LayerCombinators"
+      ],
+      "shown": "For any number of scopes, a memo map builds a layer once while somebody owns it, and what it opened stays open until its last owner closes. For any graph, a layer opens after the layers it needs and is released before them, and the release never blocks. The source refines this for one memo map with failures, interruptions and closes, and for a diamond of four layers. Every constructor and combinator except those below does what its docs say when its effects succeed, fail or die, and builds once",
+      "notShown": "`satisfiesSuccessType`, `satisfiesErrorType` and `satisfiesServicesType` only check types. `CurrentMemoMap`, the options of the spans, and mocked streams and channels. Layers of a graph that are built in parallel and fail together"
+    },
+    "ManagedRuntime": {
+      "specs": [
+        "ManagedRuntime",
+        "ScopeLaws"
+      ],
+      "shown": "For any number of runs: the layer is built once, for the first run, every run has its services, nothing starts after the disposal, and the disposal waits for the runs and releases the layer once. The source refines this for three runs with a failing layer, an interruption and the disposal",
+      "notShown": "A disposal that yields while the layer is built (a bug comes from there). `runPromise`, `runCallback` and `runSync`, which use the same build. A shared memo map"
+    },
+    "Scope": {
+      "specs": [
+        "Scope",
+        "ScopeTree",
+        "ScopeLaws"
+      ],
+      "shown": "For any number of finalizers: none runs before the close, each runs once, in reverse order or all at once in a parallel scope, one that comes late runs at once, and none is forgotten, also when the closing fiber is interrupted. A child scope closes with its parent, and an open parent forgets a closed child. `use`, `addFinalizerExit` and `closeUnsafe` pass on the exit, and a finalizer that dies doesn't stop the others",
+      "notShown": "Trees deeper than a parent and a child"
+    },
+    "Request": {
+      "specs": [
+        "RequestLaws"
+      ],
+      "shown": "Requests from `Class`, `TaggedClass`, `tagged` and `of` are equal exactly when their fields are, and then have the same hash. `succeed`, `fail`, `failCause`, `complete` and `completeEffect` answer with what they are given, and only the first answer counts",
+      "notShown": "Fields that aren't numbers: how they compare belongs to Equal"
+    },
+    "RequestResolver": {
+      "specs": [
+        "RequestBatch",
+        "RequestCache",
+        "RequestLaws",
+        "ResolverLaws"
+      ],
+      "shown": "For any number of requests and any `collectWhile`: at most one batch of a key collects, no request is in two batches, a batch that runs isn't empty and keeps its requests, whoever leaves before is not sent, whoever waits is in a batch that will run, and everybody gets one answer. The source refines this for `batchN` with an interruption and with requests that the resolver forgets. With `withCache`, equal requests share one run, whoever of them is interrupted. Each constructor answers in order, and `batchN`, `grouped`, `makeGrouped`, `around`, `race`, `withSpan`, `setDelay`, `asCache` and the eviction of `withCache` do what their docs say",
+      "notShown": "`persisted`, which needs Persistence and Schema. A resolver goes on after all of its callers are interrupted, and the docs don't say whether it should. A delay that dies"
+    }
+  },
+  "blocked": {},
+  "bugs": [
+    {
+      "title": "Interrupting a get that waits for Cache.set leaves the key interrupted for every later get",
+      "module": "Cache",
+      "repro": "repros/bugs/resources-cache-set-poisoned.ts"
+    },
+    {
+      "title": "A runtime that is disposed while its layer is built runs effects on released services",
+      "module": "ManagedRuntime",
+      "repro": "repros/bugs/resources-managedruntime-runs-after-dispose.ts"
+    },
+    {
+      "title": "A borrower waits forever beside a failed item when the borrower that made the pool grow leaves",
+      "module": "Pool",
+      "repro": "repros/bugs/resources-pool-borrower-hangs-beside-failed-item.ts"
+    },
+    {
+      "title": "Closing a pool leaks an item that is expiring",
+      "module": "Pool",
+      "repro": "repros/bugs/resources-pool-close-leaks-expired-item.ts"
+    },
+    {
+      "title": "Closing a pool leaks what an acquisition opened that fails meanwhile",
+      "module": "Pool",
+      "repro": "repros/bugs/resources-pool-close-leaks-failed-acquisition.ts"
+    },
+    {
+      "title": "Closing a pool releases a new item that a borrower is using",
+      "module": "Pool",
+      "repro": "repros/bugs/resources-pool-close-releases-borrowed-item.ts"
+    },
+    {
+      "title": "Borrowers of a failed acquisition keep each other busy forever",
+      "module": "Pool",
+      "repro": "repros/bugs/resources-pool-failed-borrowers-spin.ts"
+    },
+    {
+      "title": "A borrower that was woken for nothing sleeps beside an idle item forever",
+      "module": "Pool",
+      "repro": "repros/bugs/resources-pool-lost-wake.ts"
+    },
+    {
+      "title": "An idle resource is never released when its last borrower returns while the idle timer ends",
+      "module": "RcMap",
+      "repro": "repros/bugs/resources-rcmap-idle-timer-lost.ts"
+    },
+    {
+      "title": "A lookup that succeeds while its last caller is interrupted leaks its resource",
+      "module": "ScopedCache",
+      "repro": "repros/bugs/resources-scopedcache-abandoned-lookup-leaks.ts"
+    },
+    {
+      "title": "ScopedCache.getOption is interrupted when another caller is",
+      "module": "ScopedCache",
+      "repro": "repros/bugs/resources-scopedcache-getoption-foreign-interrupt.ts"
+    },
+    {
+      "title": "ScopedCache.refresh leaks its resource when timeToLive throws",
+      "module": "ScopedCache",
+      "repro": "repros/bugs/resources-scopedcache-refresh-ttl-defect-leaks.ts"
+    }
+  ],
+  "undecided": [
+    {
+      "title": "Cache.set on a key in the cache doesn't make it recent, so the new value can be the next to go",
+      "module": "Cache",
+      "repro": "repros/undecided/resources-cache-set-keeps-age.ts"
+    },
+    {
+      "title": "A refresh that was started before an invalidation stores its value after it",
+      "module": "Cache",
+      "repro": "repros/undecided/resources-cache-refresh-after-invalidate.ts"
+    },
+    {
+      "title": "RcRef.invalidate does nothing while the resource is acquired",
+      "module": "RcRef",
+      "repro": "repros/undecided/resources-rcref-invalidate-while-acquiring.ts"
+    }
+  ],
+  "gaps": [
+    {
+      "title": "`tla tlapm` accepts \\/ and /\\ without parentheses, which the reference rejects",
+      "repro": "repros/gaps/resources-ambiguous-precedence/Precedence.tla",
+      "workaround": "Write the parentheses"
+    },
+    {
+      "title": "A constant named Slots collides with a name of the modules of tla-ts when a program refines the spec",
+      "repro": "repros/gaps/resources-constant-named-slots/counter.tla.ts",
+      "workaround": "Use another name"
+    },
+    {
+      "title": "`tla tlapm` doesn't know the backend ENABLEDrules",
+      "repro": "repros/gaps/resources-enabledrules/Enabled.tla",
+      "workaround": "Use ExpandENABLED"
+    },
+    {
+      "title": "A fair step that changes only the heap isn't fair in a program without a `let`",
+      "repro": "repros/gaps/resources-fairness-without-let.tla.ts",
+      "workaround": "Keep one `let` in the program"
+    },
+    {
+      "title": "`@refines` rejects a .cfg that replaces a constant with an operator",
+      "repro": "repros/gaps/resources-refine-cfg-operator/steps.tla.ts",
+      "workaround": "Write the value in the .cfg"
+    },
+    {
+      "title": "`@refines` reads an object with one-letter keys as a function without them",
+      "repro": "repros/gaps/resources-refine-letter-keys/chars.tla.ts",
+      "workaround": "Use longer keys or numbers"
+    }
+  ]
+}
