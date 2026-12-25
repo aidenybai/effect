@@ -1,0 +1,531 @@
+{
+  "modules": {
+    "Config": {
+      "specs": [
+        "Config",
+        "ConfigProvider"
+      ],
+      "shown": "A value, a missing key and an unreadable source go through each combinator, and through two of them, as the docs say: defaults only replace absence, and a group is absent when a child is absent and none fails",
+      "notShown": "The shortcuts that only name a schema, such as `Port` and `Redacted`, whose schemas have their own laws"
+    },
+    "ConfigProvider": {
+      "specs": [
+        "ConfigProvider",
+        "Providers",
+        "ConfigSources"
+      ],
+      "shown": "`nested` on both sides reads the same place, `orElse` decides per path, variables form the tree that their names tell, `.env` text says what the same record says, references expand once with their defaults, `fromDir` maps files, folders and errors as documented, and layers replace or add in order. Proved for any paths and providers: how `nested`, `mapInput` and `orElse` compose",
+      "notShown": "`$A}` with `expandVariables`, where the docs don't say what happens to the brace (see undecided). Windows paths"
+    },
+    "LogLevel": {
+      "specs": [
+        "LogLevel"
+      ],
+      "shown": "The order is total and is the one of the severities, and a level is enabled when it is at least the minimum",
+      "notShown": "Nothing known"
+    },
+    "Logger": {
+      "specs": [
+        "LoggerBatched",
+        "LoggerBatchedSample",
+        "LoggerFormats"
+      ],
+      "shown": "`batched` flushes every entry once, in order, skips empty windows, waits for a flush that runs, and leaves nothing behind when its scope closes. Proved for any number of entries, with the proof that the close ends. logfmt output reads back as the level, messages, spans and annotations, JSON output is the structured output on one line, console loggers call the promised method, `layer` replaces or merges, and `tracerLogger` adds one event to an open local span",
+      "notShown": "The text and colours of `consolePretty` and `formatSimple`, `toFile`, and entries that are logged while the last flush runs, which are lost and about which the docs say nothing"
+    },
+    "Metric": {
+      "specs": [
+        "Metric",
+        "MetricLaws",
+        "Histogram",
+        "HistogramSample"
+      ],
+      "shown": "Counters, gauges, frequencies, histograms and summaries hold what concurrent fibers observed, and removal only affects its series. Attributes name the series wherever they come from, inputs are mapped, timers count milliseconds, boundaries are normal, and child fibers are counted by outcome. Proved for any boundaries and any number of values: each bucket counts the values up to its boundary",
+      "notShown": "Boundaries with a count of 1, which has one too many (see bugs). The layout of `dump`, and which of two values for the same attribute wins"
+    },
+    "Optic": {
+      "specs": [
+        "Optic"
+      ],
+      "shown": "The lens and prism laws hold for all chains of steps, composition is associative, traversals touch their elements and no others. Proved for any functions: composition keeps the laws",
+      "notShown": "Nothing known"
+    },
+    "Schema": {
+      "specs": [
+        "SchemaLaws",
+        "SchemaFields",
+        "SchemaDerived",
+        "SchemaConcurrency",
+        "CompiledStructs",
+        "Model"
+      ],
+      "shown": "An encoded value decodes to the value, for schemas of 15 shapes. Optional fields, defaults, unions, checks and excess keys do what SCHEMA.md tables. Canonical codecs, optics, patches, representations and Standard Schema agree with the schema. Children parse within the concurrency limit, and the output keeps their places in any order of completion",
+      "notShown": "Schemas of the host's types, such as `File` and `FormData`, `toFormatter`, `toEncoderXml`, and the types themselves, which `typetest` covers. `UniqueArray` with an equivalence of its own fails (see bugs)"
+    },
+    "SchemaAST": {
+      "specs": [
+        "SchemaLaws",
+        "SchemaFields",
+        "SchemaConcurrency",
+        "CompiledStructs"
+      ],
+      "shown": "Its parsers, `toType` and `flip` through the laws on Schema",
+      "notShown": "The module has no laws of its own: helpers for tools, such as `getCandidates`, are only used through Schema"
+    },
+    "SchemaGetter": {
+      "specs": [
+        "SchemaGetter",
+        "Getters"
+      ],
+      "shown": "Composition runs in order, flipping reverses it, and trees, pairs and lists come back from their text and entries. Proved for any functions: getters form a category with absence and failure",
+      "notShown": "`decodeFormData` and `decodeURLSearchParams`, which need types of the host"
+    },
+    "SchemaIssue": {
+      "specs": [
+        "SchemaIssue"
+      ],
+      "shown": "The formatted lines are the leaves in order with their paths, `errors` reports each wrong part once or only the first, and the input is quoted only on request",
+      "notShown": "The exact words of the default messages"
+    },
+    "SchemaParser": {
+      "specs": [
+        "SchemaParser",
+        "SchemaConcurrency"
+      ],
+      "shown": "All synchronous adapters agree on values, issues, defects, interrupts, mixed causes and asynchronous work: only issues become `None`, `Failure` or a schema error. `is`, `asserts` and constructors accept the same values, and options of a call replace the ones of the adapter",
+      "notShown": "The adapters that return promises"
+    },
+    "SchemaRepresentation": {
+      "specs": [
+        "SchemaDerived"
+      ],
+      "shown": "A schema that went through the JSON text of its representation decides like the original, for 14 shapes",
+      "notShown": "Classes, checks and recursive schemas, most revivers of single types, conversions of several schemas at once, and `fromJsonSchemaDocument`"
+    },
+    "SchemaTransformation": {
+      "specs": [
+        "SchemaTransformation",
+        "SchemaGetter"
+      ],
+      "shown": "Decoding what each transformation encoded gives the value again, optional ones keep absence, and text with half a surrogate pair is rejected",
+      "notShown": "Durations of 1e21 milliseconds or more, which fail (see bugs), and `urlFromString`"
+    },
+    "Arbitrary": {
+      "specs": [
+        "Arbitrary"
+      ],
+      "shown": "Samples belong to their schema for 17 shapes, a seed repeats them, checks pass only for properties that hold, shrunk inputs belong to the source and still fail, replays end at the same input, bounds on shrinks and discards hold, and concurrency changes no result",
+      "notShown": "The spread of the values, `formatCheckFailure`, and diagnostics of patterns that can't guide generation. Only small sizes and three seeds were run"
+    },
+    "JsonSchema": {
+      "specs": [
+        "JsonSchema"
+      ],
+      "shown": "Conversions from Draft-07 and OpenAPI 3.0, and to Draft-07 and Draft-04, keep which sample values a schema accepts, for 24 combinations of keywords in 7 places. References follow keywords that move, and OpenAPI components get valid, unique names",
+      "notShown": "`$id`, `$anchor` and `$dynamicRef`, keywords outside the list, and references to other documents. URLs are read by a stand-in, since tla-ts can't run the host's"
+    },
+    "schema/VariantSchema": {
+      "specs": [
+        "VariantSchema"
+      ],
+      "shown": "Structs, classes and extensions have in each variant the fields of the variant, in order, evolved fields change only the named variants, and unions accept what their members accept",
+      "notShown": "The types, which `typetest` covers"
+    },
+    "schema/Model": {
+      "specs": [
+        "Model"
+      ],
+      "shown": "Each field is in the variants that the docs say, with the encoding of the variant. Optional fields are null in the database and may be missing in JSON, times and UUIDs are filled in by constructors only, and v7 ids grow",
+      "notShown": "That UUIDs are unpredictable: the crypto of the host is a stand-in that counts"
+    },
+    "schema/SchemaCompiler": {
+      "specs": [
+        "SchemaCompilerHooks"
+      ],
+      "shown": "A decoder that `set` installs is asked first with its fast operation, the detailed one gives the issue, missing keys pass through, and the failure marker can be a value",
+      "notShown": "`makeEffect` of a hook"
+    },
+    "schema/SchemaCompiler/runtime": {
+      "specs": [
+        "CompiledStructs",
+        "CompiledCollections",
+        "CompiledObjects",
+        "CompiledEncodings",
+        "CompiledClasses",
+        "CompiledJit"
+      ],
+      "shown": "The helpers do what compiled code needs, through the comparison of compiled schemas with the interpreter",
+      "notShown": "The helpers one by one, since they are for generated code"
+    },
+    "schema/SchemaAOTCompiler": {
+      "specs": [
+        "CompiledStructs",
+        "CompiledCollections",
+        "CompiledObjects",
+        "CompiledEncodings",
+        "CompiledClasses",
+        "SchemaAotBuild"
+      ],
+      "shown": "Generated code gives the results and the issues of the interpreter for 17 shapes and all parse options",
+      "notShown": "The size and the speed of the code"
+    },
+    "schema/SchemaAOTCompiler/Build": {
+      "specs": [
+        "SchemaAotBuild"
+      ],
+      "shown": "The written module installs each exported schema, its text doesn't depend on the order of the modules, the counts are right, and each problem is a typed error that names the module",
+      "notShown": "Windows paths. Encode, is and make are only built together. The module is loaded by a small loader of the spec, and URLs are read by a stand-in"
+    },
+    "schema/SchemaJITCompiler": {
+      "specs": [
+        "CompiledJit",
+        "SchemaJitEnabled"
+      ],
+      "shown": "Compiled schemas give the results and the issues of the interpreter, for optional fields, arrays and exclusive unions whose parts have encodings",
+      "notShown": "The other shapes, which SchemaAOTCompiler covers, and environments that forbid `Function`"
+    },
+    "schema/SchemaJITCompiler/enable": {
+      "specs": [
+        "SchemaJitEnabled"
+      ],
+      "shown": "After the import each schema is compiled without a call for it, and decodes as documented",
+      "notShown": "Nothing known"
+    },
+    "encoding/Base64": {
+      "specs": [
+        "Base64",
+        "Bytes",
+        "EncodingErrors"
+      ],
+      "shown": "Encoders give the digits of the definition, decoders accept exactly the valid texts, and bytes come back. Proved for any bytes: decoding undoes encoding",
+      "notShown": "`Hex.random`"
+    },
+    "encoding/Base64Url": {
+      "specs": [
+        "Base64",
+        "Bytes",
+        "EncodingErrors"
+      ],
+      "shown": "Encoders give the digits of the definition, decoders accept exactly the valid texts, and bytes come back. Proved for any bytes: decoding undoes encoding",
+      "notShown": "`Hex.random`"
+    },
+    "encoding/Hex": {
+      "specs": [
+        "Base64",
+        "Bytes",
+        "EncodingErrors"
+      ],
+      "shown": "Encoders give the digits of the definition, decoders accept exactly the valid texts, and bytes come back. Proved for any bytes: decoding undoes encoding",
+      "notShown": "`Hex.random`"
+    },
+    "encoding/EncodingError": {
+      "specs": [
+        "EncodingErrors"
+      ],
+      "shown": "Seven decoders fail with an `EncodingError` that names the module and has the text, and `isEncodingError` accepts nothing else",
+      "notShown": "Nothing known"
+    },
+    "encoding/Csv": {
+      "specs": [
+        "Csv"
+      ],
+      "shown": "Rows come back for all quotes, separators and line ends, however the text is cut",
+      "notShown": "The variants with a schema, which add `Schema.decode`"
+    },
+    "encoding/JsonArray": {
+      "specs": [
+        "JsonArray"
+      ],
+      "shown": "Agrees with `JSON.parse` on what is an array, however the text is cut",
+      "notShown": "The variants with a schema"
+    },
+    "encoding/Ndjson": {
+      "specs": [
+        "Ndjson",
+        "Bytes"
+      ],
+      "shown": "Values come back however the bytes or the text are cut, and both decoders agree on UTF-8",
+      "notShown": "`duplex` and the variants with a schema"
+    },
+    "encoding/Sse": {
+      "specs": [
+        "Sse",
+        "SseSample",
+        "SseLaws",
+        "Scan"
+      ],
+      "shown": "Events come back however the text is cut, and the parser refines the event stream format. Proved for any chunks: the scan finds each line once",
+      "notShown": "A retry directive before other events in a chunk, which gives an old id (see bugs)"
+    },
+    "encoding/Tar": {
+      "specs": [
+        "Tar",
+        "TarSizes"
+      ],
+      "shown": "Archives come back however they are cut, sizes at the ends of the header fields work, and cut, changed or wrong archives fail. Proved for any size: blocks and padding",
+      "notShown": "Links and extended headers of other writers"
+    },
+    "encoding/Zip": {
+      "specs": [
+        "Zip"
+      ],
+      "shown": "Stored and deflated entries of this and other writers come back however the archive is cut, wrong checksums, sizes and paths fail",
+      "notShown": "ZIP64 bodies of real size"
+    },
+    "encoding/Ini": {
+      "specs": [
+        "TextFormats",
+        "EncodingErrors"
+      ],
+      "shown": "Texts from the grammar give the value that the format defines, and other texts are rejected",
+      "notShown": "The grammars in full: numbers and dates have a few cases each"
+    },
+    "encoding/Json5": {
+      "specs": [
+        "TextFormats",
+        "EncodingErrors"
+      ],
+      "shown": "Texts from the grammar give the value that the format defines, and other texts are rejected",
+      "notShown": "The grammars in full: numbers and dates have a few cases each"
+    },
+    "encoding/Jsonc": {
+      "specs": [
+        "TextFormats",
+        "EncodingErrors"
+      ],
+      "shown": "Texts from the grammar give the value that the format defines, and other texts are rejected",
+      "notShown": "The grammars in full: numbers and dates have a few cases each"
+    },
+    "encoding/Toml": {
+      "specs": [
+        "TextFormats",
+        "EncodingErrors"
+      ],
+      "shown": "Texts from the grammar give the value that the format defines, and other texts are rejected",
+      "notShown": "The grammars in full: numbers and dates have a few cases each"
+    },
+    "encoding/Xml": {
+      "specs": [
+        "Xml"
+      ],
+      "shown": "Documents parse the same however the text is cut, with their namespaces, positions and limits, and attributes and texts that are encoded come back",
+      "notShown": "`toEvents` and `elements` on their own"
+    },
+    "encoding/Yaml": {
+      "specs": [
+        "Yaml",
+        "YamlStrings",
+        "EncodingErrors"
+      ],
+      "shown": "Values, streams and all styles of strings come back, and any text gives a Result",
+      "notShown": "Plain scalars that start with an indicator, which are accepted (see bugs), and anchors with cycles"
+    },
+    "encoding/SchemaBinary": {
+      "specs": [
+        "SchemaBinary",
+        "Dictionary",
+        "DictionarySample"
+      ],
+      "shown": "Frames come back however they are cut, versions of a schema read each other, and changed frames give a value or a SchemaError. Proved for any frames: a failed frame leaves both dictionaries equal",
+      "notShown": "`duplex`"
+    },
+    "observability/OtlpExporter": {
+      "specs": [
+        "OtlpExporter",
+        "OtlpConcurrent",
+        "OtlpOffsets",
+        "OtlpSample"
+      ],
+      "shown": "Items are sent at most once and in batches, only a failed request or the end of the shutdown loses one, and flush and shutdown end. Proved for any number of items: queued items stay between the sent and the added ones",
+      "notShown": "Compression, and the retries of the HTTP client"
+    },
+    "observability/OtlpMetrics": {
+      "specs": [
+        "OtlpMetrics",
+        "OtlpDeltas",
+        "OtlpDeltasSample",
+        "OtlpConfig"
+      ],
+      "shown": "With delta temporality, counters, histograms and frequencies report each observation once, whatever requests fail, while no series is removed between two exports. Proved for any number of observations",
+      "notShown": "A histogram that is removed and updated between two exports reports a negative count (see bugs). A counter and a gauge with one id (see undecided). Summaries"
+    },
+    "observability/OtlpLogger": {
+      "specs": [
+        "OtlpRecords",
+        "OtlpConfig"
+      ],
+      "shown": "One log call is one record with its severity, time, span, annotations and first error. Variables and options decide if and where records go",
+      "notShown": "`mergeWithExisting`, which `Logger.layer` covers"
+    },
+    "observability/OtlpTracer": {
+      "specs": [
+        "OtlpRecords",
+        "OtlpConfig"
+      ],
+      "shown": "A span is sent once with what it had when it first ended, all spans of a trace get one decision, samplers only drop, and the names of samplers mean what OpenTelemetry says",
+      "notShown": "The share of traces that a ratio keeps, and the `context` option"
+    },
+    "observability/OtlpResource": {
+      "specs": [
+        "OtlpAttributes"
+      ],
+      "shown": "The name and version come from options, attributes, their variables and the resource variable in this order, and attributes keep their value and type in JSON",
+      "notShown": "Invalid percent-encoding"
+    },
+    "observability/OtlpSerialization": {
+      "specs": [
+        "OtlpAttributes"
+      ],
+      "shown": "A collector reads from the JSON the values that the program set, with 64-bit integers and special doubles",
+      "notShown": "The protobuf layer, whose encoder is internal"
+    },
+    "observability/OtlpProxy": {
+      "specs": [
+        "OtlpProxy"
+      ],
+      "shown": "Only OTLP bodies within the limit reach the collector, its answer comes back without its other headers, a missing or late answer is 502 or 504, configured headers win, and there is a route for each signal asked for",
+      "notShown": "That a body of chunks stops at the limit while it is read, which is up to the server. URLs are read by a stand-in"
+    },
+    "observability/Otlp": {
+      "specs": [
+        "OtlpConfig"
+      ],
+      "shown": "`layer` sends each signal to its path below the base URL with the shared headers, and the variables turn each signal on",
+      "notShown": "`layerJson` and `layerProtobuf`, which only add a serialization. URLs are read by a stand-in"
+    },
+    "observability/PrometheusMetrics": {
+      "specs": [
+        "Prometheus"
+      ],
+      "shown": "Names are valid, label values come back, and samples match the state",
+      "notShown": "Ids without a letter, digit or colon, which give an empty name (see bugs), and `layerHttp`"
+    },
+    "protobuf/ProtobufDescriptor": {
+      "specs": [
+        "ProtobufDescriptors",
+        "ProtobufMessages"
+      ],
+      "shown": "Presence, packing, UTF-8 checks and open enums follow the edition and the innermost feature, 19 kinds of invalid files are typed errors, files resolve in any order to the same objects, and `descriptor.proto` describes itself",
+      "notShown": "Extensions with features of their own, and MessageSet"
+    },
+    "protobuf/ProtobufDescriptorProto": {
+      "specs": [
+        "ProtobufDescriptors",
+        "ProtobufMessages"
+      ],
+      "shown": "Presence, packing, UTF-8 checks and open enums follow the edition and the innermost feature, 19 kinds of invalid files are typed errors, files resolve in any order to the same objects, and `descriptor.proto` describes itself",
+      "notShown": "Extensions with features of their own, and MessageSet"
+    },
+    "protobuf/ProtobufMessage": {
+      "specs": [
+        "ProtobufMessages",
+        "ProtobufDescriptors"
+      ],
+      "shown": "Messages come back, the last member of a oneof wins, packed and expanded lists are both read, and unknown fields are kept",
+      "notShown": "`getExtension` and `setExtension`"
+    },
+    "protobuf/ProtobufReader": {
+      "specs": [
+        "ProtobufWire",
+        "Varint",
+        "VarintSample"
+      ],
+      "shown": "Values around each power of two come back in every wire type, and `skip` ends where reading does. Proved for any number: varints decode to what was encoded",
+      "notShown": "Nothing known"
+    },
+    "protobuf/ProtobufWriter": {
+      "specs": [
+        "ProtobufWire",
+        "Varint",
+        "VarintSample"
+      ],
+      "shown": "Values around each power of two come back in every wire type, and `skip` ends where reading does. Proved for any number: varints decode to what was encoded",
+      "notShown": "Nothing known"
+    }
+  },
+  "blocked": {
+    "StandardSchema": "Only types. `Schema.toStandardSchemaV1`, which gives values of them, is checked in SchemaDerived",
+    "testing/TestSchema": "tla-ts can't load `node:assert`, which the module imports to compare values: see `repros/gaps/schema-node-assert.tla.ts`"
+  },
+  "bugs": [
+    {
+      "title": "`durationFromString` encodes a duration of 1e21 milliseconds or more as text that it can't decode",
+      "module": "SchemaTransformation",
+      "repro": "repros/bugs/schema-duration-string.ts"
+    },
+    {
+      "title": "`PrometheusMetrics.format` writes an empty metric name for an id without ASCII letters, digits or colons, and a scraper rejects the page",
+      "module": "observability/PrometheusMetrics",
+      "repro": "repros/bugs/schema-prometheus-name.ts"
+    },
+    {
+      "title": "`Sse.decode` fails with a `Retry` that has an old `lastEventId` when more events follow the directive in the chunk, so a client gets these twice",
+      "module": "encoding/Sse",
+      "repro": "repros/bugs/schema-sse-retry.ts"
+    },
+    {
+      "title": "`Schema.UniqueArray` ignores the equivalence of its item schema, which the docs promise to use",
+      "module": "Schema",
+      "repro": "repros/bugs/schema-unique-array.ts"
+    },
+    {
+      "title": "`Yaml.parse` accepts plain scalars that start with a reserved indicator and text after a block scalar header, where the docs promise an `EncodingError`",
+      "module": "encoding/Yaml",
+      "repro": "repros/bugs/schema-yaml-indicators.ts"
+    },
+    {
+      "title": "`linearBoundaries` and `exponentialBoundaries` with a count of 1 return two boundaries, where the docs promise `count - 1` before `Infinity`",
+      "module": "Metric",
+      "repro": "repros/bugs/schema-metric-boundaries.ts"
+    },
+    {
+      "title": "`OtlpMetrics` with delta temporality sends a histogram with a count and a sum of -2 when the series is removed and updated between two exports",
+      "module": "observability/OtlpMetrics",
+      "repro": "repros/bugs/schema-otlp-histogram-negative.ts"
+    }
+  ],
+  "undecided": [
+    {
+      "title": "A counter and a gauge with the same id make `OtlpMetrics` throw, so no metric of the program is exported. No doc says that an id has one type",
+      "module": "observability/OtlpMetrics",
+      "repro": "repros/undecided/schema-otlp-metric-types-share-id.ts"
+    },
+    {
+      "title": "With `expandVariables`, `$PORT}` takes the brace away, too, as old versions of dotenv-expand do. The docs only show `${VAR}`",
+      "module": "ConfigProvider",
+      "repro": "repros/undecided/schema-dotenv-brace.ts"
+    }
+  ],
+  "gaps": [
+    {
+      "title": "A `@fair` action that only changes the field of an object, and no variable of the module, isn't fair",
+      "repro": "repros/gaps/schema-fair-heap.tla.ts",
+      "workaround": "The module has a variable that an action changes"
+    },
+    {
+      "title": "`@refines` ignores the constants that the `.cfg` file next to a spec substitutes with its operators",
+      "repro": "repros/gaps/schema-refines-substitution.tla.ts",
+      "workaround": "A sample module that extends the spec and defines them"
+    },
+    {
+      "title": "tla-ts can't run the `TextDecoder` and `TextEncoder` of the host",
+      "repro": "repros/gaps/schema-text-decoder.tla.ts",
+      "workaround": "`utf8.ts`, a decoder and an encoder in plain TypeScript"
+    },
+    {
+      "title": "tla-ts can't load `node:assert`",
+      "repro": "repros/gaps/schema-node-assert.tla.ts",
+      "workaround": "None, so `testing/TestSchema` is blocked"
+    },
+    {
+      "title": "`tla tlapm` accepts `/\\` beside `\\/` without parentheses, which SANY and tlapm reject",
+      "repro": "repros/gaps/schema_mixed_junctions.tla",
+      "workaround": "The official tlapm checks each proof, too"
+    },
+    {
+      "title": "`tla tlapm` accepts `%` beside `+` without parentheses, which SANY and tlapm reject",
+      "repro": "repros/gaps/schema_mixed_operators.tla",
+      "workaround": "The official tlapm checks each proof, too"
+    }
+  ]
+}

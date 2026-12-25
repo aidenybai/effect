@@ -28,11 +28,17 @@
   ],
   "jsPlugins": ["@effect/oxc/oxlint"],
   "overrides": [{
-    "files": ["**/{test,typetest,examples,ai-docs,benchmark,bundle,scripts,scratchpad}/**"],
+    "files": ["**/{test,typetest,examples,ai-docs,benchmark,bundle,scripts,scratchpad}/**", "packages/formal/**"],
     "rules": {
       "effect/no-bigint-literals": "off",
       "eslint/no-console": "off",
       "effect/no-import-from-barrel-package": "off"
+    }
+  }, {
+    // An uninitialised `let` of a model starts at every value of its type.
+    "files": ["packages/formal/**/*.tla.ts"],
+    "rules": {
+      "eslint/no-unassigned-vars": "off"
     }
   }, {
     "files": ["packages/ai/*/src/Generated.ts"],

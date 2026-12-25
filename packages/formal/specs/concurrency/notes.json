@@ -1,0 +1,249 @@
+{
+  "modules": {
+    "Semaphore": {
+      "specs": [
+        "Semaphore",
+        "SemaphoreRequests",
+        "SemaphoreFibers"
+      ],
+      "shown": "For any size and requests of any number of permits: the counter is exactly what the holders hold (less what `releaseAll` forgave), only a `resize` brings it above the size, and a waiting request that fits has a wake-up coming. Requests are served in order, except that smaller ones overtake one that doesn't fit. The source refines this for `take`, `takeIfAvailable`, `release`, `releaseAll`, `resize` and interruption. `withPermits`, `withPermitsIfAvailable` and `takeScoped` return every permit, also with one yield and one interruption",
+      "notShown": "A `takeIfAvailable` between the wake-up of a waiter and its next step (a bug comes from there). A plain `take` that is interrupted after it acquired keeps its permits, and the docs leave the release to the caller. That a waiting request that fits is served is model-checked, not proved without bounds"
+    },
+    "Queue": {
+      "specs": [
+        "Queue",
+        "QueueDropping",
+        "QueueSliding",
+        "QueueUnbounded",
+        "QueueZero",
+        "QueueOne",
+        "QueueEnd",
+        "QueueFibers",
+        "QueueWakeup"
+      ],
+      "shown": "For any capacity and strategy: every message is in exactly one place (taken, buffered, pending, or given up), is taken in the order it was offered, and only an interrupted producer, a refusal, a sliding or dropping queue, or a shutdown gives one up; no producer waits beside a free slot; a consumer beside a message has a wake-up coming. The source refines this with every order of offers, takes, batches, end, shutdown, one interruption and one scheduler yield",
+      "notShown": "Fibers that a take resumes and that then offer, interrupt or shut down in the same step (three bugs come from there). `peek`: a waiting `peek` counts as a consumer of a zero-capacity queue, which then buffers one message: undecided. That every message is taken in the end is shown for wake-ups, not proved per message. `fail` with an error, `into`, `toPull` and `collect` aren't run"
+    },
+    "PubSub": {
+      "specs": [
+        "PubSub",
+        "PubSubOne",
+        "PubSubThree",
+        "PubSubDropping",
+        "PubSubSliding",
+        "PubSubUnbounded",
+        "PubSubEnd",
+        "PubSubFibers",
+        "PubSubReplay",
+        "PubSubReplayOne",
+        "PubSubReplayDropping"
+      ],
+      "shown": "For any capacity, strategy and set of subscribers: what was accepted since a subscriber joined is exactly what it received, can still take, or (sliding only) missed; it receives in publish order; no publisher waits beside a free slot. For any replay size: a new subscriber gets the last messages first, then every newer one without a gap, also while a sliding PubSub evicts. The source refines this for all four rings, with every order of publishes, takes, joining, leaving, end, shutdown and one interruption. With two scheduler yields every message and the final one still arrive",
+      "notShown": "Interrupting a subscriber at a yield, ending from a fiber that `publish` resumes, shutdown with a suspended publisher, an oversized batch on a sliding PubSub with a waiting subscriber, and interrupting `takeBetween` while it waits for its minimum: a bug each. Order between publishers: a publisher that a take resumes can overtake an older suspended one, and the docs promise no order there: undecided. `takeBetween` with a minimum of two or more isn't run. Suspended publishers together with replay. A source check has at most 4 messages and 2 subscribers"
+    },
+    "PartitionedSemaphore": {
+      "specs": [
+        "PartitionedSemaphore",
+        "PartitionedSemaphoreTurns",
+        "PartitionedSemaphoreFibers"
+      ],
+      "shown": "For any number of permits, requests and groups: no permit is lost or made up, nobody waits beside a free permit, at most one waiting request has a part of its permits, and so waiting requests never wait only for each other. A group is served in the order of arrival. The source refines this with every order of requests, releases and one interruption. A group that waits all the time has a turn between two turns of another such group. `withPermits`, `withPermit` and `withPermitsIfAvailable` return every permit",
+      "notShown": "Turns are unfair to a group while another one is empty for a moment, and an interruption at one yield loses permits: a bug each. That every request is served when holders release is model-checked, not proved without bounds. Requests above the capacity, which never complete"
+    },
+    "Latch": {
+      "specs": [
+        "Latch"
+      ],
+      "shown": "For any number of fibers and calls: nobody waits at an open latch, an `open` or `release` lets go everyone who waits at that moment and nobody who arrives later, and whoever was let go goes on. The source refines this for `open`, `release`, `openUnsafe`, `close` and `whenOpen`, with one interruption; each call answers whether it changed something",
+      "notShown": "`closeUnsafe`. A source check has two waiting fibers and three calls"
+    },
+    "Deferred": {
+      "specs": [
+        "Deferred"
+      ],
+      "shown": "For any number of fibers: the first completion wins and is final, everyone who waits or arrives later gets that result, and nobody waits beside a result. The source refines this for `succeed`, `fail`, `complete` with an effect that yields, and `await`, with an interruption of a waiter or of the completing fiber (which completes the deferred with the interruption)",
+      "notShown": "`into`, and the variants that only build another exit (`sync`, `die`, `failCause`, `done`)"
+    },
+    "MutableList": {
+      "specs": [
+        "MutableList",
+        "MutableListCompact"
+      ],
+      "shown": "For any size and order of calls: the list gives its elements in order of their place, each once, no matter how `append`, `prepend`, batches, `take`, `takeN`, `takeNVoid`, `filter` and `clear` mix; the length is right and no bucket is empty. The source refines this bucket by bucket, leaves the caller's arrays alone unless they are given away, and keeps the rest when it compacts a bucket at offset 1024",
+      "notShown": "`takeN` can return the very array that was given to `appendAllUnsafe` without `mutable`: undecided"
+    },
+    "SynchronizedRef": {
+      "specs": [
+        "SynchronizedRef",
+        "Refs"
+      ],
+      "shown": "For any number of updates: they run one after the other, each sees the effect of every one before it, nothing changes the value while one runs, and only the successful ones have an effect, once each. The source refines this for `update`, `updateEffect`, `updateSomeEffect` and a failing `modifyEffect` in any order, with one interruption, and every update finishes. Every operation leaves and answers what its name says",
+      "notShown": "The other effectful variants are checked for their result only, without a second fiber. That every update finishes is model-checked, not proved without bounds. An update inside an update of the same ref waits forever"
+    },
+    "SubscriptionRef": {
+      "specs": [
+        "SubscriptionRef",
+        "Refs"
+      ],
+      "shown": "For any number of subscribers and changes: a subscriber gets the value at the moment it comes and then every later one, in order, each once, and one that stays gets each of them in the end. The source refines this for `changes` with a fast and a slow subscriber, `update` and `updateEffect` in any order, and the interruption of a subscriber. Every operation leaves and answers what its name says",
+      "notShown": "Failing or interrupted updates (SynchronizedRef has the same semaphore). A source check has two changes"
+    },
+    "ScopedRef": {
+      "specs": [
+        "ScopedRef"
+      ],
+      "shown": "For any number of generations: while the owner is open the ref holds a live one, only the incoming one is live beside it, a failed `set` keeps the current one, each is released at most once, and each that was replaced or left when the owner closes is released in the end. The source refines this with two `set`s, where one may fail or be interrupted, and the owner closes at any time; a failed acquisition leaves nothing behind",
+      "notShown": "`get` can return a value that a running `set` has released: undecided. If the finalizer of the old value dies, the ref keeps that value and `set` releases the new one; a test expects this"
+    },
+    "Resource": {
+      "specs": [
+        "Resource"
+      ],
+      "shown": "`auto` and `refresh` refine the same specification as ScopedRef: two refreshes on a timer and one by hand, where one acquisition fails and keeps the old value. After the owner is closed no refresh runs or waits for its time",
+      "notShown": "A first acquisition that fails, whose failure `get` returns until a refresh succeeds"
+    },
+    "Ref": {
+      "specs": [
+        "Refs"
+      ],
+      "shown": "Each operation leaves and answers what its name says, for any value and any function: they are all cases of one `modify`, a `Some` variant that declines changes nothing, and `getAndX` and `xAndGet` agree about the change. The source is checked against this for every operation in both call styles, over all functions on three values",
+      "notShown": "Two fibers at once: every operation is one synchronous step. `set` is typed `void`, but answers the MutableRef inside"
+    },
+    "MutableRef": {
+      "specs": [
+        "Refs",
+        "MutableRef"
+      ],
+      "shown": "The same laws, plus counters, `toggle` and `compareAndSet`, which sets the value exactly when the old one is equal, also for two objects that are equal",
+      "notShown": "Numbers past 2^53, where a counter can't go on"
+    },
+    "Pull": {
+      "specs": [
+        "Pull",
+        "Take"
+      ],
+      "shown": "For a cause of any length: it means the end exactly when it has a `Done` and no failure or defect; then it gives the first leftover, and otherwise every other reason stays, in order. So no failure is hidden by the end. The source is checked for every cause of at most three reasons. `matchEffect` and `catchDone` run exactly one handler",
+      "notShown": "A pull that is interrupted while it waits; Pull adds nothing to the interruption of an effect"
+    },
+    "Take": {
+      "specs": [
+        "Pull",
+        "Take"
+      ],
+      "shown": "A batch becomes a value, a successful exit the end with its leftover, and a failed exit the same failure",
+      "notShown": "A failed exit whose cause already has a `Done`, which the type rules out"
+    }
+  },
+  "blocked": {},
+  "bugs": [
+    {
+      "title": "Queue.take loses its message when the suspended producer that it resumes interrupts the taker",
+      "module": "Queue",
+      "repro": "repros/bugs/concurrency-queue-take-interrupted-by-producer.ts"
+    },
+    {
+      "title": "On a zero-capacity Queue a waiting taker and a pending offerAll can wait for each other forever",
+      "module": "Queue",
+      "repro": "repros/bugs/concurrency-queue-zero-capacity-stuck.ts"
+    },
+    {
+      "title": "A producer that a take resumes can offer a new message ahead of an older suspended offer",
+      "module": "Queue",
+      "repro": "repros/bugs/concurrency-queue-offer-overtakes.ts"
+    },
+    {
+      "title": "PubSub.take, takeUpTo and takeAll lose messages when interrupted between removing and returning them",
+      "module": "PubSub",
+      "repro": "repros/bugs/concurrency-pubsub-take-loses-message.ts"
+    },
+    {
+      "title": "PubSub.end can deliver the final message before a message that was published earlier",
+      "module": "PubSub",
+      "repro": "repros/bugs/concurrency-pubsub-end-overtakes.ts"
+    },
+    {
+      "title": "PubSub.shutdown lets a suspended publisher succeed with true, and nobody receives its message",
+      "module": "PubSub",
+      "repro": "repros/bugs/concurrency-pubsub-shutdown-publisher-succeeds.ts"
+    },
+    {
+      "title": "publishAll on a sliding PubSub drops a message while there is room for it",
+      "module": "PubSub",
+      "repro": "repros/bugs/concurrency-pubsub-sliding-drops-with-room.ts"
+    },
+    {
+      "title": "PartitionedSemaphore.withPermits loses its permits when the fiber yields right after it acquired them and is interrupted",
+      "module": "PartitionedSemaphore",
+      "repro": "repros/bugs/concurrency-partitioned-semaphore-leaks-permits.ts"
+    },
+    {
+      "title": "A busy group with one waiter at a time gets every permit of a PartitionedSemaphore, and other groups starve",
+      "module": "PartitionedSemaphore",
+      "repro": "repros/bugs/concurrency-partitioned-semaphore-starvation.ts"
+    },
+    {
+      "title": "PubSub.takeBetween loses the messages it holds when it is interrupted while it waits for its minimum",
+      "module": "PubSub",
+      "repro": "repros/bugs/concurrency-pubsub-take-between-loses-messages.ts"
+    }
+  ],
+  "undecided": [
+    {
+      "title": "A publisher that a take resumes can publish its next message ahead of an older suspended publisher",
+      "module": "PubSub",
+      "repro": "repros/undecided/concurrency-pubsub-publisher-overtakes.ts"
+    },
+    {
+      "title": "`ScopedRef.get` returns a value that is already released while `set` waits for its finalizers",
+      "module": "ScopedRef",
+      "repro": "repros/undecided/concurrency-scoped-ref-get-released.ts"
+    },
+    {
+      "title": "`takeN` can return the array that the caller gave to `appendAllUnsafe` and still owns",
+      "module": "MutableList",
+      "repro": "repros/undecided/concurrency-mutable-list-take-aliases.ts"
+    },
+    {
+      "title": "A waiting `peek` lets an offer succeed on a zero-capacity queue, which then holds the message",
+      "module": "Queue",
+      "repro": "repros/undecided/concurrency-queue-peek-fills-zero-capacity.ts"
+    },
+    {
+      "title": "A Semaphore waiter that fits in the free permits stays asleep after a larger waiter yields and loses its permits",
+      "module": "Semaphore",
+      "repro": "repros/undecided/concurrency-semaphore-waiter-sleeps-beside-permit.ts"
+    }
+  ],
+  "gaps": [
+    {
+      "title": "Each initial state of an uninitialised `let` runs the whole program again, about 0.4 s with Effect imported",
+      "repro": "repros/gaps/uninitialised-let.tla.ts",
+      "workaround": "Set the values in an action, or use a law with parameters"
+    },
+    {
+      "title": "`@refines` doesn't find the variables or `Spec` that a contract gets from `EXTENDS` or a plain `INSTANCE`",
+      "repro": "repros/gaps/concurrency-refines-extends/model.tla.ts",
+      "workaround": "Declare the variables again, and define `Q == INSTANCE Queue` and `Spec == Q!Spec`"
+    },
+    {
+      "title": "`@refines` fails on the first state when the sibling `.cfg` has a set of strings",
+      "repro": "repros/gaps/concurrency-refines-string-constants/model.tla.ts",
+      "workaround": "Use numbers"
+    },
+    {
+      "title": "`@fair` has no effect when the program has no top-level `let`, so liveness checks report a trace that stutters",
+      "repro": "repros/gaps/concurrency-fair-without-let.tla.ts",
+      "workaround": "Keep a counter in a top-level `let`"
+    },
+    {
+      "title": "UNSOUND: `tla tlapm` proves false temporal theorems, because PTL treats the bound of `NEW f \\in S` as constant even when S mentions a variable",
+      "repro": "repros/gaps/concurrency-ptl-unsound/PtlUnsound.tla",
+      "workaround": "Check every proof with the reference `tlapm` too, and prove the PTL step in a lemma without the bound"
+    },
+    {
+      "title": "`@refines` can't compare a scalar constant of the `.cfg` with numbers from a set there, once the program imports Effect",
+      "repro": "repros/gaps/concurrency-refines-number-constants/model.tla.ts",
+      "workaround": "Define `None == 0` in the module"
+    }
+  ]
+}

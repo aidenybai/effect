@@ -1,0 +1,171 @@
+{
+  "modules": {
+    "Effect.tx": {
+      "specs": [
+        "Transaction",
+        "TransactionNested",
+        "TransactionYields",
+        "TxCollectionsYields"
+      ],
+      "shown": "Every commit reads one current snapshot and writes in one step, so the committed transactions are serializable in the order of their commits, for any number of fibers and refs. A waiting transaction sleeps on every ref it read, and only while none of them has changed; no wakeup is lost. A failed or interrupted transaction writes nothing. Nested transactions join the outer one. The real engine refines this for two fibers and two refs, and holds up when it yields before each of its operations",
+      "notShown": "A body that is still running can see refs from different commits; it then runs again. A nested transaction whose failure is caught keeps its writes, and a child fiber of an aborted attempt can write into a later one: both are left as they are. Fairness between transactions isn't promised, and the proof shows only that some transaction commits. Runs with three or more real fibers"
+    },
+    "TxRef": {
+      "specs": [
+        "TxChunk",
+        "Transaction"
+      ],
+      "shown": "get, set, update and modify answer as a Ref does; a transaction reads its own writes, and nobody else sees them before the commit",
+      "notShown": "Nothing beyond the limits of Effect.tx"
+    },
+    "TxChunk": {
+      "specs": [
+        "TxChunk",
+        "TxCollections",
+        "TxCollectionsYields"
+      ],
+      "shown": "Every operation does what Chunk and Array do for up to 3 elements, and changes nothing in a transaction that fails. take and drop split a chunk of any length",
+      "notShown": "slice with a negative start isn't documented (repros/undecided/stm-slice-negative-start.ts), and neither is an end before the start. size, isEmpty and isNonEmpty wake waiting transactions (repros/undecided/stm-size-wakes-waiters.ts)"
+    },
+    "TxDeferred": {
+      "specs": [
+        "TxDeferred"
+      ],
+      "shown": "The first completion wins, it never changes, later ones return false, and everybody who waits gets it, also when another waiter is interrupted",
+      "notShown": "More than the few real fibers of the check; the proof has no such limit"
+    },
+    "TxHashMap": {
+      "specs": [
+        "TxHashMap",
+        "TxCollectionsYields"
+      ],
+      "shown": "Every operation answers and changes the map as HashMap does, for all maps of three keys with the same hash and two values, and changes nothing in a transaction that fails. The real map refines the spec, whose laws hold for any keys. A value moves between a map and a set without being seen in both or in neither",
+      "notShown": "Larger maps, whose inner nodes belong to HashMap. forEach isn't one transaction, and its documentation doesn't say that it is"
+    },
+    "TxHashSet": {
+      "specs": [
+        "TxHashSet",
+        "TxCollections",
+        "TxCollectionsYields"
+      ],
+      "shown": "Every operation answers and changes the set as HashSet does, for all sets of three values with the same hash, and changes nothing in a transaction that fails. Union, intersection and difference return a new set",
+      "notShown": "Larger sets, whose inner nodes belong to HashSet"
+    },
+    "TxPriorityQueue": {
+      "specs": [
+        "TxPriorityQueue",
+        "TxPriorityQueueModel",
+        "TxPriorityQueueLaws"
+      ],
+      "shown": "A take returns a smallest element, each element is taken or removed once and none is lost, also when a taker is interrupted; no taker waits beside an element. Insertion keeps the order for up to 11 elements",
+      "notShown": "The order of elements with the same priority isn't documented. An interruption right after the commit loses the element that take returned (as in repros/undecided/stm-queue-take-loses-message.ts), so the checks exclude that moment. The real queue under concurrency holds two elements at most"
+    },
+    "TxPubSub": {
+      "specs": [
+        "TxPubSub",
+        "TxPubSubModel",
+        "TxPubSubYields",
+        "TxLaws"
+      ],
+      "shown": "Every subscriber gets every message in the one order of publishing, without a gap, from the moment at which it subscribed. A dropping one misses messages only while it is full, a sliding one evicts the oldest, and a bounded one makes the publisher wait. An interrupted publisher reaches nobody. A subscription ends with its scope, wherever the subscriber is interrupted. With one subscriber it answers as PubSub does",
+      "notShown": "Runs of the real pubsub with more than two subscribers or two messages. With several subscribers a dropping PubSub refuses a message for all while one is full, and TxPubSub for that one only, as documented. A bounded publishAll of more messages than the capacity never commits, which isn't documented (repros/undecided/stm-batch-above-capacity.ts). A subscriber after the shutdown gets an open queue, as documented"
+    },
+    "TxQueue": {
+      "specs": [
+        "TxQueue",
+        "TxQueueModel",
+        "TxQueueMatchesQueue",
+        "TxLaws"
+      ],
+      "shown": "Messages leave in the order in which they came, none twice and none lost, with all four strategies; the capacity holds; the queue goes from open over closing to done and never back; nobody waits beside a message or free room. It answers as Queue does, apart from the differences that its documentation names",
+      "notShown": "An interruption right after the commit loses the message that take returned (repros/undecided/stm-queue-take-loses-message.ts), so the checks exclude that moment. Four undecided behaviours have a repro: size reads that wake waiters, batches above the capacity, sliding(0), and what shutdown returns for a queue that is closing. fail runs beside the other fibers for the bounded strategy only; TxLaws closes every way, but alone. No fairness between takers"
+    },
+    "TxReentrantLock": {
+      "specs": [
+        "TxReentrantLock",
+        "TxLockYields"
+      ],
+      "shown": "A writer excludes everybody else, a fiber can lock again and upgrade when it reads alone, and every lock comes back after success and interruption",
+      "notShown": "An interruption right after the commit loses the lock (repros/bugs/stm-committed-result-lost.ts), so the checks exclude that moment. Two readers that both upgrade wait for each other forever. No fairness between readers and writers"
+    },
+    "TxSemaphore": {
+      "specs": [
+        "TxSemaphore",
+        "TxLockYields",
+        "TxLaws"
+      ],
+      "shown": "Never more holders than permits, for any number of fibers; every permit comes back after success and interruption; the counts of acquireN, tryAcquireN and releaseN, with the cap at the capacity",
+      "notShown": "An interruption right after the commit loses the permit (repros/bugs/stm-committed-result-lost.ts), so the checks exclude that moment. make accepts fractions, and acquireN(NaN) leaves NaN permits (repros/undecided/stm-semaphore-nan-permits.ts). No fairness between waiters"
+    },
+    "TxSubscriptionRef": {
+      "specs": [
+        "TxSubscriptionRef",
+        "TxPubSubYields"
+      ],
+      "shown": "A subscriber gets the current value and then every later one, without a gap; one that took everything knows the current value. A subscription, also that of changesStream, ends with its scope or its stream, wherever it is interrupted",
+      "notShown": "changesStream is checked for its first value only"
+    }
+  },
+  "blocked": {},
+  "bugs": [
+    {
+      "title": "An interruption between the commit of a transaction and the use of its result loses the permit of `withPermit`",
+      "module": "TxSemaphore",
+      "repro": "repros/bugs/stm-committed-result-lost.ts"
+    },
+    {
+      "title": "An interruption between the commit of a transaction and the use of its result loses the lock of `withWriteLock`",
+      "module": "TxReentrantLock",
+      "repro": "repros/bugs/stm-committed-result-lost.ts"
+    }
+  ],
+  "undecided": [
+    {
+      "title": "`TxQueue.take` loses the message when it is interrupted between its commit and its result; `Queue.take` was fixed",
+      "module": "TxQueue",
+      "repro": "repros/undecided/stm-queue-take-loses-message.ts"
+    },
+    {
+      "title": "`size`, `isEmpty`, `isNonEmpty` and `isFull` count as writes and rerun every transaction that waits for the ref",
+      "module": "TxChunk",
+      "repro": "repros/undecided/stm-size-wakes-waiters.ts"
+    },
+    {
+      "title": "`TxQueue.offerAll` and `TxPubSub.publishAll` with more messages than a bounded capacity wait forever, also beside a consumer",
+      "module": "TxQueue",
+      "repro": "repros/undecided/stm-batch-above-capacity.ts"
+    },
+    {
+      "title": "`TxQueue.shutdown` returns false for a queue that is closing, although it completes it",
+      "module": "TxQueue",
+      "repro": "repros/undecided/stm-shutdown-returns-false.ts"
+    },
+    {
+      "title": "`TxQueue.sliding(0)` holds one message",
+      "module": "TxQueue",
+      "repro": "repros/undecided/stm-sliding-zero-capacity.ts"
+    },
+    {
+      "title": "`TxSemaphore.acquireN(NaN)` leaves a semaphore that lets everybody in",
+      "module": "TxSemaphore",
+      "repro": "repros/undecided/stm-semaphore-nan-permits.ts"
+    },
+    {
+      "title": "`TxChunk.slice` with a negative start keeps more than the range",
+      "module": "TxChunk",
+      "repro": "repros/undecided/stm-slice-negative-start.ts"
+    }
+  ],
+  "gaps": [
+    {
+      "title": "Under `ASSUME NEW f \\in S`, `tla tlapm` boxes a step for PTL where OCaml tlapm doesn't, so it proves a module that tlapm rejects",
+      "repro": "repros/gaps/stm_new_in_set_ptl.tla",
+      "workaround": "Write `ASSUME NEW f, f \\in S`"
+    },
+    {
+      "title": "`@refines` fails with an unrelated error when the .cfg of the spec gives a constant a string",
+      "repro": "repros/gaps/stm-refines-string-constant.tla.ts",
+      "workaround": "Name the values of the constant with integers"
+    }
+  ]
+}

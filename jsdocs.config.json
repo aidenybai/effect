@@ -7,6 +7,7 @@
   "exclude": [
     "**/node_modules/**",
     "packages/**/ai-docs/**",
+    "packages/formal/**",
     "packages/tools/**",
     "packages/effect/src/StandardSchema.ts",
     "packages/**/src/*Generated.ts",
