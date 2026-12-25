@@ -74,6 +74,9 @@ export const runTask = (index: 0 | 1 | 2) => {
 
 const has = (row: number) => database.committed.includes(row)
 
+/** No insert outside of a transaction, and savepoints that end in the order that they began. */
+export const sendsStatementsInOrder = () => database.unexpected === undefined
+
 /** Every row of a transaction is there or none, without those of nested transactions that failed. */
 export const isAtomic = () =>
   has(1)

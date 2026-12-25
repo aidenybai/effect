@@ -53,6 +53,8 @@ export const answersTheLateInsert = () =>
 
 const isDone = () => fibers.every((fiber) => fiber.pollUnsafe() !== undefined)
 
+export const sendsStatementsInOrder = () => database.unexpected === undefined
+
 export const freesTheConnection = () => !world.idle || (database.saved.length === 0 && isDone())
 
 /** No statement meets a transaction that another fiber has opened. */

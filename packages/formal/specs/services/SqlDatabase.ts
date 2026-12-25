@@ -19,27 +19,32 @@ export class SqlDatabase {
   work: ReadonlyArray<number> = []
   /** The copy of BEGIN and those of the open savepoints. */
   saved: ReadonlyArray<ReadonlyArray<number>> = []
+  /** The first statement that came when it can't. It isn't thrown, or Effect goes on with a defect that tla-ts can't show. */
+  unexpected: string | undefined
 
   run(sql: string, row: unknown): void {
     const { saved, work } = this
+    const refuse = (message: string) => {
+      this.unexpected ??= message
+    }
     const last = saved.length - 1
     switch (sql) {
       case "BEGIN":
-        if (saved.length > 0) throw new Error("BEGIN inside a transaction")
+        if (saved.length > 0) return refuse("BEGIN inside a transaction")
         this.saved = [work]
         return
       case "COMMIT":
-        if (saved.length !== 1) throw new Error("COMMIT with an open savepoint or without a transaction")
+        if (saved.length !== 1) return refuse("COMMIT with an open savepoint or without a transaction")
         this.saved = []
         this.committed = work
         return
       case "ROLLBACK":
-        if (saved.length !== 1) throw new Error("ROLLBACK with an open savepoint or without a transaction")
+        if (saved.length !== 1) return refuse("ROLLBACK with an open savepoint or without a transaction")
         this.work = saved[0]
         this.saved = []
         return
       case `SAVEPOINT effect_sql_${saved.length}`:
-        if (saved.length === 0) throw new Error("SAVEPOINT outside a transaction")
+        if (saved.length === 0) return refuse("SAVEPOINT outside a transaction")
         this.saved = [...saved, work]
         return
       case `ROLLBACK TO SAVEPOINT effect_sql_${last}`:
@@ -49,11 +54,11 @@ export class SqlDatabase {
         this.saved = saved.slice(0, -1)
         return
       case "INSERT":
-        if (saved.length === 0) throw new Error("an insert of a transaction ran outside of it")
+        if (saved.length === 0) return refuse("an insert of a transaction ran outside of it")
         this.work = [...work, Number(row)]
         return
     }
-    throw new Error(`unexpected statement: ${sql} with ${saved.length} levels`)
+    refuse(`unexpected statement: ${sql} with ${saved.length} levels`)
   }
 
   makeClient(world: World): SqlClient.SqlClient {
