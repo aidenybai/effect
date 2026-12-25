@@ -54,6 +54,12 @@ LEMMA Multiples ==
   OBVIOUS
 <1> QED BY <1>2, <1>3
 
+LEMMA Halfway ==
+  ASSUME NEW n \in Int, NEW d \in Int, NEW x \in Int, NEW y \in Int,
+         x = y + d, 2 * (x - n) <= d, 2 * (n - y) <= d
+  PROVE  2 * (x - n) = d /\ 2 * (n - y) = d
+  OBVIOUS
+
 LEMMA Parity ==
   ASSUME NEW a \in Int, NEW b \in Int, a = b + 1 \/ a = b - 1
   PROVE  a % 2 = 0 <=> b % 2 # 0
@@ -305,7 +311,9 @@ THEOREM CorrectIsUnique ==
   <2>7. IsTie(n, d, r) /\ IsTie(n, d, s)
     <3>1. r * d = s * d + d \/ s * d = r * d + d
       BY <2>6, <2>4
-    <3> QED BY <3>1, <2>1 DEF IsNearest, IsTie
+    <3>2. r * d \in Int /\ s * d \in Int
+      OBVIOUS
+    <3> QED BY <3>1, <3>2, <2>1, Halfway DEF IsNearest, IsTie
   <2>8. r % 2 = 0 <=> s % 2 # 0
     BY <2>6, Parity
   <2> QED BY <1>3, <2>7, <2>8 DEF Correct
