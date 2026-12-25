@@ -1,6 +1,6 @@
 // @heap 10000
 // @timeout 300
-// @mutant workflow/DurableQueue.ts :: } as any, { id }).pipe( => } as any).pipe(
+// @mutant workflow/DurableQueue.ts :: } as any, { id }).pipe( => } as any, { id: id + ((globalThis as any).offers = ((globalThis as any).offers ?? 0) + 1) }).pipe(
 // @mutant workflow/WorkflowEngine.ts :: Effect.delay(options.clock.duration) => Effect.delay(0)
 // It comes first, because Effect makes its decoders when its modules load.
 import { asciiDecoder } from "./ascii.ts"

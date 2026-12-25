@@ -1,5 +1,5 @@
 // @heap 10000
-// @mutant eventlog/EventLogMessage.ts :: if (entry.parts[index] !== undefined) { => if (false) {
+// @mutant eventlog/EventLogMessage.ts :: if (entry.parts[index] !== undefined) { => if (entry.parts[index] !== undefined && map.delete(part.id)) {
 // @mutant eventlog/EventLogSessionAuth.ts :: if (state.offset !== payload.byteLength) { => if (false) {
 // @mutant persistence/UserDirectories.ts :: if (env.xdg !== undefined && isAbsolute(platform, env.xdg)) { => if (env.xdg !== undefined) {
 // It comes first, because Effect makes its decoders when its modules load.
