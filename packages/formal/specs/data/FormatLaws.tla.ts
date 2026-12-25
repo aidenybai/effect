@@ -1,6 +1,6 @@
 // @mutant Formatter.ts :: while (ancestors.length > 0 && ancestors[ancestors.length - 1] !== this) { => while (false) {
-// @mutant Formatter.ts :: ancestors.push(view) => ancestors.includes(view)
-// @mutant Formatter.ts :: ancestors.push(redacted) => ancestors.includes(redacted)
+// @mutant Formatter.ts :: if (ancestors.includes(redacted)) { => if (ancestors.includes(redacted) || ancestors.length > 1) {
+// @mutant Formatter.ts :: return undefined // circular reference => return "[Circular]"
 // @mutant Formatter.ts :: ? "" : (typeof space === "number" => ? " " : (typeof space === "number"
 // @mutant Formatter.ts :: return format(redacted) => return String(redacted)
 // @mutant Formatter.ts :: ) ?? "null" => ) ?? ""

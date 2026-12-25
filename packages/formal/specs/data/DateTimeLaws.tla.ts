@@ -85,6 +85,7 @@ const zonedRoundTrips = (i: number, z: number) => {
   check(self.epochMilliseconds === instants[i] && same(DateTime.toUtc(self), DateTime.makeUnsafe(instants[i])), "toUtc")
   check(same(DateTime.setZone(DateTime.toUtc(self), zone), self), "setZone(toUtc(x), zone(x)) = x")
   const offset = DateTime.zonedOffset(self)
+  check(Math.abs(offset) < 24 * 60 * 60 * 1000, "a wall clock is less than a day from UTC")
   check(DateTime.toDate(self).getTime() === instants[i] + offset, "the wall clock is the instant and the offset")
   check(same(DateTime.setParts(self, DateTime.toParts(self)), self), "setParts(x, toParts(x)) = x")
 

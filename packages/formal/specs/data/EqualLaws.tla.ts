@@ -3,7 +3,7 @@
 // @mutant Equal.ts :: if (selfHash !== undefined && selfHash !== (hashCache.get(that) ?? selfHash)) return false => if (selfHash !== undefined && selfHash === (hashCache.get(that) ?? selfHash)) return false
 // @mutant Equal.ts :: if (kind !== objectKind(that)) { => if (false) {
 // @mutant Hash.ts :: h ^= f(element) => h = h * 31 + f(element)
-// @mutant Hash.ts :: if (Number.isNaN((self as any as Date).getTime())) { => if (false) {
+// @mutant Hash.ts :: return string("Invalid Date") => return string("Invalid Date" + ((globalThis as any).dates = ((globalThis as any).dates ?? 0) + 1))
 // @mutant internal/equal.ts :: backEdges++ => backEdges
 import * as Equal from "effect/Equal"
 import * as Hash from "effect/Hash"

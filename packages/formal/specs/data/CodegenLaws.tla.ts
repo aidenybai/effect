@@ -117,7 +117,9 @@ const comments: ReadonlyArray<string | ReadonlyArray<string>> = [
   "\r\n*/\r"
 ]
 const docComments = (text: typeof comments[number]) => () => {
-  check(new Function(`${Codegen.docComment(text)}return 1`)() === 1, "a doc comment ends where it should")
+  const comment = Codegen.docComment(text)
+  check(comment.indexOf("*/") === comment.lastIndexOf("*/"), "a doc comment ends once")
+  check(new Function(`${comment}return 1`)() === 1, "a doc comment ends where it should")
 }
 
 const texts = () => {
